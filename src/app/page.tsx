@@ -226,7 +226,7 @@ export default function Home() {
         "name": "How do I pay?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We accept Credit/Debit Cards, PayNow, Apple Pay, GrabPay, and FPX. All transactions are secured via Stripe for international reliability."
+          "text": "We accept credit and debit cards. Malaysian orders can also pay by FPX or e-wallet. Payments are handled securely by Razorpay Curlec for Malaysia and by Stripe for all other countries."
         }
       }
     ]

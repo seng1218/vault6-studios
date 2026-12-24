@@ -315,7 +315,7 @@ export default function CheckoutPage() {
                           <p className="text-[9px] font-black opacity-40 uppercase tracking-[0.2em] mt-1">
                             {form.region.includes("MALAYSIA")
                               ? "FPX · TNG · GRABPAY · BOOST · CARDS"
-                              : isSingapore ? "CARDS · PAYNOW · GRABPAY" : "CARDS"}
+                              : "CARDS"}
                           </p>
                         </div>
                       </div>
