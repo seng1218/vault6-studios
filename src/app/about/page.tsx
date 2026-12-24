@@ -73,15 +73,15 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="border border-foreground/10 p-5 rounded-lg">
                 <p className="text-foreground font-black text-[10px] uppercase tracking-[0.4em] mb-3">Curation</p>
-                <p className="text-foreground/60 text-xs leading-relaxed">Every piece is hand-selected. If it isn't S-tier, it doesn't enter the Vault.</p>
+                <p className="text-foreground/60 text-xs leading-relaxed">Every piece is hand-selected and meticulously assessed. We prioritise accurate reporting over market hype.</p>
               </div>
               <div className="border border-foreground/10 p-5 rounded-lg">
                 <p className="text-foreground font-black text-[10px] uppercase tracking-[0.4em] mb-3">Authenticity</p>
-                <p className="text-foreground/60 text-xs leading-relaxed">Direct sourcing and multi-stage verification. Every authenticity grade is disclosed without exception.</p>
+                <p className="text-foreground/60 text-xs leading-relaxed">Rigorous multi-stage verification. Every authenticity grade is disclosed transparently without exception.</p>
               </div>
               <div className="border border-foreground/10 p-5 rounded-lg">
                 <p className="text-foreground font-black text-[10px] uppercase tracking-[0.4em] mb-3">Integrity</p>
-                <p className="text-foreground/60 text-xs leading-relaxed">Accurate condition reporting. What you see in the Archive is what reaches your hands.</p>
+                <p className="text-foreground/60 text-xs leading-relaxed">Precision condition reporting. We aim for transparency so the artifact you receive matches your expectations.</p>
               </div>
             </div>
           </Section>

@@ -26,6 +26,7 @@ model Artifact {
   imageUrls    String     @default("")
   condition    String     @default("MISB")
   manufacturer String     @default("Unknown")
+  figureLine   String     @default("")
   inventory    Int        @default(1)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt

@@ -18,10 +18,14 @@ import {
 import Link from "next/link";
 import { TransmissionOverlay } from "@/components/transmission-overlay";
 
+// Display-only conversion; keep in step with currency-provider
+const MYR_TO_SGD = 0.304;
+
 const REGIONS = [
-  { label: "PENINSULAR MALAYSIA", fee: 5 },
-  { label: "EAST MALAYSIA (SABAH/SARAWAK)", fee: 10 },
-  { label: "INTERNATIONAL", fee: 30 },
+  { label: "PENINSULAR MALAYSIA", fee: 10 },
+  { label: "EAST MALAYSIA (SABAH/SARAWAK)", fee: 15 },
+  { label: "SINGAPORE (FLAT-RATE SECURE)", fee: 40 },
+  { label: "INTERNATIONAL", fee: 150 },
 ];
 
 const inputClass =
@@ -47,19 +51,27 @@ export default function CheckoutPage() {
 
   const shippingFee = useMemo(() => {
     const region = REGIONS.find((r) => r.label === form.region);
-    return region ? region.fee : 0;
-  }, [form.region]);
+    let fee = region ? region.fee : 0;
+    if (form.region.includes("MALAYSIA") && totalPrice >= 100) fee = 0;
+    else if (form.region.includes("SINGAPORE") && totalPrice >= 400) fee = 0;
+    return fee;
+  }, [form.region, totalPrice]);
 
   const grandTotal = totalPrice + shippingFee;
+  const isSingapore = form.region.includes("SINGAPORE");
+  const displayTotal = isSingapore
+    ? `SGD ${(grandTotal * MYR_TO_SGD).toFixed(2)}`
+    : `MYR ${grandTotal.toFixed(2)}`;
 
   const isFormValid =
     form.name && form.email && form.phone && form.address && form.city && form.zip;
 
-  const handleProceedToFiuu = async () => {
+  const handleProceedToPayment = async () => {
     setIsProcessing(true);
 
     try {
-      const res = await fetch("/api/payment/create", {
+      const isMalaysia = form.region.includes("MALAYSIA");
+      const res = await fetch(isMalaysia ? "/api/checkout/my" : "/api/checkout/stripe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -70,7 +82,7 @@ export default function CheckoutPage() {
           city: form.city,
           state: form.region,
           zip: form.zip,
-          country: form.region === "INTERNATIONAL" ? "INTERNATIONAL" : "MALAYSIA",
+          country: form.region.includes("SINGAPORE") ? "SINGAPORE" : form.region.includes("MALAYSIA") ? "MALAYSIA" : "INTERNATIONAL",
           subtotal: totalPrice,
           shipping: shippingFee,
           total: grandTotal,
@@ -90,28 +102,13 @@ export default function CheckoutPage() {
 
       setIsTransmissionVisible(true);
 
-      const { paymentUrl, params } = await res.json();
+      const { paymentUrl } = await res.json();
 
-      // Auto-submit form to Fiuu hosted payment page
-      const fiuuForm = document.createElement("form");
-      fiuuForm.method = "POST";
-      fiuuForm.action = paymentUrl;
-
-      Object.entries(params).forEach(([key, value]) => {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = String(value);
-        fiuuForm.appendChild(input);
-      });
-
-      document.body.appendChild(fiuuForm);
-      
-      // Delay form submission to let the transmission overlay play
+      // Delay redirect to let the transmission overlay play
       setTimeout(() => {
-        fiuuForm.submit();
+        window.location.href = paymentUrl;
       }, 3000);
-      
+
       // Note: cart is cleared on successful return via /payment/return
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
@@ -245,11 +242,16 @@ export default function CheckoutPage() {
                       <select id="checkout-region" value={form.region}
                         onChange={(e) => setForm({ ...form, region: e.target.value })}
                         className={inputClass + " appearance-none cursor-pointer"}>
-                        {REGIONS.map((region) => (
-                          <option key={region.label} value={region.label}>
-                            {region.label} (+MYR {region.fee})
-                          </option>
-                        ))}
+                        {REGIONS.map((region) => {
+                          const isFree =
+                            (region.label.includes("MALAYSIA") && totalPrice >= 100) ||
+                            (region.label.includes("SINGAPORE") && totalPrice >= 400);
+                          return (
+                            <option key={region.label} value={region.label}>
+                              {region.label} {isFree ? "(FREE SHIPPING)" : `(+MYR ${region.fee})`}
+                            </option>
+                          );
+                        })}
                       </select>
                     </div>
                   </div>
@@ -326,18 +328,22 @@ export default function CheckoutPage() {
                           <ShieldCheck size={32} className="v6-accent-text" />
                         </div>
                         <div>
-                          <p className="text-sm font-black uppercase tracking-widest">Fiuu Secure Gateway</p>
+                          <p className="text-sm font-black uppercase tracking-widest">{form.region.includes("MALAYSIA") ? "Razorpay Curlec" : "Stripe Secure Gateway"}</p>
                           <p className="text-[9px] font-black opacity-40 uppercase tracking-[0.2em] mt-1">
-                            FPX · CREDIT_DEBIT · E-WALLETS
+                            {form.region.includes("MALAYSIA")
+                              ? "FPX · TNG · GRABPAY · BOOST · CARDS"
+                              : isSingapore ? "CARDS · PAYNOW · GRABPAY" : "CARDS"}
                           </p>
                         </div>
                       </div>
-                      <a href="https://fiuu.com" target="_blank" rel="noopener noreferrer" className="p-3 rounded-full hover:bg-foreground/5 transition-all opacity-30 hover:opacity-100">
+                      <a href={form.region.includes("MALAYSIA") ? "https://curlec.com" : "https://stripe.com"} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full hover:bg-foreground/5 transition-all opacity-30 hover:opacity-100">
                         <ExternalLink size={20} />
                       </a>
                     </div>
                     <p className="text-[11px] font-black opacity-50 uppercase tracking-widest leading-relaxed relative z-10 max-w-xl">
-                      You&apos;ll be taken to Fiuu to complete payment. We never see or store your card details.
+                      {form.region.includes("MALAYSIA")
+                        ? "You'll be taken to Razorpay Curlec to complete payment. Supports FPX, e-wallets, and cards. MYR only."
+                        : "You'll be taken to Stripe to complete payment securely. We never see or store your card details. Multi-currency supported."}
                     </p>
                   </div>
 
@@ -348,7 +354,7 @@ export default function CheckoutPage() {
                   )}
 
                   <button
-                    onClick={() => { setPaymentError(null); handleProceedToFiuu(); }}
+                    onClick={() => { setPaymentError(null); handleProceedToPayment(); }}
                     disabled={isProcessing}
                     className="w-full bg-foreground text-background h-24 rounded-[2.5rem] font-black text-xs md:text-sm uppercase tracking-[0.5em] hover:bg-v6-accent hover:text-white transition-all shadow-2xl disabled:opacity-50 disabled:grayscale flex items-center justify-center gap-4 group cursor-pointer"
                   >
@@ -433,16 +439,16 @@ export default function CheckoutPage() {
               <div className="space-y-4 pt-10 border-t border-background/10 relative z-10 text-background">
                 <div className="flex justify-between items-center opacity-40">
                   <span className="text-[10px] font-black uppercase tracking-widest">Subtotal_Value</span>
-                  <span className="text-sm font-mono">MYR {totalPrice.toFixed(2)}</span>
+                  <span className="text-sm font-mono">{isSingapore ? `SGD ${(totalPrice * MYR_TO_SGD).toFixed(2)}` : `MYR ${totalPrice.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between items-center opacity-40">
                   <span className="text-[10px] font-black uppercase tracking-widest">Logistics_Fee</span>
-                  <span className="text-sm font-mono">RM {shippingFee.toFixed(2)}</span>
+                  <span className="text-sm font-mono">{isSingapore ? `SGD ${(shippingFee * MYR_TO_SGD).toFixed(2)}` : `MYR ${shippingFee.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between items-end pt-8 mt-4 border-t border-background/20">
                   <div className="space-y-1">
                      <span className="text-[9px] font-black uppercase tracking-[0.4em] text-v6-accent">Total_Acquisition</span>
-                     <p className="text-5xl font-black italic tracking-tighter text-background leading-none">RM {(totalPrice + shippingFee).toFixed(2)}</p>
+                     <p className="text-5xl font-black italic tracking-tighter text-background leading-none">{displayTotal}</p>
                   </div>
                   <div className="w-12 h-12 rounded-3xl bg-background/5 border border-background/10 flex items-center justify-center">
                      <Package size={20} className="text-background opacity-20" />

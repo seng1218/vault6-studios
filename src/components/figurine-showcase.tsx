@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/components/cart-provider";
+import { useCurrency } from "@/components/currency-provider";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { playHoverSound, playClickSound, playSuccessSound } from "@/lib/sound-effects";
 import { TransmissionOverlay } from "@/components/transmission-overlay";
@@ -13,7 +14,6 @@ import {
   Settings2,
   Sparkles,
   Cpu,
-  CheckCircle2,
   Search,
   X as CloseIcon
 } from "lucide-react";
@@ -37,6 +37,7 @@ interface Figurine {
 
 export function FigurineShowcase() {
   const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
   const [allItems, setAllItems] = useState<Figurine[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -400,7 +401,7 @@ export function FigurineShowcase() {
                 <div className="shrink-0">
                   <span className="text-[7px] md:text-[8px] font-black opacity-30 tracking-[0.2em] uppercase block">UNIT VALUATION</span>
                   <span className="text-xl md:text-3xl font-black italic text-foreground tracking-tighter leading-none">
-                    {activeItem.price}
+                    {formatPrice(activeItem.price)}
                   </span>
                 </div>
                 <button
@@ -453,7 +454,7 @@ export function FigurineShowcase() {
                             <p className="text-[7px] font-mono opacity-50 uppercase tracking-widest">{item.category}</p>
                           </div>
                         </div>
-                        <span className="text-[9px] font-black flex-shrink-0 ml-1">{item.price}</span>
+                        <span className="text-[9px] font-black flex-shrink-0 ml-1">{formatPrice(item.price)}</span>
                       </button>
                     );
                   })}
@@ -507,19 +508,32 @@ export function FigurineShowcase() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 md:space-y-2">
-                  <div className="text-[7px] md:text-[8px] font-black opacity-30 uppercase tracking-[0.2em] flex items-center gap-1.5">
-                    <Sparkles size={10} className="v6-accent-text" />
-                    <span>HIGHLIGHTS</span>
+                <div className="space-y-3">
+                  <div className="text-[7px] md:text-[8px] font-black opacity-30 uppercase tracking-[0.3em] flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles size={10} className="v6-accent-text" />
+                      <span>TECH_HIGHLIGHTS</span>
+                    </div>
+                    <span className="text-[6px] font-mono opacity-20">DATA_01</span>
                   </div>
-                  <ul className="space-y-1 md:space-y-1.5">
-                    {productDetails.features.map((feature, i) => (
-                      <li key={i} className={`text-[9px] md:text-[9.5px] leading-relaxed text-foreground/80 font-medium flex items-start gap-1.5 ${i >= 2 ? "hidden md:flex" : "flex"}`}>
-                        <CheckCircle2 size={10} className="text-v6-accent flex-shrink-0 mt-0.5" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="space-y-2">
+                    {productDetails.features.map((feature, i) => {
+                      const [label, value] = feature.includes(":") ? feature.split(":").map((part) => part.trim()) : [null, feature];
+                      return (
+                        <div key={i} className={`group relative flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.01] hover:bg-v6-accent/[0.02] hover:border-v6-accent/20 transition-all ${i >= 2 ? "hidden md:flex" : "flex"}`}>
+                          <div className="flex flex-col items-center gap-1 pt-0.5">
+                            <span className="text-[6px] font-mono opacity-20 group-hover:opacity-100 group-hover:text-v6-accent">HL_{String(i + 1).padStart(2, "0")}</span>
+                          </div>
+                          <div className="space-y-0.5 flex-1 min-w-0">
+                            {label && (
+                              <p className="text-[7px] font-black uppercase tracking-widest text-v6-accent/70 leading-none">{label}</p>
+                            )}
+                            <p className="text-[9px] font-black uppercase tracking-widest leading-tight opacity-50 group-hover:opacity-100 truncate md:whitespace-normal">{value}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </>

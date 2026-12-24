@@ -194,47 +194,39 @@ export default function Home() {
         "name": "What does Vault 6 Studios sell?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Vault 6 Studios sells waifu and anime figures in Malaysia. We stock scale figures, prize figures, and character figures from Japanese anime franchises. Every figure is hand-inspected before listing."
+          "text": "Vault 6 Studios specialises in authenticated anime figures for collectors in Malaysia and Singapore. We stock scale figures, prize figures, and curated artifacts. Every item is hand-inspected for authenticity and condition grading before deployment."
         }
       },
       {
         "@type": "Question",
-        "name": "Does Vault 6 Studios offer free shipping in Malaysia?",
+        "name": "Does Vault 6 Studios offer free shipping?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Vault 6 Studios offers free shipping on all orders RM100 and above to Peninsula Malaysia. This is one of the lowest free-shipping thresholds among Malaysian anime figure stores."
+          "text": "Yes. We offer free shipping on Malaysian orders RM100 and above, and Singaporean orders RM400 and above. We utilize a secure logistics corridor to ensure safe regional deployment."
         }
       },
       {
         "@type": "Question",
-        "name": "Are the figures sold by Vault 6 Studios genuine?",
+        "name": "Are the figures genuine?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Every figure listed on Vault 6 Studios is physically inspected before it is added to the catalogue. We do not list figures with damaged boxes, flawed paint, or manufacturing defects."
+          "text": "Correct. Every figure is physically verified via manufacturer holographic seals and registration markers. We provide transparent condition reporting (MISB or BIB) for every artifact in our vault."
         }
       },
       {
         "@type": "Question",
-        "name": "How do I pay at Vault 6 Studios?",
+        "name": "What does BIB and MISB mean?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Vault 6 Studios accepts FPX (online banking), credit cards, debit cards, and e-wallets. Payments are processed securely via Fiuu."
+          "text": "MISB stands for Mint in Sealed Box (factory sealed). BIB stands for Back in Box (previously opened for inspection or display). We provide accurate condition assessments so collectors know exactly what they are acquiring."
         }
       },
       {
         "@type": "Question",
-        "name": "Does Vault 6 Studios have a loyalty programme?",
+        "name": "How do I pay?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Vault 6 Studios has a free tiered membership programme. Members start as RECRUIT and progress to AGENT, OPERATIVE, and DIRECTOR based on order history. Members get access to a wishlist and order tracking."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is the difference between Vault 6 Studios and ToyPanic?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Vault 6 Studios specialises exclusively in waifu and anime figures. ToyPanic is a general toy marketplace stocking figures, games, kits, and trading cards. Vault 6 also has a lower free-shipping threshold (RM100 vs RM200) and hand-inspects every figure before listing."
+          "text": "We accept Credit/Debit Cards, PayNow, Apple Pay, GrabPay, and FPX. All transactions are secured via Stripe for international reliability."
         }
       }
     ]
@@ -280,9 +272,9 @@ export default function Home() {
                 />
               </div>
               <div className="font-mono text-[8px] opacity-20 uppercase flex flex-col gap-1">
-                <span>&gt; Checking stock...</span>
-                <span>&gt; Verifying items...</span>
-                <span>&gt; Almost ready...</span>
+                <span>&gt; Syncing Inventory...</span>
+                <span>&gt; Verifying Artifacts...</span>
+                <span>&gt; Establishing Link...</span>
               </div>
             </div>
           </motion.div>
@@ -316,7 +308,7 @@ export default function Home() {
 
       {/* ─── SECTIONS ─── */}
       <section className="relative min-h-screen w-full flex items-center justify-center py-20">
-        <Slide>
+        <div className="w-full h-full flex items-center justify-center">
           <div className="text-center max-w-5xl dark:md:mix-blend-exclusion">
             <motion.h1
               className="text-[12vw] md:text-[10vw] font-black italic leading-[0.85] tracking-tighter uppercase"
@@ -368,11 +360,11 @@ export default function Home() {
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
               className="mt-20 opacity-25 flex flex-col items-center gap-2"
             >
-              <span className="text-[8px] font-black uppercase tracking-[0.4em]">Scroll down</span>
+              <span className="text-[8px] font-black uppercase tracking-[0.4em]">Scroll Down</span>
               <ChevronDown size={18} />
             </motion.div>
           </div>
-        </Slide>
+        </div>
       </section>
 
       <section className="relative min-h-screen w-full flex items-center justify-center py-20 px-6">
@@ -389,13 +381,13 @@ export default function Home() {
               />
               <div className="absolute top-0 right-0 p-8 opacity-[0.03] font-mono text-[120px] md:text-[200px] leading-none pointer-events-none group-hover:opacity-[0.06] transition-opacity">01</div>
               <span className="v6-accent-text font-black text-[10px] uppercase tracking-[0.5em] mb-6 block">
-                Our Promise
+                The Directive
               </span>
               <h2 className="text-6xl md:text-8xl font-black italic leading-[0.85] tracking-tighter mb-8 uppercase">
                 What We <br/>Stand For<span className="v6-accent-text">.</span>
               </h2>
               <p className="opacity-80 text-lg leading-relaxed font-medium max-w-sm">
-                Every figure is checked by hand before we list it. No fakes — only pieces we&apos;d be happy to own ourselves.
+                Every artifact is physically verified for authenticity and condition before entry into our vault. Transparency is our core protocol.
               </p>
             </div>
 
@@ -412,11 +404,11 @@ export default function Home() {
                   <div className="w-12 h-12 bg-v6-accent/20 rounded-xl flex items-center justify-center group-hover:bg-v6-accent transition-colors">
                     <Activity className="v6-accent-text group-hover:text-white" size={20} />
                   </div>
-                  <span className="font-mono text-[10px] opacity-40">LVL_S_CLEARANCE</span>
+                  <span className="font-mono text-[10px] opacity-40">CONDITION_GRADING</span>
                </div>
                <div className="relative z-10">
-                  <h3 className="text-3xl font-black italic mb-2 uppercase">Hand-Picked Only</h3>
-                  <p className="opacity-60 text-sm leading-relaxed max-w-xs uppercase font-bold tracking-widest">We only stock what passes our check. If it&apos;s not good enough for us, it&apos;s not good enough for you.</p>
+                  <h3 className="text-3xl font-black italic mb-2 uppercase">Verified Condition</h3>
+                  <p className="opacity-60 text-sm leading-relaxed max-w-xs uppercase font-bold tracking-widest">Whether MISB or BIB, we provide accurate condition reports so you know exactly what you are acquiring.</p>
                </div>
             </div>
 
@@ -433,7 +425,7 @@ export default function Home() {
               <div className="w-12 h-12 bg-v6-accent/20 rounded-xl flex items-center justify-center group-hover:bg-v6-accent transition-colors relative z-10">
                 <ShieldCheck className="v6-accent-text group-hover:text-white" size={20} />
               </div>
-              <h3 className="text-2xl font-black italic mt-4 uppercase leading-none tracking-tighter relative z-10">100% <br/>Genuine</h3>
+              <h3 className="text-2xl font-black italic mt-4 uppercase leading-none tracking-tighter relative z-10">100% <br/>Authentic</h3>
             </div>
 
             {/* Secure Shipping Cell */}
@@ -449,8 +441,8 @@ export default function Home() {
                 <Truck className="v6-accent-text group-hover:text-white" size={20} />
               </div>
               <div className="relative z-10">
-                <h3 className="text-xl font-black italic uppercase leading-none tracking-tighter mb-2">Nationwide <br/>Shipping</h3>
-                <p className="opacity-60 text-[9px] uppercase font-bold tracking-widest leading-tight">Malaysia-wide logistics network. Vault-to-door delivery.</p>
+                <h3 className="text-xl font-black italic uppercase leading-none tracking-tighter mb-2">ASEAN <br/>Deployment</h3>
+                <p className="opacity-60 text-[9px] uppercase font-bold tracking-widest leading-tight">Secure regional logistics network covering Malaysia and Singapore.</p>
               </div>
             </div>
           </div>
@@ -463,10 +455,10 @@ export default function Home() {
             <div className="flex flex-col gap-6 md:gap-8">
               <div className="space-y-2 max-w-2xl">
                 <span className="v6-accent-text font-black text-[10px] uppercase tracking-[0.5em] block">
-                  Browse Our Range
+                  Vault Archives
                 </span>
                 <h2 className="text-3xl sm:text-5xl md:text-7xl font-black italic tracking-tighter leading-none uppercase">
-                  Pick Your <br/>Figure<span className="v6-accent-text">.</span>
+                  Pick your <br/>Figure<span className="v6-accent-text">.</span>
                 </h2>
               </div>
               <FigurineShowcase />
@@ -481,20 +473,20 @@ export default function Home() {
             <div className="v6-surface backdrop-blur-3xl border border-foreground/10 rounded-[3rem] p-12 md:p-20 shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-80 h-80 bg-v6-accent/10 rounded-full blur-[120px] pointer-events-none" />
               <div className="relative z-10 text-center">
-                <h2 className="text-4xl md:text-6xl font-black italic tracking-tighter mb-4 uppercase leading-none">Track Your Shipment</h2>
+                <h2 className="text-4xl md:text-6xl font-black italic tracking-tighter mb-4 uppercase leading-none">Track Deployment</h2>
                 <p className="opacity-60 text-sm font-bold mb-12 tracking-widest uppercase">
-                  See where your order is right now
+                  Real-time telemetry for your artifacts
                 </p>
                 <form onSubmit={handleHomeTrack} className="flex flex-col md:flex-row gap-4">
                   <div className="relative flex-1">
-                    <label htmlFor="tracking-input" className="sr-only">Tracking Number</label>
+                    <label htmlFor="tracking-input" className="sr-only">Logistics ID</label>
                     <Search className="absolute left-6 top-1/2 -translate-y-1/2 opacity-30" size={20} aria-hidden="true" />
                     <input
                       id="tracking-input"
                       type="text"
                       value={trackId}
                       onChange={(e) => setTrackId(e.target.value.toUpperCase())}
-                      placeholder="ENTER YOUR ORDER NUMBER"
+                      placeholder="ENTER LOGISTICS ID"
                       className="w-full bg-foreground/5 border border-foreground/10 text-foreground pl-16 pr-6 py-6 rounded-2xl font-black focus:border-v6-accent focus:outline-none focus:ring-2 focus:ring-v6-accent/40 transition-all uppercase"
                     />
                   </div>
@@ -502,7 +494,7 @@ export default function Home() {
                     type="submit"
                     className="bg-v6-accent text-white px-12 py-6 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-foreground hover:text-background transition-all cursor-pointer"
                   >
-                    Track Now
+                    Establish Link
                   </button>
                 </form>
               </div>
@@ -518,7 +510,7 @@ export default function Home() {
               <div className="absolute -top-24 -left-24 w-96 h-96 bg-v6-accent/10 rounded-full blur-[150px] pointer-events-none" />
               <div className="relative z-10">
                 <span className="inline-block text-[10px] bg-v6-accent text-white px-4 py-1.5 rounded-full font-black uppercase tracking-widest mb-4 md:mb-8">
-                  Logistics Link Established
+                  Encrypted Connection Established
                 </span>
 
                 <h2 className="text-4xl md:text-[6.5rem] font-black italic mb-6 md:mb-12 tracking-tighter uppercase leading-none">
@@ -532,14 +524,14 @@ export default function Home() {
                     aria-live="polite"
                     className="mb-10 md:mb-20 max-w-2xl mx-auto py-6 px-10 rounded-2xl md:rounded-3xl border-2 border-v6-accent/40 bg-v6-accent/10 text-v6-accent font-black text-xs uppercase tracking-widest"
                   >
-                    Connection secured. Access pending.
+                    Connection Secured. Access Pending.
                   </div>
                 ) : (
                   <form
                     onSubmit={handleSyndicateSubmit}
                     className="flex flex-col md:flex-row gap-4 mb-10 md:mb-20 max-w-2xl mx-auto"
                   >
-                    <label htmlFor="syndicate-email" className="sr-only">Email address</label>
+                    <label htmlFor="syndicate-email" className="sr-only">Email Address</label>
                     <input
                       id="syndicate-email"
                       type="email"
@@ -571,18 +563,5 @@ export default function Home() {
         </FadeSlide>
       </section>
     </main>
-  );
-}
-
-// ─── Slide Component ────────────────────────────────────────────────────────
-function Slide({
-  children
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="w-full h-full flex items-center justify-center">
-      {children}
-    </div>
   );
 }

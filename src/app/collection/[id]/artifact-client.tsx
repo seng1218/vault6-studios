@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { useCart } from "@/components/cart-provider";
+import { useCurrency } from "@/components/currency-provider";
 import { playHoverSound, playClickSound, playSuccessSound } from "@/lib/sound-effects";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -14,28 +14,15 @@ import {
 
 import { TransmissionOverlay } from "@/components/transmission-overlay";
 
-export default function ArtifactClient({ artifact: initialArtifact }: { artifact: any }) {
+export default function ArtifactClient({ artifact: initialArtifact, related = [] }: { artifact: any; related?: any[] }) {
   const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
 
   const [artifact] = useState<any>(initialArtifact);
-  const [related, setRelated] = useState<any[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const [transmission, setTransmission] = useState({ isVisible: false, itemName: "" });
 
   const FRAME_COUNT = 24;
-
-  useEffect(() => {
-    const loadRelated = async () => {
-      if (artifact) {
-        const allRes = await fetchArtifacts();
-        if (allRes.success && allRes.data) {
-          const others = allRes.data.filter((a: any) => a.id !== artifact.id).slice(0, 3);
-          setRelated(others);
-        }
-      }
-    };
-    loadRelated();
-  }, [artifact]);
 
   const images = React.useMemo(() => {
     if (!artifact) return [];
@@ -107,10 +94,11 @@ export default function ArtifactClient({ artifact: initialArtifact }: { artifact
   const specItems = artifact ? [
     { label: "Physical_Scale", value: artifact.scale, icon: Layers },
     { label: "Matrix_Material", value: artifact.material, icon: Wrench },
-    { label: "Box_Integrity", value: artifact.condition, icon: Shield },
+    { label: "Condition_Tier", value: artifact.condition, icon: Shield },
     { label: "Source_Foundry", value: artifact.manufacturer, icon: Tag },
     { label: "Classification", value: artifact.category, icon: Package },
     { label: "Vault_Stock", value: `${artifact.inventory} Units`, icon: Box },
+    ...(artifact.figureLine ? [{ label: "Figure_Line", value: artifact.figureLine, icon: Sparkles }] : []),
   ] : [];
 
   return (
@@ -261,7 +249,7 @@ export default function ArtifactClient({ artifact: initialArtifact }: { artifact
               </div>
               <h1 className="text-5xl md:text-7xl font-black italic uppercase tracking-tighter leading-none">{artifact.name}</h1>
               <p className="text-[10px] font-bold uppercase tracking-widest opacity-50 leading-relaxed max-w-md">
-                HIGH-FIDELITY {artifact.category} ARCHIVE. AUTHENTICATED BY VAULT 6 PROTOCOLS. MANUFACTURED VIA {artifact.manufacturer.toUpperCase()}.
+                HIGH-FIDELITY {artifact.category} ARCHIVE. VERIFIED VIA VAULT 6 AUTHENTICITY PROTOCOLS. MANUFACTURED BY {(artifact.manufacturer || "UNKNOWN").toUpperCase()}.
               </p>
             </div>
 
@@ -269,7 +257,7 @@ export default function ArtifactClient({ artifact: initialArtifact }: { artifact
             <div className="space-y-5 py-8 border-y border-foreground/5">
               <div>
                 <span className="text-[8px] font-black opacity-30 tracking-[0.3em] uppercase block mb-1">Item Cost</span>
-                <span className="text-5xl font-black italic tracking-tighter">{artifact.price}</span>
+                <span className="text-5xl font-black italic tracking-tighter">{formatPrice(artifact.price)}</span>
               </div>
               <button
                 onClick={handleAddToCart}
@@ -307,23 +295,122 @@ export default function ArtifactClient({ artifact: initialArtifact }: { artifact
 
             {/* Highlights */}
             {highlights.length > 0 && (
-              <div className="space-y-4 pt-4">
-                <div className="flex items-center gap-2 text-[9px] font-black opacity-30 uppercase tracking-[0.3em]">
-                  <Sparkles size={11} className="text-v6-accent" />
-                  PHYSICAL_HIGHLIGHTS
+              <div className="space-y-6 pt-8 border-t border-foreground/5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[9px] font-black opacity-30 uppercase tracking-[0.4em]">
+                    <Sparkles size={11} className="text-v6-accent" />
+                    ARCHIVE_HIGHLIGHTS
+                  </div>
+                  <div className="h-px flex-1 bg-foreground/5 mx-4 hidden md:block" />
+                  <span className="text-[7px] font-mono opacity-20 hidden md:block">VERIFIED_PHYSICAL_DATA_STREAM</span>
                 </div>
-                <ul className="grid grid-cols-1 gap-3">
-                  {highlights.map((h, i) => (
-                    <li key={i} className="flex items-start gap-4 text-[10px] font-black uppercase tracking-widest text-foreground/60 leading-relaxed bg-foreground/[0.01] border border-foreground/5 p-4 rounded-2xl">
-                      <div className="w-1.5 h-1.5 rounded-full bg-v6-accent mt-1.5 animate-pulse" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {highlights.map((h, i) => {
+                    const [label, value] = h.includes(":") ? h.split(":").map((part) => part.trim()) : [null, h];
+                    return (
+                      <motion.div
+                        key={i}
+                        whileHover={{ x: 4 }}
+                        className="group relative flex items-start gap-4 p-5 rounded-[1.5rem] border border-foreground/5 bg-foreground/[0.01] hover:bg-v6-accent/[0.02] hover:border-v6-accent/20 transition-all duration-300"
+                      >
+                        <div className="flex flex-col items-center gap-1.5 pt-1">
+                          <span className="text-[7px] font-mono opacity-20 group-hover:opacity-100 group-hover:text-v6-accent transition-all">HL_{String(i + 1).padStart(3, "0")}</span>
+                          <div className="w-1 h-1 rounded-full bg-v6-accent/30 group-hover:bg-v6-accent group-hover:animate-pulse" />
+                        </div>
+                        <div className="space-y-1.5 flex-1">
+                          {label && (
+                            <h4 className="text-[9px] font-black uppercase tracking-[0.2em] text-v6-accent/80 group-hover:text-v6-accent">{label}</h4>
+                          )}
+                          <p className={`text-[10px] font-black uppercase tracking-widest leading-relaxed transition-colors ${label ? "opacity-40 group-hover:opacity-100" : "opacity-60 group-hover:opacity-100"}`}>{value}</p>
+                        </div>
+                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-20 transition-opacity">
+                          <Zap size={8} className="text-v6-accent" />
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </motion.div>
         </div>
+
+        {/* CONDITION REPORT */}
+        <motion.section
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="space-y-12 mb-32"
+        >
+          <div className="text-center md:text-left space-y-2">
+            <span className="text-[10px] font-black v6-accent-text uppercase tracking-[0.5em] block">Physical Telemetry</span>
+            <h2 className="text-4xl md:text-6xl font-black italic tracking-tighter uppercase leading-none">Condition Report<span className="v6-accent-text">.</span></h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-6">
+            <div className="md:col-span-2 md:row-span-2 bg-foreground/[0.02] border border-foreground/10 rounded-[3rem] p-10 flex flex-col justify-between group overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-[0.03] font-mono text-[120px] leading-none pointer-events-none select-none">DATA</div>
+              <div className="space-y-6 relative z-10">
+                <div className="w-14 h-14 bg-v6-accent/10 rounded-2xl flex items-center justify-center border border-v6-accent/20">
+                  <ShieldCheck className="text-v6-accent" size={24} />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-3xl font-black italic tracking-tighter uppercase leading-none">Tier: {artifact.condition}</h3>
+                  <p className="opacity-40 text-xs font-bold uppercase tracking-widest">Physical inspection complete. Authenticity and condition verified against deployment standards.</p>
+                </div>
+              </div>
+              <div className="relative z-10 pt-10 border-t border-foreground/5 space-y-4 font-mono text-[9px] uppercase tracking-widest opacity-60">
+                <div className="flex justify-between">
+                  <span>Authenticity_Status</span>
+                  <span className="text-v6-accent">VERIFIED</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Internal_Inspection</span>
+                  <span>COMPLETE</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Reported_Condition</span>
+                  <span>{artifact.condition}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-2 bg-foreground/[0.02] border border-foreground/5 rounded-[2.5rem] p-10 flex flex-col justify-between group hover:border-v6-accent/30 transition-colors">
+              <div className="flex justify-between items-start">
+                <div className="space-y-1">
+                  <span className="text-[8px] font-black opacity-30 uppercase tracking-widest">Material_Composition</span>
+                  <h3 className="text-2xl font-black italic uppercase tracking-tighter">{artifact.material}</h3>
+                </div>
+                <div className="w-10 h-10 rounded-full bg-foreground/5 flex items-center justify-center">
+                  <Zap size={16} className="opacity-30" />
+                </div>
+              </div>
+              <p className="opacity-40 text-[10px] uppercase font-bold tracking-widest leading-relaxed mt-4">
+                High-fidelity material composition optimized for display longevity. UV-stabilized to maintain paint integrity under varying environmental conditions.
+              </p>
+            </div>
+
+            <div className="md:col-span-1 bg-foreground/[0.02] border border-foreground/5 rounded-[2.5rem] p-8 flex flex-col justify-between group hover:border-v6-accent/30 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center mb-4">
+                <Maximize size={18} className="opacity-30" />
+              </div>
+              <div>
+                <span className="text-[8px] font-black opacity-30 uppercase tracking-widest">Physical_Scale</span>
+                <p className="text-2xl font-black italic tracking-tighter uppercase">{artifact.scale}</p>
+              </div>
+            </div>
+
+            <div className="md:col-span-1 bg-v6-accent/5 border border-v6-accent/20 rounded-[2.5rem] p-8 flex flex-col justify-between group">
+              <div className="space-y-1 text-v6-accent">
+                <div className="w-1.5 h-1.5 rounded-full bg-v6-accent animate-pulse" />
+                <span className="text-[8px] font-black uppercase tracking-widest">Logistics_Authorization</span>
+              </div>
+              <div className="font-mono text-[9px] uppercase tracking-widest opacity-60 leading-tight">
+                STATUS: CLEARED<br />TYPE: FRAGILE_S<br />DEPLOY: GLOBAL
+              </div>
+            </div>
+          </div>
+        </motion.section>
 
         {/* RELATED PRODUCTS */}
         {related.length > 0 && (
@@ -400,7 +487,7 @@ export default function ArtifactClient({ artifact: initialArtifact }: { artifact
                           <h4 className={`font-black italic uppercase tracking-tighter leading-tight transition-colors ${isUrgent ? 'group-hover:text-amber-500' : 'group-hover:text-[var(--v6-accent)]'}`}>{item.name}</h4>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-sm font-black italic">{item.price}</span>
+                          <span className="text-sm font-black italic">{formatPrice(item.price)}</span>
                           <span className={`text-[8px] font-black tracking-widest ${item.status === 'SOLD OUT' ? "opacity-30 line-through" : accentClass}`}>{item.status}</span>
                         </div>
                       </div>

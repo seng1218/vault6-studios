@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useSettings } from "@/components/settings-provider";
 import { useCart } from "@/components/cart-provider";
+import { useCurrency } from "@/components/currency-provider";
 import { playHoverSound, playClickSound, playSuccessSound, getSoundMode, setSoundMode, SoundMode } from "@/lib/sound-effects";
 
 export function Header() {
@@ -16,6 +17,7 @@ export function Header() {
   const [soundMode, setSoundModeState] = React.useState<SoundMode>("minimal");
   const { settings } = useSettings();
   const { totalItems } = useCart();
+  const { currency, setCurrency } = useCurrency();
   
   const [mousePos, setMousePos] = React.useState({ x: 0, y: 0 });
 
@@ -61,12 +63,14 @@ export function Header() {
 
   const navLinks = memberName
     ? [
+        { name: "INTEL", href: "/blog", desc: "Collector guides & field notes" },
         { name: "TRACKING", href: "/tracking", desc: "See where your package is" },
         { name: "3D KITS", href: "/kits", desc: "Purchase your garage kits" },
         { name: "OPERATIVES", href: "/members", desc: "Connect with the network" },
         { name: "MY VAULT", href: "/member", desc: `Welcome back, ${memberName}` },
       ]
     : [
+        { name: "INTEL", href: "/blog", desc: "Collector guides & field notes" },
         { name: "TRACKING", href: "/tracking", desc: "See where your package is" },
         { name: "3D KITS", href: "/kits", desc: "Purchase your garage kits" },
         { name: "OPERATIVES", href: "/members", desc: "Meet the community" },
@@ -125,6 +129,21 @@ export function Header() {
              <div className="w-2 h-2 md:w-1 md:h-1 bg-v6-accent rounded-full group-hover:bg-white animate-pulse" />
              <span className="hidden md:block text-[10px] font-black tracking-[0.3em] uppercase">VAULT</span>
           </Link>
+
+          {/* Currency switch — desktop */}
+          <div className="hidden md:flex items-center border border-foreground/10 rounded-xl overflow-hidden">
+            {(["MYR", "SGD"] as const).map((c) => (
+              <button
+                key={c}
+                onClick={() => { playClickSound(); setCurrency(c); }}
+                onMouseEnter={playHoverSound}
+                aria-label={`Switch to ${c}`}
+                className={`px-3 py-2 text-[9px] font-black tracking-widest transition-all cursor-pointer ${currency === c ? "bg-v6-accent text-white" : "hover:bg-foreground/5 opacity-40 hover:opacity-100"}`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
 
           <button
             onMouseEnter={playHoverSound}
@@ -211,7 +230,7 @@ export function Header() {
             animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
             exit={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 bg-background/95 backdrop-blur-2xl pointer-events-auto flex flex-col items-center justify-center p-6 z-[105]"
+            className="fixed inset-0 bg-background/95 backdrop-blur-2xl pointer-events-auto flex flex-col items-center justify-start md:justify-center overflow-y-auto p-6 pt-24 pb-32 md:pt-6 md:pb-16 z-[105]"
           >
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-20">
                <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,var(--v6-glow),transparent_70%)]" />
@@ -223,7 +242,7 @@ export function Header() {
                />
             </div>
 
-            <nav className="relative z-10 w-full max-w-4xl space-y-8 md:space-y-12">
+            <nav className="relative z-10 w-full max-w-4xl space-y-5 md:space-y-12">
               {navLinks.map((link, i) => (
                 <motion.div
                   key={link.name}
@@ -259,14 +278,36 @@ export function Header() {
                   </Link>
                 </motion.div>
               ))}
+
+              {/* Currency switch — mobile */}
+              <motion.div
+                initial={{ opacity: 0, x: -50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.15 + navLinks.length * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="md:hidden pt-4 border-t border-foreground/10"
+              >
+                <p className="text-[8px] font-black opacity-30 tracking-[0.5em] uppercase mb-3">Display Currency</p>
+                <div className="flex items-center border border-foreground/20 rounded-xl overflow-hidden w-fit">
+                  {(["MYR", "SGD"] as const).map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => { playClickSound(); setCurrency(c); }}
+                      style={{ WebkitTapHighlightColor: "transparent" }}
+                      className={`px-8 py-3 min-h-[48px] text-[11px] font-black tracking-widest transition-all touch-manipulation select-none cursor-pointer ${currency === c ? "bg-v6-accent text-white" : "opacity-40 active:opacity-100 active:bg-foreground/10"}`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
             </nav>
 
-            <div className="absolute bottom-6 md:bottom-12 left-6 md:left-12 right-6 md:right-12 flex flex-col md:flex-row justify-between items-start md:items-end z-10 gap-4">
-               <div className="space-y-1 md:space-y-2">
+            <div className="hidden md:flex absolute bottom-12 left-12 right-12 flex-row justify-between items-end z-10">
+               <div className="space-y-2">
                  <p className="text-[8px] font-black opacity-30 tracking-[0.5em] uppercase">SYSTEM PROTOCOL</p>
                  <p className="text-[10px] font-black uppercase tracking-[0.2em] v6-accent-text">V6-AUTH-ACTIVE</p>
                </div>
-               <div className="flex flex-wrap gap-4 md:gap-12 text-[10px] font-black tracking-[0.3em] opacity-40">
+               <div className="flex gap-12 text-[10px] font-black tracking-[0.3em] opacity-40">
                   <a href="#" className="hover:opacity-100 italic">INSTAGRAM</a>
                   <a href="#" className="hover:opacity-100 italic">TWITTER</a>
                   <a href="#" className="hover:opacity-100 italic">DISCORD</a>

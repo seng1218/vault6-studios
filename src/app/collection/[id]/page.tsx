@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { fetchArtifactById, fetchArtifacts } from "@/app/actions/artifact-actions";
 import ArtifactClient from "./artifact-client";
 
+export const dynamic = "force-dynamic";
+
 interface Props {
   params: Promise<{ id: string }>;
 }
@@ -36,15 +38,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export async function generateStaticParams() {
-  const res = await fetchArtifacts();
-  if (!res.success || !res.data) return [];
-
-  return res.data.map((artifact: any) => ({
-    id: artifact.id,
-  }));
-}
-
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
   const res = await fetchArtifactById(id);
@@ -53,5 +46,10 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
 
-  return <ArtifactClient artifact={res.data} />;
+  const allRes = await fetchArtifacts();
+  const related = allRes.success && allRes.data
+    ? allRes.data.filter((a) => a.id !== id).slice(0, 3)
+    : [];
+
+  return <ArtifactClient artifact={res.data} related={related} />;
 }

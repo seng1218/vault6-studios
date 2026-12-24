@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { CustomCursor } from "@/components/custom-cursor";
 import { SettingsProvider } from "@/components/settings-provider";
 import { CartProvider } from "@/components/cart-provider";
+import { CurrencyProvider } from "@/components/currency-provider";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { getSettings } from "@/app/actions/settings-actions";
 
@@ -19,12 +20,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vault 6 Studios | Waifu & Anime Figures Malaysia",
-  description: "Malaysia's dedicated waifu and anime figure store. Every figure hand-inspected before listing. Free shipping on orders RM100+. Pay via FPX, card, or e-wallet.",
-  keywords: ["waifu figures Malaysia", "anime figures Malaysia", "buy waifu figure online Malaysia", "anime collectibles Malaysia", "figure store Malaysia", "anime figures Singapore", "buy anime figures SG", "authenticated waifu figures Singapore"],
+  title: "Vault 6 Studios | Authenticated Anime Figures Malaysia & Singapore",
+  description: "Specialized anime figure boutique serving Malaysia and Singapore. Every artifact is hand-inspected for authenticity and condition transparency before deployment.",
+  keywords: ["waifu figures Malaysia", "anime figures Malaysia", "anime figures Singapore", "buy anime figures SG", "authenticated anime figures", "MISB anime figures", "BIB anime figures Malaysia"],
   openGraph: {
-    title: "Vault 6 Studios | Waifu & Anime Figures Malaysia & Singapore",
-    description: "Hand-inspected waifu and anime figures. Free shipping on qualifying regional orders. Member loyalty programme for collectors.",
+    title: "Vault 6 Studios | Authenticated Anime Figures Malaysia & Singapore",
+    description: "Hand-inspected anime figures. Professional condition grading and authenticity verification. Secure regional deployment.",
     type: "website",
     siteName: "Vault 6 Studios",
     locale: "en_MY",
@@ -113,6 +114,7 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <SettingsProvider initialSettings={initialSettings}>
+          <CurrencyProvider>
           <CartProvider>
             <ThemeProvider
               attribute="class"
@@ -126,6 +128,7 @@ export default async function RootLayout({
             </ThemeProvider>
             <CustomCursor />
           </CartProvider>
+          </CurrencyProvider>
         </SettingsProvider>
       </body>
     </html>

@@ -13,6 +13,7 @@ CREATE TABLE "Artifact" (
     "imageUrls" TEXT NOT NULL DEFAULT '',
     "condition" TEXT NOT NULL DEFAULT 'MISB',
     "manufacturer" TEXT NOT NULL DEFAULT 'Unknown',
+    "figureLine" TEXT NOT NULL DEFAULT '',
     "inventory" INTEGER NOT NULL DEFAULT 1,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL

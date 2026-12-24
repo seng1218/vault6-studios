@@ -47,6 +47,7 @@ export async function createArtifact(data: any) {
         imageUrls: data.imageUrls || "",
         condition: data.condition || "MISB",
         manufacturer: data.manufacturer || "Unknown",
+        figureLine: data.figureLine || "",
         inventory: data.inventory ?? 1,
       },
     });
@@ -76,6 +77,7 @@ export async function updateArtifact(id: string, data: any) {
         imageUrls: data.imageUrls || "",
         condition: data.condition || "MISB",
         manufacturer: data.manufacturer || "Unknown",
+        figureLine: data.figureLine || "",
         inventory: data.inventory ?? 1,
       },
     });

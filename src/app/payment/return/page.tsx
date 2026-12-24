@@ -13,9 +13,14 @@ function ReturnContent() {
   const searchParams = useSearchParams();
   const { clearCart } = useCart();
 
-  const status = searchParams.get("status");
-  const orderId = searchParams.get("orderid");
-  const tranID = searchParams.get("tranID");
+  // Razorpay payment-link redirect params; other gateways use status/orderid/tranID
+  const rzpStatus = searchParams.get("razorpay_payment_link_status");
+  const rzpOrderId = searchParams.get("razorpay_payment_link_reference_id");
+  const rzpPaymentId = searchParams.get("razorpay_payment_id");
+
+  const status = rzpStatus ? (rzpStatus === "paid" ? "00" : "failed") : searchParams.get("status");
+  const orderId = rzpOrderId ?? searchParams.get("orderid");
+  const tranID = rzpPaymentId ?? searchParams.get("tranID");
 
   const isSuccess = status === "00";
   const isPending = status === "22";

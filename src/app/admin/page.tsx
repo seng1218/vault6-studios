@@ -84,12 +84,13 @@ export default function AdminPage() {
     category: "HEAD SCULPT",
     price: "RM ",
     status: "AVAILABLE",
-    scale: "1/6",
-    material: "RESIN",
+    scale: "1/7 Scale",
+    material: "PVC",
     highlights: "",
     imageUrls: "",
     condition: "MISB",
-    manufacturer: "Unknown",
+    manufacturer: "FuRyu",
+    figureLine: "",
     inventory: 1
   });
 
@@ -187,6 +188,7 @@ export default function AdminPage() {
       imageUrls: item.imageUrls || "",
       condition: item.condition || "MISB",
       manufacturer: item.manufacturer || "Unknown",
+      figureLine: item.figureLine || "",
       inventory: item.inventory || 1
     });
     setIsAdding(true);
@@ -203,12 +205,13 @@ export default function AdminPage() {
       category: "HEAD SCULPT",
       price: "RM ",
       status: "AVAILABLE",
-      scale: "1/6",
-      material: "RESIN",
+      scale: "1/7 Scale",
+      material: "PVC",
       highlights: "",
       imageUrls: "",
       condition: "MISB",
-      manufacturer: "Unknown",
+      manufacturer: "FuRyu",
+      figureLine: "",
       inventory: 1
     });
   };
@@ -254,6 +257,32 @@ export default function AdminPage() {
       urls.splice(index, 1);
       return { ...prev, imageUrls: urls.join('\n') };
     });
+  };
+
+  const [descGen, setDescGen] = useState({
+    character: "",
+    figCondition: "10/10",
+    boxCondition: "10/10",
+    authenticity: "Verified Authentic",
+  });
+
+  const generateDescription = () => {
+    const template = `[Basic Info]
+* Character: ${descGen.character || artifactForm.name}
+* Brand: ${artifactForm.manufacturer}
+* Size: ${artifactForm.scale}
+
+[Product Highlights]
+* [Insert Bullet Highlights Here]
+
+[Vault Condition Report]
+* Status: ${artifactForm.condition}
+* Figure Condition: ${descGen.figCondition}
+* Box Condition: ${descGen.boxCondition}
+* Authenticity: ${descGen.authenticity}
+* Packing: Wrapped in multiple layers of bubble wrap + secure outer carton.`;
+    setArtifactForm({ ...artifactForm, highlights: template });
+    setStatus({ type: 'success', msg: "Aesthetic template generated." });
   };
 
   const handleArtifactSubmit = async (e: React.FormEvent) => {
@@ -762,12 +791,15 @@ export default function AdminPage() {
                           </div>
                           <div className="space-y-2">
                              <label className="text-[8px] font-black opacity-40 uppercase tracking-widest ml-4">Scale</label>
-                             <input 
+                             <select
                                 value={artifactForm.scale}
                                 onChange={e => setArtifactForm({...artifactForm, scale: e.target.value})}
-                                placeholder="e.g. 1/6 or Non-scale"
                                 className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-widest focus:border-v6-accent focus:outline-none uppercase"
-                             />
+                             >
+                                {["1/7 Scale", "1/8 Scale", "1/6 Scale", "1/4 Scale", "Non-scale", "Prize (Non-scale)", "Pop Up Parade", "Nendoroid", "1/12 Scale", "Other"].map(o => (
+                                  <option key={o} value={o}>{o}</option>
+                                ))}
+                             </select>
                           </div>
                           <div className="space-y-2">
                              <label className="text-[8px] font-black opacity-40 uppercase tracking-widest ml-4">Material</label>
@@ -776,11 +808,11 @@ export default function AdminPage() {
                                 onChange={e => setArtifactForm({...artifactForm, material: e.target.value})}
                                 className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-widest focus:border-v6-accent focus:outline-none uppercase"
                              >
+                                <option value="PVC">PVC</option>
                                 <option value="RESIN">RESIN</option>
                                 <option value="PRO-POLY">PRO-POLY</option>
                                 <option value="VINYL">VINYL</option>
                                 <option value="MIXED">MIXED</option>
-                                <option value="PVC">PVC</option>
                              </select>
                           </div>
                           <div className="space-y-2">
@@ -793,8 +825,6 @@ export default function AdminPage() {
                                 <option value="MISB">MISB (Mint in Sealed Box)</option>
                                 <option value="MIB">MIB (Mint in Box)</option>
                                 <option value="BIB">BIB (Back in Box)</option>
-                                <option value="NRFB">NRFB (Never Removed From Box)</option>
-                                <option value="NIB">NIB (New in Box)</option>
                                 <option value="Loose - Mint">Loose - Mint</option>
                                 <option value="Loose - Good">Loose - Good</option>
                                 <option value="Damaged Box">Damaged Box</option>
@@ -804,12 +834,27 @@ export default function AdminPage() {
                           </div>
                           <div className="space-y-2">
                              <label className="text-[8px] font-black opacity-40 uppercase tracking-widest ml-4">Manufacturer</label>
-                             <input 
+                             <select
                                 value={artifactForm.manufacturer}
                                 onChange={e => setArtifactForm({...artifactForm, manufacturer: e.target.value})}
-                                placeholder="e.g. Vault 6 Studios"
                                 className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-widest focus:border-v6-accent focus:outline-none uppercase"
-                             />
+                             >
+                                {["FuRyu", "Banpresto", "SEGA", "Taito", "Kotobukiya", "Alter", "Good Smile Company", "MegaHouse", "Max Factory", "FREEing", "Kadokawa", "Myethos", "Phat!", "Animester", "Bear Panda", "AmiAmi", "Other"].map(o => (
+                                  <option key={o} value={o}>{o}</option>
+                                ))}
+                             </select>
+                          </div>
+                          <div className="space-y-2">
+                             <label className="text-[8px] font-black opacity-40 uppercase tracking-widest ml-4">Figure Line (FuRyu)</label>
+                             <select
+                                value={artifactForm.figureLine}
+                                onChange={e => setArtifactForm({...artifactForm, figureLine: e.target.value})}
+                                className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-widest focus:border-v6-accent focus:outline-none uppercase"
+                             >
+                                {["", "BiCute Bunnies", "BiCute Dark", "BiCute Pure", "Noodle Stopper", "Other"].map(o => (
+                                  <option key={o} value={o}>{o || "— Not Specified —"}</option>
+                                ))}
+                             </select>
                           </div>
                           <div className="space-y-2">
                              <label className="text-[8px] font-black opacity-40 uppercase tracking-widest ml-4">Stocks Volume</label>
@@ -821,13 +866,56 @@ export default function AdminPage() {
                                 className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-widest focus:border-v6-accent focus:outline-none"
                              />
                           </div>
+                          <div className="md:col-span-2 space-y-4 p-6 bg-v6-accent/5 border border-v6-accent/10 rounded-2xl mb-4">
+                             <div className="flex items-center gap-2 mb-2">
+                               <Settings2 size={14} className="v6-accent-text" />
+                               <h4 className="text-[10px] font-black uppercase tracking-widest v6-accent-text">Aesthetic Description Generator</h4>
+                             </div>
+                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                               <div className="space-y-1">
+                                 <label className="text-[7px] font-black opacity-40 uppercase tracking-widest ml-2">Character Alias</label>
+                                 <input value={descGen.character} onChange={e => setDescGen({...descGen, character: e.target.value})} placeholder={artifactForm.name || "Character Name"} className="w-full bg-background border border-foreground/10 rounded-xl py-2 px-4 text-[10px] font-bold focus:border-v6-accent focus:outline-none" />
+                               </div>
+                               <div className="space-y-1">
+                                 <label className="text-[7px] font-black opacity-40 uppercase tracking-widest ml-2">Authenticity Grade</label>
+                                 <select value={descGen.authenticity} onChange={e => setDescGen({...descGen, authenticity: e.target.value})} className="w-full bg-background border border-foreground/10 rounded-xl py-2 px-4 text-[10px] font-bold focus:border-v6-accent focus:outline-none">
+                                   <option value="Verified Authentic">Verified Authentic</option>
+                                   <option value="Authentic but Unverified">Authentic but Unverified</option>
+                                   <option value="Bootleg (Unlicensed)">Bootleg (Unlicensed)</option>
+                                 </select>
+                               </div>
+                               <div className="space-y-1">
+                                 <label className="text-[7px] font-black opacity-40 uppercase tracking-widest ml-2">Figure Condition</label>
+                                 <select value={descGen.figCondition} onChange={e => setDescGen({...descGen, figCondition: e.target.value})} className="w-full bg-background border border-foreground/10 rounded-xl py-2 px-4 text-[10px] font-bold focus:border-v6-accent focus:outline-none">
+                                   {[...Array(10)].map((_, i) => (
+                                     <option key={i} value={`${10 - i}/10`}>{10 - i}/10</option>
+                                   ))}
+                                 </select>
+                               </div>
+                               <div className="space-y-1">
+                                 <label className="text-[7px] font-black opacity-40 uppercase tracking-widest ml-2">Box Condition</label>
+                                 <select value={descGen.boxCondition} onChange={e => setDescGen({...descGen, boxCondition: e.target.value})} className="w-full bg-background border border-foreground/10 rounded-xl py-2 px-4 text-[10px] font-bold focus:border-v6-accent focus:outline-none">
+                                   {[...Array(10)].map((_, i) => (
+                                     <option key={i} value={`${10 - i}/10`}>{10 - i}/10</option>
+                                   ))}
+                                 </select>
+                               </div>
+                             </div>
+                             <button
+                               type="button"
+                               onClick={generateDescription}
+                               className="w-full mt-4 py-3 bg-v6-accent/10 border border-v6-accent/20 rounded-xl text-[9px] font-black v6-accent-text uppercase tracking-widest hover:bg-v6-accent hover:text-white transition-all"
+                             >
+                               Generate Tech Dossier Template
+                             </button>
+                          </div>
                           <div className="md:col-span-2 space-y-2">
                              <label className="text-[8px] font-black opacity-40 uppercase tracking-widest ml-4">Product Highlights (One per line)</label>
                              <textarea 
                                 value={artifactForm.highlights}
                                 onChange={e => setArtifactForm({...artifactForm, highlights: e.target.value})}
                                 placeholder="E.g. Ultra-flexibility chassis&#10;Real fabric clothing"
-                                className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-wider focus:border-v6-accent focus:outline-none min-h-[100px]"
+                                className="w-full bg-background border border-foreground/10 rounded-2xl py-4 px-6 font-black tracking-wider focus:border-v6-accent focus:outline-none min-h-[150px]"
                              />
                           </div>
                           <div className="md:col-span-2 space-y-4">
@@ -879,8 +967,8 @@ export default function AdminPage() {
                              </div>
                           </div>
                           <div className="md:col-span-2">
-                             <button type="submit" className="w-full bg-foreground text-background rounded-2xl py-5 font-black uppercase tracking-[0.4em] hover:bg-v6-accent hover:text-white transition-all shadow-xl">
-                                {editingId ? "AUTHORIZE MODIFICATION" : "COMMENCE DEPLOYMENT"}
+                             <button type="submit" disabled={isUploading} className="w-full bg-foreground text-background rounded-2xl py-5 font-black uppercase tracking-[0.4em] hover:bg-v6-accent hover:text-white transition-all shadow-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-foreground disabled:hover:text-background">
+                                {isUploading ? "WAITING FOR UPLOAD..." : editingId ? "AUTHORIZE MODIFICATION" : "COMMENCE DEPLOYMENT"}
                              </button>
                           </div>
                        </form>

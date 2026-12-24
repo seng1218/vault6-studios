@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
+import { getAllPosts } from "@/lib/blog";
 
 const BASE = "https://www.vault6studios.com";
 
@@ -25,6 +26,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/alternatives/toypanic`,               lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/alternatives/toypanic-alternatives`,  lastModified: now, changeFrequency: "monthly", priority: 0.8 },
   ];
+
+  // Blog
+  routes.push(
+    { url: `${BASE}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    ...getAllPosts().map((post) => ({
+      url: `${BASE}/blog/${post.slug}`,
+      lastModified: new Date(post.publishedAt),
+      changeFrequency: "monthly" as const,
+      priority: post.intent === "High" ? 0.9 : 0.7,
+    }))
+  );
 
   // Dynamic artifact routes
   try {

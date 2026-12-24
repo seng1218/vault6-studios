@@ -157,3 +157,119 @@ body::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* Blog article typography */
+.prose-vault6 h2 {
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  color: var(--v6-accent);
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 900;
+}
+.prose-vault6 h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 900;
+}
+.prose-vault6 p {
+  opacity: 0.8;
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+.prose-vault6 ul {
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  margin-left: 1rem;
+  list-style: none;
+  display: flex;
+}
+.prose-vault6 ol {
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  margin-left: 1rem;
+  list-style: inside decimal;
+  display: flex;
+}
+.prose-vault6 li {
+  opacity: 0.8;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  display: flex;
+}
+.prose-vault6 ul > li:before {
+  content: "—";
+  opacity: 0.3;
+  flex-shrink: 0;
+}
+.prose-vault6 ol > li {
+  display: list-item;
+}
+.prose-vault6 strong {
+  opacity: 1;
+  font-weight: 900;
+}
+.prose-vault6 a {
+  color: var(--v6-accent);
+  text-underline-offset: 4px;
+  text-decoration: underline;
+  transition: opacity 0.15s;
+}
+.prose-vault6 a:hover {
+  opacity: 0.7;
+}
+.prose-vault6 hr {
+  border-color: rgba(var(--foreground), 0.1);
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+}
+.prose-vault6 blockquote {
+  border-left: 2px solid var(--v6-accent);
+  opacity: 0.7;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-left: 1.5rem;
+  font-style: italic;
+}
+.prose-vault6 table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+.prose-vault6 th {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--v6-accent);
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-weight: 900;
+}
+.prose-vault6 td {
+  opacity: 0.8;
+  border-bottom: 1px solid #0f172a14;
+  padding: 0.5rem 0.75rem;
+}
+.dark .prose-vault6 td {
+  border-bottom-color: #f8fafc14;
+}
+.prose-vault6 code {
+  font-family: var(--font-mono);
+  background: #0f172a0f;
+  border-radius: 0.25rem;
+  padding: 0.1em 0.4em;
+  font-size: 0.85em;
+}
+.dark .prose-vault6 code {
+  background: #f8fafc14;
+}

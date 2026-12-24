@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 export async function getSettings() {
   try {
     const db = await getPrisma();
-    const settings = await db.siteSetting.findMany();
+    // Settings are sent to every visitor's browser, so never include the admin 2FA secret
+    const settings = await db.siteSetting.findMany({ where: { key: { not: "totp_secret" } } });
     const settingsObj = settings.reduce((acc: any, curr: { key: string; value: string }) => {
       acc[curr.key] = curr.value;
       return acc;
