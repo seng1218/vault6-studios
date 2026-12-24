@@ -62,7 +62,7 @@ export default function PaymentPolicyPage() {
           <Section title="4. If a payment doesn’t go through">
             <p>
               Your order is not confirmed, and your cart is still there if you want to try again. If you had already opened
-              the payment page, the figure may stay on hold for about 35 minutes.
+              the payment page, the figure may stay on hold for up to 35 minutes.
             </p>
             <p>
               If your bank shows the money as taken but you have no confirmed order, don’t pay again. Send us your order
