@@ -24,19 +24,19 @@
 ### Task 1: Figure data
 Files: `src/lib/figures.ts`, `public/boxes/`, `tests/figures.test.mjs`.
 Produces `Figure`, `toFigure(row): Figure`, `clawLineup(figures): Figure[]`, `searchFigures(figures, filters): Figure[]`.
-- [ ] Tests for tidy names, admin edits winning, sold rules, missing box, line-up replacement, search. Run `node --test "tests/*.test.mjs"`.
+- [x] Tests for tidy names, admin edits winning, sold rules, missing box, line-up replacement, search. Run `node --test "tests/*.test.mjs"`.
 
 ### Task 2: Shell
 Files: `layout.tsx`, `globals.css`, `shop.css`, `header.tsx`, `footer.tsx`, `cart-provider.tsx` (`takeHome`, `loaded`), `currency-provider.tsx`.
-- [ ] Type check passes.
+- [x] Type check passes.
 
 ### Task 3: Home, cabinet, figure, checkout
 Files: `app/page.tsx`, `components/claw-machine.tsx`, `collection/*`, `checkout/page.tsx`, `checkout/checkout-client.tsx`.
-- [ ] Browser check at 1280 and 390: drop, take home, put back, search, turn, totals against `lib/pricing.ts`, no sideways scroll, no console errors.
+- [x] Browser check at 1280 and 390: drop, take home, put back, search, turn, totals against `lib/pricing.ts`, no sideways scroll, no console errors.
 
 ### Task 4: Remaining pages
-- [ ] Restyle, replace invented tracking data with a real courier link, remove components nothing uses.
-- [ ] Every public page loads, checked by screenshot.
+- [x] Restyle, replace invented tracking data with a real courier link, remove components nothing uses.
+- [x] Every public page loads, checked by screenshot.
 
 ### Task 5: Preview
-- [ ] Lint, types, tests, production build. Push. Check the preview address.
+- [x] Lint, types, tests, production build. Push. Check the preview address.

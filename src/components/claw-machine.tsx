@@ -46,7 +46,7 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
       <section className="gutter fill" style={{ paddingTop: 40, paddingBottom: 70 }}>
         <h1 className="display big-title">Everyone’s gone home</h1>
         <p style={{ margin: "20px 0" }}>The machine is empty until our next figures arrive.</p>
-        <Link href="/collection" className="btn">Visit the cabinet</Link>
+        <Link prefetch={false} href="/collection" className="btn">Visit the cabinet</Link>
       </section>
     );
   }
@@ -145,7 +145,7 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
                 <button type="button" className="btn" onClick={take}>Take her home</button>
                 <button type="button" className="btn-line" onClick={() => setPhase("idle")}>Put her back</button>
               </div>
-              <Link href={`/collection/${chosen.id}`} className="text-link" style={{ marginTop: 10 }}>Look at her first</Link>
+              <Link prefetch={false} href={`/collection/${chosen.id}`} className="text-link" style={{ marginTop: 10 }}>Look at her first</Link>
             </div>
           )}
         </div>
@@ -153,7 +153,7 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
       <section className="bar gutter">
         <p style={{ maxWidth: "33em", flex: "1 1 280px" }}>
           Every box in the machine is one we have in stock. It’s free to play and the claw always wins. You only pay if you take her home.{" "}
-          <Link href="/collection" className="text-link">Or browse the whole cabinet</Link>
+          <Link prefetch={false} href="/collection" className="text-link">Or browse the whole cabinet</Link>
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <button type="button" className="btn-line" style={{ padding: "0 15px" }} aria-label="Move claw left" onClick={() => move(-1)}><Arrow d="M8 1 L1 8 L8 15 M1 8 H22" /></button>

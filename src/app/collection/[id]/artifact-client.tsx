@@ -77,7 +77,7 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
         <p style={{ marginTop: 26, maxWidth: "42em" }}>
           {sealed && "Factory sealed means the box has never been opened. Look it over to check the corners and edges before you buy. "}
           {opened && "The box has been opened and the figure put back inside. Look through the photos to check her before you buy. "}
-          <Link href="/collection" className="text-link">Back to the cabinet</Link>
+          <Link prefetch={false} href="/collection" className="text-link">Back to the cabinet</Link>
         </p>
       </section>
       <Footer />

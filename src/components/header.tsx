@@ -23,10 +23,10 @@ export function Header() {
 
   return (
     <header className="site-head gutter">
-      <Link href="/" className="display">Vault 6 Studios</Link>
+      <Link prefetch={false} href="/" className="display">Vault 6 Studios</Link>
       <nav aria-label="Main" className="site-nav">
         {links.map(({ name, href }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>
+          <Link prefetch={false} key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>
         ))}
       </nav>
     </header>

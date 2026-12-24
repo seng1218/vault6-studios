@@ -112,12 +112,12 @@ function Cell({ figure: f }: { figure: Figure }) {
     <div className="cell">
       <div className="cell-top lit">
         {f.sold ? <div className="beam" /> : f.box ? (
-          <Link className="standing" href={href} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
+          <Link prefetch={false} className="standing" href={href} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
             <span className="edge"><img src={f.box.src} alt="" loading="lazy" /></span>
             <img className="front" src={f.box.src} alt="" loading="lazy" />
           </Link>
         ) : (
-          <Link className="standing-photo" href={href} aria-label={`Look at ${f.name}`}>
+          <Link prefetch={false} className="standing-photo" href={href} aria-label={`Look at ${f.name}`}>
             {f.photos[0] && <img src={f.photos[0]} alt="" loading="lazy" />}
           </Link>
         )}
@@ -125,7 +125,7 @@ function Cell({ figure: f }: { figure: Figure }) {
       <div className="shelf-edge" />
       <div className="cell-info">
         <p className={`${f.sold ? "display" : "price"} cell-price`}>{f.sold ? "Sold" : formatPrice(f.price)}</p>
-        <h2 className="display"><Link href={href}>{f.name}</Link></h2>
+        <h2 className="display"><Link prefetch={false} href={href}>{f.name}</Link></h2>
         <p style={{ marginTop: 4, fontSize: 15, lineHeight: 1.4 }}>{f.series}{f.version && `, ${f.version}`}{f.preorder && ". Pre-order"}</p>
         {f.note && <p className="note" style={{ marginTop: 10, lineHeight: 1.5 }}>{f.note}</p>}
         {f.sold && <a className="text-link" href={askLink(f.name)} target="_blank" rel="noopener noreferrer">Ask us to find one</a>}

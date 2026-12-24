@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useCurrency } from "@/components/currency-provider";
 
+// Links here and in the cabinet don’t load ahead: each one costs server time, and the free Cloudflare plan runs out of it
 const LINKS = [
   ["Delivery", "/shipping"],
   ["Track a parcel", "/tracking"],
@@ -28,7 +29,7 @@ export function Footer() {
           Free delivery in Malaysia when you spend RM&nbsp;100. Under that it’s RM&nbsp;10, or RM&nbsp;15 to Sabah and Sarawak.
         </p>
         <nav aria-label="Footer" className="site-nav" style={{ maxWidth: 560, columnGap: 26 }}>
-          {LINKS.map(([name, href]) => <Link key={href} href={href} style={{ padding: "10px 0" }}>{name}</Link>)}
+          {LINKS.map(([name, href]) => <Link prefetch={false} key={href} href={href} style={{ padding: "10px 0" }}>{name}</Link>)}
         </nav>
       </div>
       <div className="row" style={{ marginTop: 26, alignItems: "center" }}>
