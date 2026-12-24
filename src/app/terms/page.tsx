@@ -59,7 +59,7 @@ export default function TermsPage() {
           <Section title="4. Placing an order">
             <ul>
               <li>Putting a figure in your cart does not hold it for you.</li>
-              <li>When you go to pay, we hold an in-stock figure for you for about 35 minutes.</li>
+              <li>When you go to pay, we hold an in-stock figure for you for 30 minutes while you pay.</li>
               <li>
                 Your order is confirmed, and we have a contract, once Razorpay Curlec or Stripe tells us your payment
                 went through. Your order number appears on the screen after you pay. Please keep it.
