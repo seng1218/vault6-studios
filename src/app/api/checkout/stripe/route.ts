@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       quantity,
     });
     const lineItems = order.items.map((i) => line(i.artifactName, i.price, i.quantity));
-    if (order.shipping > 0) lineItems.push(line("Logistics Protocol (Shipping Fee)", order.shipping, 1));
+    if (order.shipping > 0) lineItems.push(line("Delivery", order.shipping, 1));
 
     const origin = siteOrigin(req);
     const stripe = new Stripe(secretKey, { httpClient: Stripe.createFetchHttpClient() });
