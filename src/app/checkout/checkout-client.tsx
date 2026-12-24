@@ -1,0 +1,201 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+import { useState } from "react";
+import Link from "next/link";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { useCart, type CartItem } from "@/components/cart-provider";
+import { findRegion, MYR_TO_SGD, REGIONS, shippingFor } from "@/lib/pricing";
+import type { Figure } from "@/lib/figures";
+
+const REGION_NAMES: Record<string, string> = {
+  "PENINSULAR MALAYSIA": "Peninsular Malaysia",
+  "EAST MALAYSIA (SABAH/SARAWAK)": "Sabah and Sarawak",
+  "SINGAPORE (FLAT-RATE SECURE)": "Singapore",
+  INTERNATIONAL: "Anywhere else",
+};
+const ON_SHELF = 4;
+const rm = (n: number) => `RM ${Number.isInteger(n) ? n : n.toFixed(2)}`;
+
+type Form = Record<"name" | "email" | "phone" | "address" | "zip" | "city", string>;
+const FIELDS: { key: keyof Form; label: string; type?: string; autoComplete: string; flex: string }[] = [
+  { key: "name", label: "Full name", autoComplete: "name", flex: "1 1 100%" },
+  { key: "email", label: "Email", type: "email", autoComplete: "email", flex: "1 1 240px" },
+  { key: "phone", label: "Phone", type: "tel", autoComplete: "tel", flex: "1 1 190px" },
+  { key: "address", label: "Street address", autoComplete: "street-address", flex: "1 1 100%" },
+  { key: "zip", label: "Postcode", autoComplete: "postal-code", flex: "1 1 120px" },
+  { key: "city", label: "City", autoComplete: "address-level2", flex: "2 1 160px" },
+];
+
+export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overseas: boolean }) {
+  const { cart, loaded, removeFromCart, updateQuantity, totalItems, totalPrice } = useCart();
+  const [form, setForm] = useState<Form>({ name: "", email: "", phone: "", address: "", zip: "", city: "" });
+  const [regionLabel, setRegionLabel] = useState<string>(REGIONS[0].label);
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Where a figure stood when she was put back, so her light can stay on
+  const [emptySpots, setEmptySpots] = useState<number[]>([]);
+
+  const region = findRegion(regionLabel) ?? REGIONS[0];
+  const delivery = shippingFor(region, totalPrice);
+  const total = totalPrice + delivery;
+  const money = (n: number) => (region.country === "SINGAPORE" ? `SGD ${(n * MYR_TO_SGD).toFixed(2)}` : rm(n));
+  const left = region.freeFrom - totalPrice;
+  const one = totalItems === 1;
+
+  const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
+  const problem = (item: CartItem) => {
+    if (figures.length === 0) return null; // the shop could not be read just now; the server checks again before payment
+    const f = listing(item);
+    if (!f) return "She’s no longer in the shop. Put her back to carry on.";
+    if (f.sold) return "She’s just been sold. Put her back to carry on.";
+    if (item.quantity > f.stock) return `We only have ${f.stock}.`;
+    if (f.price !== item.price) return "Her price has changed. Put her back and add her again.";
+    return null;
+  };
+  const blocked = cart.some(problem);
+
+  const shelf: (CartItem | null)[] = [...cart];
+  [...emptySpots].reverse().forEach((at) => shelf.splice(at, 0, null));
+
+  const putBack = (item: CartItem) => {
+    setEmptySpots((spots) => [...spots, cart.findIndex((i) => i.id === item.id)]);
+    removeFromCart(item.id);
+    setError(null);
+  };
+
+  const pay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (paying || blocked) return;
+    setPaying(true);
+    setError(null);
+    try {
+      const res = await fetch(region.country === "MALAYSIA" ? "/api/checkout/my" : "/api/checkout/stripe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: form.name,
+          customerEmail: form.email,
+          customerPhone: form.phone,
+          address: form.address,
+          city: form.city,
+          state: region.label,
+          zip: form.zip,
+          // The server works out the price itself; this only lets it spot an outdated cart
+          total,
+          items: cart.map((i) => ({ artifactId: i.deploymentId, quantity: i.quantity })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.paymentUrl) throw new Error(data.error ?? "Could not start the payment. Please try again.");
+      // The cart is cleared on /payment/return once the payment has gone through
+      window.location.assign(data.paymentUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setPaying(false);
+    }
+  };
+
+  if (!loaded) return <main className="shop"><Header /><div className="fill" style={{ minHeight: 600 }} /><Footer /></main>;
+
+  if (cart.length === 0) {
+    return (
+      <main className="shop">
+        <Header />
+        <section className="gutter fill" style={{ paddingTop: 30, paddingBottom: 70 }}>
+          <h1 className="display big-title">Nobody’s coming home yet</h1>
+          <p style={{ margin: "20px 0" }}>{emptySpots.length > 0 ? "You’ve put everyone back." : "Your cart is empty."}</p>
+          <Link href="/collection" className="btn">Visit the cabinet</Link>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
+
+  return (
+    <main className="shop">
+      <Header />
+      <form onSubmit={pay} className="gutter fill" style={{ paddingTop: 30, paddingBottom: 64, display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "40px 64px" }}>
+        <div style={{ flex: "1.3 1 330px", minWidth: 0 }}>
+          <h1 className="display big-title" style={{ marginBottom: 34 }}>{one ? "Taking her home" : "Taking them home"}</h1>
+          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: 18 }}>{one ? "Where should we send her?" : "Where should we send them?"}</h2>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "18px 16px" }}>
+            {FIELDS.map(({ key, label, type, autoComplete, flex }) => (
+              <label key={key} className="field" style={{ flex }}>
+                <span>{label}</span>
+                <input required type={type ?? "text"} name={key} autoComplete={autoComplete} value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
+              </label>
+            ))}
+            <label className="field" style={{ flex: "1 1 100%" }}>
+              <span>Delivery area</span>
+              <select value={regionLabel} onChange={(e) => setRegionLabel(e.target.value)}>
+                {REGIONS.filter((r) => overseas || r.country === "MALAYSIA").map((r) => <option key={r.label} value={r.label}>{REGION_NAMES[r.label] ?? r.label}</option>)}
+              </select>
+              {!overseas && <span style={{ margin: "8px 0 0" }}>Orders outside Malaysia are paused for now.</span>}
+            </label>
+          </div>
+          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, margin: "44px 0 18px" }}>How you’ll pay</h2>
+          <p style={{ maxWidth: "34em" }}>
+            {region.country === "MALAYSIA"
+              ? "FPX, e-wallet or card. You choose on the next page, which is run by Razorpay Curlec."
+              : "By card, on the next page, which is run by Stripe."}{" "}
+            We never see your card or bank details.
+          </p>
+        </div>
+
+        <aside aria-label="Your order" style={{ flex: "1 1 330px", minWidth: 0, background: "var(--v6-wine)" }}>
+          <div className="cart-shelf lit" aria-hidden="true">
+            {shelf.slice(0, ON_SHELF).map((item, i) => {
+              const f = item && listing(item);
+              const src = f && (f.box?.src ?? f.photos[0]);
+              return <div key={item?.id ?? `empty-${i}`}><div className="beam" />{src && <img src={src} alt="" />}</div>;
+            })}
+          </div>
+          <div className="shelf-edge" />
+          <div style={{ padding: "clamp(20px,2.4vw,32px)" }}>
+            <ul>
+              {cart.map((item) => {
+                const f = listing(item);
+                const warning = problem(item);
+                return (
+                  <li key={item.id} style={{ padding: "16px 0", borderBottom: "1px solid rgba(247,235,223,.22)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
+                      <Link href={`/collection/${item.id}`} className="display" style={{ fontSize: 29, lineHeight: 1 }}>{f?.name ?? item.name}</Link>
+                      <span className="price" style={{ fontSize: 29, lineHeight: 1, whiteSpace: "nowrap" }}>{money(parseFloat(item.price.replace(/[^0-9.]/g, "")) * item.quantity)}</span>
+                    </div>
+                    {f && <p style={{ fontSize: 16 }}>{f.series}{f.version && `, ${f.version}`}</p>}
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 16px" }}>
+                      <button type="button" className="text-link" style={{ minHeight: 44, cursor: "pointer", fontSize: 16 }} aria-label={`Put ${f?.name ?? item.name} back`} onClick={() => putBack(item)}>Put her back</button>
+                      {f && (f.stock > 1 || item.quantity > 1) && (
+                        <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <button type="button" className="chip" aria-label="One fewer" disabled={item.quantity <= 1} onClick={() => updateQuantity(item.id, -1)}>−</button>
+                          <span aria-live="polite">{item.quantity}</span>
+                          <button type="button" className="chip" aria-label="One more" disabled={item.quantity >= f.stock} onClick={() => updateQuantity(item.id, 1)}>+</button>
+                        </span>
+                      )}
+                    </div>
+                    {warning && <p role="alert" style={{ fontWeight: 700 }}>{warning}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+            <dl style={{ marginTop: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
+              <dt>Figures</dt><dd style={{ textAlign: "right" }}>{money(totalPrice)}</dd>
+              <dt>Delivery</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
+              <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
+              <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{money(total)}</dd>
+            </dl>
+            <p style={{ margin: "14px 0 20px" }}>
+              {delivery === 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : Number.isFinite(left) ? `Add ${money(left)} more and delivery is free.` : ""}
+            </p>
+            {error && <p role="alert" style={{ marginBottom: 16, padding: "12px 16px", border: "1px solid var(--foreground)", borderRadius: 4, fontWeight: 700 }}>{error}</p>}
+            <button type="submit" className="btn btn-big" style={{ width: "100%" }} disabled={paying || blocked}>{paying ? "Opening the payment page…" : `Pay ${money(total)}`}</button>
+            <p style={{ marginTop: 14, fontSize: 16 }}>We hold your {one ? "figure" : "figures"} for 30 minutes while you pay.</p>
+          </div>
+        </aside>
+      </form>
+      <Footer />
+    </main>
+  );
+}

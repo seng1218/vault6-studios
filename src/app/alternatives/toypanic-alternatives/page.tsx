@@ -23,7 +23,7 @@ const stores = [
     url: "/collection",
     external: false,
     tag: "Best for waifu & anime figures",
-    tagColor: "bg-v6-accent text-white",
+    tagColor: "bg-v6-accent text-background",
     desc: "Malaysia's dedicated waifu and anime figure store. Every piece is hand-inspected before it is listed — no fakes, no damaged stock. Free shipping kicks in at RM100 (the lowest threshold of any major store), and a tiered loyalty programme rewards collectors who keep coming back.",
     pros: [
       "Waifu & anime figures only — no filler products",
@@ -141,30 +141,26 @@ export default function ToypancAlternatives() {
     <main className="min-h-screen bg-background text-foreground selection:bg-v6-accent selection:text-white transition-colors duration-500 overflow-x-hidden">
       <Header />
 
-      <div className="fixed inset-0 z-0 flex flex-col items-center justify-center pointer-events-none opacity-[0.025]">
-        <p className="text-[14vw] font-black leading-[0.7] uppercase tracking-tighter">TOP</p>
-        <p className="text-[22vw] font-black leading-[0.7] uppercase text-outline">STORES</p>
-      </div>
 
-      <div className="relative z-10 pt-40 pb-32 px-6 md:px-12 max-w-5xl mx-auto space-y-20">
+      <div className="relative z-10 pt-12 pb-32 px-6 md:px-12 max-w-5xl mx-auto space-y-20">
 
         {/* ── Hero ── */}
         <div className="space-y-6">
-          <span className="text-[9px] font-black v6-accent-text uppercase tracking-[0.5em] block">
+          <span className="text-sm font-bold v6-accent-text block">
             Store Guide · Malaysia · 2026
           </span>
-          <h1 className="text-5xl md:text-7xl font-black italic uppercase tracking-tighter leading-none">
-            5 ToyPanic<br />Alternatives<span className="v6-accent-text">.</span>
+          <h1 className="text-6xl md:text-8xl leading-[.92]">
+            5 ToyPanic<br />Alternatives
           </h1>
-          <p className="text-base md:text-lg opacity-60 max-w-xl leading-relaxed font-medium">
+          <p className="text-base md:text-lg opacity-85 max-w-xl leading-relaxed font-medium">
             ToyPanic is a solid general toy store. But if you are a waifu and anime figure collector, there are better options. Here is an honest breakdown of the top stores in Malaysia.
           </p>
-          <p className="text-xs opacity-30 font-medium">Last updated: June 2026</p>
+          <p className="text-sm opacity-85 font-medium">Last updated: June 2026</p>
         </div>
 
         {/* ── What to look for ── */}
-        <div className="v6-surface border border-foreground/10 rounded-3xl p-8 md:p-12 space-y-6">
-          <h2 className="text-2xl font-black italic uppercase tracking-tighter">What to Look For in a ToyPanic Alternative</h2>
+        <div className="v6-surface border border-foreground/10 rounded p-8 md:p-12 space-y-6">
+          <h2 className="text-4xl md:text-5xl leading-none">What to Look For in a ToyPanic Alternative</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               ["Specialisation", "Does the store focus on anime figures, or is it a general toy shop? A focused store usually means better curation."],
@@ -173,8 +169,8 @@ export default function ToypancAlternatives() {
               ["Returns & buyer protection", "Some stores have strict no-return policies. Read the fine print before you order."],
             ].map(([title, body]) => (
               <div key={title} className="space-y-2">
-                <p className="font-black text-sm uppercase tracking-wide">{title}</p>
-                <p className="text-xs opacity-50 leading-relaxed">{body}</p>
+                <p className="font-bold text-base">{title}</p>
+                <p className="text-sm opacity-85 leading-relaxed">{body}</p>
               </div>
             ))}
           </div>
@@ -182,13 +178,13 @@ export default function ToypancAlternatives() {
 
         {/* ── Store List ── */}
         <div className="space-y-8">
-          <h2 className="text-3xl md:text-4xl font-black italic uppercase tracking-tighter">
-            The Stores<span className="v6-accent-text">.</span>
+          <h2 className="text-4xl md:text-5xl leading-none">
+            The Stores
           </h2>
           {stores.map((store) => (
             <div
               key={store.name}
-              className={`rounded-3xl p-8 md:p-12 border space-y-6 ${
+              className={`rounded p-8 md:p-12 border space-y-6 ${
                 store.highlight
                   ? "bg-v6-accent/5 border-v6-accent/30"
                   : "v6-surface border-foreground/10"
@@ -197,30 +193,29 @@ export default function ToypancAlternatives() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[9px] opacity-30 font-black uppercase tracking-widest">#{store.rank}</span>
-                    <h3 className="text-2xl font-black italic uppercase tracking-tighter">
+                    <span className="text-sm opacity-85 font-bold">#{store.rank}</span>
+                    <h3 className="text-2xl md:text-3xl leading-tight">
                       {store.name}
-                      {store.highlight && <span className="v6-accent-text">.</span>}
                     </h3>
                   </div>
-                  <span className={`inline-block text-[8px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${store.tagColor}`}>
+                  <span className={`inline-block text-sm font-bold px-3 py-1 rounded ${store.tagColor}`}>
                     {store.tag}
                   </span>
                 </div>
                 <div className="text-right space-y-1">
-                  <p className="text-[8px] font-black uppercase tracking-widest opacity-30">Shipping</p>
-                  <p className="text-xs font-black">{store.shipping}</p>
+                  <p className="text-sm font-bold opacity-85">Shipping</p>
+                  <p className="text-sm font-bold">{store.shipping}</p>
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed opacity-70">{store.desc}</p>
+              <p className="text-base leading-relaxed opacity-85">{store.desc}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <p className="text-[8px] font-black uppercase tracking-widest opacity-30">Pros</p>
+                  <p className="text-sm font-bold opacity-85">Pros</p>
                   <ul className="space-y-1.5">
                     {store.pros.map(p => (
-                      <li key={p} className="flex items-start gap-2 text-xs">
+                      <li key={p} className="flex items-start gap-2 text-sm">
                         <CheckCircle2 size={13} className={store.highlight ? "text-green-400 shrink-0 mt-0.5" : "text-foreground/30 shrink-0 mt-0.5"} />
                         <span className={store.highlight ? "opacity-80" : "opacity-50"}>{p}</span>
                       </li>
@@ -228,10 +223,10 @@ export default function ToypancAlternatives() {
                   </ul>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-[8px] font-black uppercase tracking-widest opacity-30">Cons</p>
+                  <p className="text-sm font-bold opacity-85">Cons</p>
                   <ul className="space-y-1.5">
                     {store.cons.map(c => (
-                      <li key={c} className="flex items-start gap-2 text-xs opacity-50">
+                      <li key={c} className="flex items-start gap-2 text-sm opacity-85">
                         <span className="shrink-0 mt-0.5 w-3.5 text-center">–</span>
                         <span>{c}</span>
                       </li>
@@ -245,14 +240,14 @@ export default function ToypancAlternatives() {
                   href={store.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity"
+                  className="inline-flex items-center gap-2 text-sm font-bold opacity-85 hover:opacity-100 transition-opacity"
                 >
                   Visit {store.name} <ExternalLink size={13} />
                 </a>
               ) : (
                 <Link
                   href={store.url}
-                  className="inline-flex items-center gap-2 bg-v6-accent text-white px-8 py-4 rounded-xl font-black text-xs uppercase tracking-[0.3em] hover:opacity-90 transition-all shadow-lg shadow-v6-accent/20"
+                  className="inline-flex items-center gap-2 bg-v6-accent text-background px-8 py-4 rounded font-bold text-sm hover:opacity-90 transition-all"
                 >
                   Browse Vault 6 <ArrowRight size={16} />
                 </Link>
@@ -263,15 +258,15 @@ export default function ToypancAlternatives() {
 
         {/* ── Summary Table ── */}
         <div className="space-y-6">
-          <h2 className="text-3xl md:text-4xl font-black italic uppercase tracking-tighter">
-            Quick Comparison<span className="v6-accent-text">.</span>
+          <h2 className="text-4xl md:text-5xl leading-none">
+            Quick Comparison
           </h2>
-          <div className="overflow-x-auto rounded-3xl border border-foreground/10">
-            <table className="w-full text-sm font-medium">
+          <div className="overflow-x-auto rounded border border-foreground/10">
+            <table className="w-full text-base font-medium">
               <thead>
                 <tr className="border-b border-foreground/10 v6-surface">
                   {["Store", "Focus", "Free Shipping", "Authenticity", "Loyalty"].map(h => (
-                    <th key={h} className="text-left p-4 text-[9px] font-black uppercase tracking-widest opacity-40">{h}</th>
+                    <th key={h} className="text-left p-4 text-sm font-bold opacity-85">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -284,11 +279,11 @@ export default function ToypancAlternatives() {
                   ["ToyPanic",         "All toys & games",     "RM 200+",     "Branded stock",         "No"],
                 ].map(([name, focus, ship, auth, loyalty]) => (
                   <tr key={name} className={`hover:v6-surface transition-colors ${name === "Vault 6 Studios" ? "bg-v6-accent/5" : ""}`}>
-                    <td className="p-4 font-black text-xs">{name}</td>
-                    <td className="p-4 text-xs opacity-60">{focus}</td>
-                    <td className={`p-4 text-xs font-black ${name === "Vault 6 Studios" ? "v6-accent-text" : "opacity-60"}`}>{ship}</td>
-                    <td className="p-4 text-xs opacity-60">{auth}</td>
-                    <td className={`p-4 text-xs font-black ${loyalty === "Yes — tiered" ? "v6-accent-text" : "opacity-40"}`}>{loyalty}</td>
+                    <td className="p-4 font-bold text-sm">{name}</td>
+                    <td className="p-4 text-sm opacity-85">{focus}</td>
+                    <td className={`p-4 text-sm font-bold ${name === "Vault 6 Studios" ? "v6-accent-text" : "opacity-85"}`}>{ship}</td>
+                    <td className="p-4 text-sm opacity-85">{auth}</td>
+                    <td className={`p-4 text-sm font-bold ${loyalty === "Yes — tiered" ? "v6-accent-text" : "opacity-85"}`}>{loyalty}</td>
                   </tr>
                 ))}
               </tbody>
@@ -298,7 +293,7 @@ export default function ToypancAlternatives() {
 
         {/* ── Recommendation by use case ── */}
         <div className="space-y-6">
-          <h2 className="text-3xl md:text-4xl font-black italic uppercase tracking-tighter">
+          <h2 className="text-4xl md:text-5xl leading-none">
             Which One Should You Pick<span className="v6-accent-text">?</span>
           </h2>
           <div className="space-y-4">
@@ -309,26 +304,26 @@ export default function ToypancAlternatives() {
               { use: "You are in KL / PJ and want to shop in person", pick: "Oh! Gatcha", reason: "Physical stores in IOI Mall, IOI City Mall, and PJ. Official licensed." },
               { use: "You buy across many categories — figures, games, kits", pick: "ToyPanic", reason: "Unmatched catalogue breadth. Best for multi-category collectors." },
             ].map(({ use, pick, reason }) => (
-              <div key={use} className="v6-surface border border-foreground/10 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
-                <p className="text-xs font-black uppercase tracking-wide opacity-50">{use}</p>
-                <p className={`text-xs font-black uppercase tracking-wider ${pick === "Vault 6 Studios" ? "v6-accent-text" : "opacity-80"}`}>{pick}</p>
-                <p className="text-xs opacity-40 leading-relaxed">{reason}</p>
+              <div key={use} className="v6-surface border border-foreground/10 rounded p-6 grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+                <p className="text-sm font-bold opacity-85">{use}</p>
+                <p className={`text-sm font-bold ${pick === "Vault 6 Studios" ? "v6-accent-text" : "opacity-85"}`}>{pick}</p>
+                <p className="text-sm opacity-85 leading-relaxed">{reason}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* ── CTA ── */}
-        <div className="text-center space-y-6 bg-v6-accent/5 border border-v6-accent/20 rounded-3xl p-12 md:p-20">
-          <h2 className="text-4xl md:text-5xl font-black italic uppercase tracking-tighter">
-            Start Collecting<span className="v6-accent-text">.</span>
+        <div className="text-center space-y-6 bg-v6-accent/5 border border-v6-accent/20 rounded p-12 md:p-20">
+          <h2 className="text-4xl md:text-5xl leading-none">
+            Start Collecting
           </h2>
-          <p className="opacity-50 text-sm max-w-sm mx-auto leading-relaxed">
+          <p className="opacity-85 text-base max-w-sm mx-auto leading-relaxed">
             Waifu figures. Inspected stock. Free shipping from RM100.
           </p>
           <Link
             href="/collection"
-            className="inline-flex items-center justify-center gap-3 bg-v6-accent text-white px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.3em] hover:opacity-90 transition-all shadow-xl shadow-v6-accent/20"
+            className="inline-flex items-center justify-center gap-3 bg-v6-accent text-background px-10 py-5 rounded font-bold text-sm hover:opacity-90 transition-all"
           >
             Browse Vault 6 <ArrowRight size={18} />
           </Link>

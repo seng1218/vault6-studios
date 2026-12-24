@@ -22,7 +22,7 @@ export function ClusterFilter({ posts }: { posts: BlogPostMeta[] }) {
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setActive("all")}
-          className={`text-[8px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-all ${active === "all" ? "bg-v6-accent text-white border-v6-accent" : "border-foreground/20 opacity-50 hover:opacity-100"}`}
+          className={`text-sm font-bold px-3 py-1.5 rounded border transition-all ${active === "all" ? "bg-v6-accent text-background border-v6-accent" : "border-foreground/20 opacity-85 hover:opacity-100"}`}
         >
           All
         </button>
@@ -30,7 +30,7 @@ export function ClusterFilter({ posts }: { posts: BlogPostMeta[] }) {
           <button
             key={cluster}
             onClick={() => setActive(cluster)}
-            className={`text-[8px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-all ${active === cluster ? "bg-v6-accent text-white border-v6-accent" : "border-foreground/20 opacity-50 hover:opacity-100"}`}
+            className={`text-sm font-bold px-3 py-1.5 rounded border transition-all ${active === cluster ? "bg-v6-accent text-background border-v6-accent" : "border-foreground/20 opacity-85 hover:opacity-100"}`}
           >
             {LABELS[cluster]}
           </button>
@@ -39,37 +39,32 @@ export function ClusterFilter({ posts }: { posts: BlogPostMeta[] }) {
 
       <div className="space-y-0 border-t border-foreground/10">
         {visible.length === 0 && (
-          <p className="py-20 text-center text-[10px] font-black uppercase tracking-widest opacity-30">
-            No dispatches in this cluster yet.
+          <p className="py-20 text-center text-sm font-bold opacity-85">
+            Nothing here yet.
           </p>
         )}
         {visible.map((post) => (
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}
-            className="group flex items-start justify-between gap-6 py-8 border-b border-foreground/10 hover:bg-foreground/[0.02] transition-colors px-2 -mx-2 rounded-lg"
+            className="group flex items-start justify-between gap-6 py-8 border-b border-foreground/10 hover:bg-foreground/[0.02] transition-colors px-2 -mx-2 rounded"
           >
             <div className="space-y-3 flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-v6-accent/10 v6-accent-text">
+                <span className="text-sm font-bold px-2 py-0.5 rounded bg-v6-accent/10 v6-accent-text">
                   {LABELS[post.cluster]}
                 </span>
-                {post.intent === "High" && (
-                  <span className="text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-foreground/10 opacity-60">
-                    High Intent
-                  </span>
-                )}
-                <span className="text-[8px] font-black uppercase tracking-widest opacity-30">
+                <span className="text-sm font-bold opacity-85">
                   {new Date(post.publishedAt).toLocaleDateString("en-MY", { year: "numeric", month: "short", day: "numeric" })}
                   {post.readingTime ? ` · ${post.readingTime} min read` : ""}
                 </span>
               </div>
-              <h2 className="text-xl md:text-2xl font-black italic uppercase tracking-tight group-hover:v6-accent-text transition-colors leading-tight">
+              <h2 className="text-4xl md:text-5xl leading-none group-hover:v6-accent-text transition-colors">
                 {post.title}
               </h2>
-              <p className="text-sm opacity-50 leading-relaxed max-w-2xl">{post.description}</p>
+              <p className="text-base opacity-85 leading-relaxed max-w-2xl">{post.description}</p>
             </div>
-            <div className="shrink-0 w-10 h-10 rounded-2xl border border-foreground/10 flex items-center justify-center group-hover:bg-v6-accent group-hover:border-v6-accent group-hover:text-white transition-all mt-1">
+            <div className="shrink-0 w-10 h-10 rounded border border-foreground/10 flex items-center justify-center group-hover:bg-v6-accent group-hover:border-v6-accent group-hover:text-background transition-all mt-1">
               <ArrowUpRight size={16} />
             </div>
           </Link>

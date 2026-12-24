@@ -51,7 +51,7 @@ export default async function MemberPage() {
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col">
       <Header />
-      <div className="flex-1 pt-28 md:pt-36 pb-20 px-4 md:px-6">
+      <div className="flex-1 pt-12 md:pt-14 pb-20 px-4 md:px-6">
         <div className="max-w-5xl mx-auto">
           <MemberDashboard
             user={{

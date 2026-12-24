@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { fetchArtifactById, fetchArtifacts } from "@/app/actions/artifact-actions";
+import { fetchArtifactById } from "@/app/actions/artifact-actions";
+import { toFigure } from "@/lib/figures";
 import ArtifactClient from "./artifact-client";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +16,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   
   if (!res.success || !res.data) {
     return {
-      title: "Artifact Not Found | Vault 6 Studios",
+      title: "Figure not found | Vault 6 Studios",
     };
   }
 
-  const artifact = res.data;
-  const description = `${artifact.series} Series. ${artifact.category} by ${artifact.manufacturer}. Authenticated Japanese physical figurine - curated for serious collectors in Malaysia.`;
+  const artifact = toFigure(res.data);
+  const description = `${artifact.series} Series. Made by ${artifact.maker}. Authenticated Japanese physical figurine - curated for serious collectors in Malaysia.`;
 
   return {
     title: `${artifact.name} | ${artifact.series} | Vault 6 Studios`,
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${artifact.name} | Vault 6 Studios Malaysia`,
       description,
-      images: artifact.imageUrls ? [artifact.imageUrls.split("\n")[0].trim()] : ["/logo.png"],
+      images: [artifact.photos[0] ?? "/logo.png"],
     },
     twitter: {
       card: "summary_large_image",
@@ -46,10 +47,5 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
 
-  const allRes = await fetchArtifacts();
-  const related = allRes.success && allRes.data
-    ? allRes.data.filter((a) => a.id !== id).slice(0, 3)
-    : [];
-
-  return <ArtifactClient artifact={res.data} related={related} />;
+  return <ArtifactClient figure={toFigure(res.data)} />;
 }

@@ -12,7 +12,10 @@ export type CartItem = {
 
 type CartContextType = {
   cart: CartItem[];
-  addToCart: (item: any) => void;
+  /** False until the saved cart has been read */
+  loaded: boolean;
+  /** Adds one, or leaves the cart as it is when she is already there */
+  takeHome: (item: Omit<CartItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
   clearCart: () => void;
@@ -24,6 +27,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const initialized = React.useRef(false);
 
   // Load cart from localStorage on mount
@@ -36,6 +40,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         console.error("Failed to load cart", e);
       }
     }
+    setLoaded(true);
   }, []);
 
   // Persist cart — skip the very first invocation (fires with empty [] before load completes)
@@ -47,16 +52,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("v6_cart", JSON.stringify(cart));
   }, [cart]);
 
-  const addToCart = (item: any) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.id === item.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [...prev, { ...item, quantity: 1 }];
-    });
+  const takeHome = (item: Omit<CartItem, "quantity">) => {
+    setCart((prev) => (prev.some((i) => i.id === item.id) ? prev : [...prev, { ...item, quantity: 1 }]));
   };
 
   const removeFromCart = (id: string) => {
@@ -90,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, 0);
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
+    <CartContext.Provider value={{ cart, loaded, takeHome, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
       {children}
     </CartContext.Provider>
   );

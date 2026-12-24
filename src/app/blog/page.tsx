@@ -21,18 +21,17 @@ export default function BlogPage() {
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col">
       <Header />
-      <div className="flex-1 pt-28 md:pt-40 pb-20 px-4 md:px-6">
+      <div className="flex-1 pt-12 md:pt-14 pb-20 px-4 md:px-6">
         <div className="max-w-4xl mx-auto space-y-12">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-v6-accent/10 border border-v6-accent/20">
-              <div className="w-1.5 h-1.5 rounded-full bg-v6-accent animate-pulse" />
-              <span className="text-[8px] font-black v6-accent-text uppercase tracking-[0.3em]">Field Intelligence</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-v6-accent/10 border border-v6-accent/20">
+              <span className="text-sm font-bold v6-accent-text">For collectors</span>
             </div>
-            <h1 className="text-5xl md:text-8xl font-black italic uppercase tracking-tighter">
-              Vault<span className="v6-accent-text"> Intel</span><span className="v6-accent-text">.</span>
+            <h1 className="text-6xl md:text-8xl leading-[.92]">
+              Notes from the cabinet
             </h1>
-            <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] opacity-30 max-w-lg leading-relaxed">
-              {"// Authenticating guides, condition grading intel, and collector resources for the Malaysian market."}
+            <p className="text-sm md:text-sm font-bold opacity-85 max-w-lg leading-relaxed">
+              {"How to spot a fake, what a fair price looks like, and how to look after her once she’s home."}
             </p>
           </div>
           <ClusterFilter posts={getAllPosts()} />

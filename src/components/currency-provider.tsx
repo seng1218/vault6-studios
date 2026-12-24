@@ -45,7 +45,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     if (!price) return "—";
     const amount = parsePrice(price);
     if (isNaN(amount)) return price.trim() || "—";
-    return currency === "SGD" ? `SGD ${(amount * MYR_TO_SGD).toFixed(2)}` : `MYR ${amount.toFixed(2)}`;
+    return currency === "SGD" ? `SGD ${(amount * MYR_TO_SGD).toFixed(2)}` : `RM ${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
   };
 
   return (

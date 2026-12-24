@@ -1,23 +1,17 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Klee_One, Sofia_Sans_Extra_Condensed, Zen_Kaku_Gothic_New } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { CustomCursor } from "@/components/custom-cursor";
+import "./shop.css";
 import { SettingsProvider } from "@/components/settings-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
-import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { getSettings } from "@/app/actions/settings-actions";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const display = Sofia_Sans_Extra_Condensed({ variable: "--font-sofia", subsets: ["latin"], weight: "600" });
+const body = Zen_Kaku_Gothic_New({ variable: "--font-zen", subsets: ["latin"], weight: ["500", "700"] });
+const note = Klee_One({ variable: "--font-klee", subsets: ["latin"], weight: "600" });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export const viewport: Viewport = { themeColor: "#22040b", colorScheme: "dark" };
 
 export const metadata: Metadata = {
   title: "Vault 6 Studios | Authenticated Anime Figures Malaysia & Singapore",
@@ -55,16 +49,10 @@ export default async function RootLayout({
   const initialSettings = { ...settingsDefaults, ...(settingsRes.success ? settingsRes.data : {}) };
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`dark ${display.variable} ${body.variable} ${note.variable}`}>
       <head>
         {/* esbuild helper polyfill — OpenNext/reactCompiler can reference __name in RSC boundaries */}
         <script dangerouslySetInnerHTML={{ __html: 'var __name=(t,v)=>Object.defineProperty(t,"name",{value:v,configurable:true});' }} />
-        {/* Preload entrance + morph images — ssr:false dynamic imports block Next.js from emitting these */}
-        <link rel="preload" as="image" href="/logo.png" />
-        <link rel="preload" as="image" href="/frames/01.png" />
-        <link rel="preload" as="image" href="/frames/26.png" />
-        <link rel="preload" as="image" href="/frames/27.png" />
-        <link rel="preload" as="image" href="/frames/28.png" />
         {/* Organization + WebSite schema — helps AI engines identify and cite us correctly */}
         <script
           type="application/ld+json"
@@ -109,25 +97,10 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased transition-colors duration-300`}
-        suppressHydrationWarning
-      >
+      <body className="antialiased">
         <SettingsProvider initialSettings={initialSettings}>
           <CurrencyProvider>
-          <CartProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="dark"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <SmoothScrollProvider>
-                {children}
-              </SmoothScrollProvider>
-            </ThemeProvider>
-            <CustomCursor />
-          </CartProvider>
+            <CartProvider>{children}</CartProvider>
           </CurrencyProvider>
         </SettingsProvider>
       </body>

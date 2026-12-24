@@ -1,30 +1,20 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --v6-accent: #2563eb; /* Blue */
-  --v6-glow: rgba(37, 99, 235, 0.1);
-  --v6-grid: rgba(15, 23, 42, 0.05);
-  /* Card/glass surface backgrounds — increased opacity for readability */
-  --v6-surface:    rgba(255, 255, 255, 0.9);
-  --v6-surface-sm: rgba(255, 255, 255, 0.7);
-  --v6-surface-xs: rgba(255, 255, 255, 0.5);
-  --v6-border:     rgba(15, 23, 42, 0.15);
-  color-scheme: light;
-}
+/* `dark:` classes follow the .dark class, which the layout always sets */
+@custom-variant dark (&:where(.dark, .dark *));
 
-.dark {
-  --background: #050505;
-  --foreground: #f8fafc;
-  --v6-accent: #3b82f6; /* Lighter Blue */
-  --v6-glow: rgba(59, 130, 246, 0.15);
-  --v6-grid: rgba(255, 255, 255, 0.03);
-  /* Dark mode surfaces — boosted opacity for background obstruction */
-  --v6-surface:    rgba(12, 10, 9, 0.85);
-  --v6-surface-sm: rgba(12, 10, 9, 0.75);
-  --v6-surface-xs: rgba(12, 10, 9, 0.65);
-  --v6-border:     rgba(248, 250, 252, 0.12);
+:root {
+  --v6-ink: #22040b;
+  --v6-wine: #470816;
+  --v6-cherry: #6d1024;
+  --v6-price: #ffd21f; /* prices only */
+  --background: var(--v6-ink);
+  --foreground: #f7ebdf;
+  --v6-accent: #f7ebdf;
+  --v6-glow: rgba(255, 206, 160, 0.12);
+  --v6-surface: #38060f;
+  --v6-surface-sm: #300610;
+  --v6-surface-xs: #2a050d;
   color-scheme: dark;
 }
 
@@ -32,124 +22,33 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-v6-accent: var(--v6-accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --animate-spin-slow: spin 20s linear infinite;
-  --animate-scan: scan 6s linear infinite;
-
-  @keyframes scan {
-    0% { top: 0%; }
-    50% { top: 100%; }
-    100% { top: 0%; }
-  }
+  --font-sans: var(--font-zen), system-ui, sans-serif;
+  --font-display: var(--font-sofia), "Arial Narrow", sans-serif;
+  --font-note: var(--font-klee), cursive;
+  --font-mono: ui-monospace, Menlo, monospace;
 }
 
-html {
-  min-height: 100%;
-  background: var(--background);
-  color-scheme: light dark;
-  scroll-behavior: smooth;
-}
+html { background: var(--background); }
 
 body {
-  min-height: 100%;
   background: var(--background);
   color: var(--foreground);
-  transition: background-color 0.5s ease, color 0.5s ease;
+  font-family: var(--font-sans);
+  font-weight: 500;
 }
 
-/* Semantic surface utilities — variant-aware, auto-switch light/dark via CSS vars */
+:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
+
 @utility v6-surface    { background-color: var(--v6-surface); }
 @utility v6-surface-sm { background-color: var(--v6-surface-sm); }
 @utility v6-surface-xs { background-color: var(--v6-surface-xs); }
+@utility v6-accent-text { color: var(--v6-accent); }
 
-@layer utilities {
-  /* Image blend mode: multiply on light bg, lighten on dark bg — responds to .dark class */
-  .v6-img-blend { mix-blend-mode: multiply; }
-  .dark .v6-img-blend { mix-blend-mode: lighten; }
-
-  .text-outline {
-    -webkit-text-stroke: 1.5px currentColor;
-    color: transparent;
-  }
-  .blue-glitch {
-    filter: sepia(1) hue-rotate(190deg) saturate(12) brightness(1.5) blur(4px);
-  }
-  .dark .blue-glitch {
-    filter: sepia(1) hue-rotate(190deg) saturate(12) brightness(2) blur(6px);
-  }
-  .v6-accent-text {
-    color: var(--v6-accent);
-  }
-  .v6-bg {
-    background-color: var(--background);
-  }
-  .animate-marquee {
-    animation: marquee 30s linear infinite;
-  }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+@layer base {
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; }
 }
-
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10%       { transform: translate(-5%, -10%); }
-  20%       { transform: translate(-15%, 5%); }
-  30%       { transform: translate(7%, -25%); }
-  40%       { transform: translate(-5%, 25%); }
-  50%       { transform: translate(-15%, 10%); }
-  60%       { transform: translate(15%, 0%); }
-  70%       { transform: translate(0%, 15%); }
-  80%       { transform: translate(3%, 35%); }
-  90%       { transform: translate(-10%, 10%); }
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-  animation: grain 0.4s steps(1) infinite;
-  pointer-events: none;
-  z-index: 9998;
-  opacity: 0.04;
-}
-
-@media (max-width: 768px) {
-  .text-outline {
-    -webkit-text-stroke: 1px currentColor;
-  }
-}
-
-/* Light mode: boost low-opacity text to meet WCAG AA contrast (4.5:1) */
-/* #0f172a at opacity-40 on #f8fafc ≈ 3.5:1 — fails. Boost to 0.6 = ~5.5:1 — passes. */
-:root:not(.dark) .opacity-40 { opacity: 0.65; }
-:root:not(.dark) .opacity-30 { opacity: 0.55; }
-:root:not(.dark) .opacity-20 { opacity: 0.45; }
-:root:not(.dark) .opacity-10 { opacity: 0.35; }
-:root:not(.dark) .opacity-25 { opacity: 0.5; }
 
 @media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-  }
-  .animate-marquee {
-    animation: none;
-  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -160,28 +59,24 @@ body::after {
 
 /* Blog article typography */
 .prose-vault6 h2 {
-  text-transform: uppercase;
-  letter-spacing: -0.025em;
   color: var(--v6-accent);
   margin-top: 3rem;
   margin-bottom: 1rem;
-  font-size: 1.25rem;
-  font-style: italic;
-  font-weight: 900;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  font-weight: 700;
 }
 .prose-vault6 h3 {
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  opacity: 0.7;
+  opacity: 0.85;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 900;
+  font-size: 1.0625rem;
+  font-weight: 700;
 }
 .prose-vault6 p {
-  opacity: 0.8;
+  opacity: 0.92;
   margin-bottom: 1.25rem;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.75;
 }
 .prose-vault6 ul {
@@ -201,15 +96,15 @@ body::after {
   display: flex;
 }
 .prose-vault6 li {
-  opacity: 0.8;
+  opacity: 0.92;
   gap: 0.75rem;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.75;
   display: flex;
 }
 .prose-vault6 ul > li:before {
   content: "—";
-  opacity: 0.3;
+  opacity: 0.6;
   flex-shrink: 0;
 }
 .prose-vault6 ol > li {
@@ -217,7 +112,7 @@ body::after {
 }
 .prose-vault6 strong {
   opacity: 1;
-  font-weight: 900;
+  font-weight: 700;
 }
 .prose-vault6 a {
   color: var(--v6-accent);
@@ -226,50 +121,41 @@ body::after {
   transition: opacity 0.15s;
 }
 .prose-vault6 a:hover {
-  opacity: 0.7;
+  opacity: 0.85;
 }
 .prose-vault6 hr {
-  border-color: rgba(var(--foreground), 0.1);
+  border-color: rgba(247, 235, 223, 0.2);
   margin-top: 3rem;
   margin-bottom: 3rem;
 }
 .prose-vault6 blockquote {
   border-left: 2px solid var(--v6-accent);
-  opacity: 0.7;
+  opacity: 0.85;
   margin-top: 1.5rem;
   margin-bottom: 1.5rem;
   padding-left: 1.5rem;
-  font-style: italic;
 }
 .prose-vault6 table {
   border-collapse: collapse;
   width: 100%;
   margin-bottom: 1.5rem;
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
 }
 .prose-vault6 th {
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   border-bottom: 2px solid var(--v6-accent);
   text-align: left;
   padding: 0.5rem 0.75rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 .prose-vault6 td {
-  opacity: 0.8;
-  border-bottom: 1px solid #0f172a14;
+  opacity: 0.92;
+  border-bottom: 1px solid #f7ebdf33;
   padding: 0.5rem 0.75rem;
-}
-.dark .prose-vault6 td {
-  border-bottom-color: #f8fafc14;
 }
 .prose-vault6 code {
   font-family: var(--font-mono);
-  background: #0f172a0f;
+  background: #f7ebdf1f;
   border-radius: 0.25rem;
   padding: 0.1em 0.4em;
   font-size: 0.85em;
-}
-.dark .prose-vault6 code {
-  background: #f8fafc14;
 }

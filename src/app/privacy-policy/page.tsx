@@ -6,15 +6,15 @@ import { InfoPageTemplate } from "@/components/info-page-template";
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">
-    <h2 className="text-xs font-black uppercase tracking-[0.4em] v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/80 text-sm leading-relaxed">{children}</div>
+    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
+    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
   </div>
 );
 
 export default function PrivacyPolicyPage() {
   return (
     <InfoPageTemplate 
-      title="PRIVACY POLICY" 
+      title="Privacy" 
       subtitle="Effective: 1 May 2026 · Jurisdiction: Malaysia"
       content={
         <>
@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
             <p>
               By placing an order, creating an account, subscribing to our newsletter, or otherwise interacting with this site, you consent to the practices described herein. If you do not agree, please refrain from using our services.
             </p>
-            <p className="text-foreground/60 text-xs border border-foreground/10 p-4 rounded-lg">
+            <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded">
               <strong className="text-foreground">Note to EU/EEA Residents:</strong> Where our processing activities fall within the territorial scope of GDPR (Article 3), we honour the GDPR rights set out in Section 9 of this policy in addition to your PDPA rights.
             </p>
           </Section>
@@ -35,8 +35,8 @@ export default function PrivacyPolicyPage() {
 
             <div className="space-y-6">
               <div>
-                <p className="text-foreground font-bold text-xs uppercase tracking-widest mb-2">Identity & Contact Data</p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60">
+                <p className="text-foreground font-bold text-sm mb-2">Identity & Contact Data</p>
+                <ul className="list-disc list-inside space-y-1 text-foreground/85">
                   <li>Full name</li>
                   <li>Email address</li>
                   <li>Mobile phone number</li>
@@ -45,8 +45,8 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <div>
-                <p className="text-foreground font-bold text-xs uppercase tracking-widest mb-2">Transaction Data</p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60">
+                <p className="text-foreground font-bold text-sm mb-2">Transaction Data</p>
+                <ul className="list-disc list-inside space-y-1 text-foreground/85">
                   <li>Order history, items purchased, quantities, and amounts paid</li>
                   <li>Payment method type (e.g. credit card, FPX, e-wallet) — we do not store full card numbers; payment is processed by Fiuu Sdn. Bhd. (Fiuu).</li>
                   <li>Shipping tracking numbers and dispatch records</li>
@@ -55,8 +55,8 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <div>
-                <p className="text-foreground font-bold text-xs uppercase tracking-widest mb-2">Account & Membership Data (if applicable)</p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60">
+                <p className="text-foreground font-bold text-sm mb-2">Account & Membership Data (if applicable)</p>
+                <ul className="list-disc list-inside space-y-1 text-foreground/85">
                   <li>Member email and name</li>
                   <li>Password (stored as a cryptographic hash — never in plaintext)</li>
                   <li>Membership tier, loyalty points, and total spend records</li>
@@ -65,8 +65,8 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <div>
-                <p className="text-foreground font-bold text-xs uppercase tracking-widest mb-2">Technical & Usage Data</p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60">
+                <p className="text-foreground font-bold text-sm mb-2">Technical & Usage Data</p>
+                <ul className="list-disc list-inside space-y-1 text-foreground/85">
                   <li>IP address and general geolocation (country/city) — processed by Cloudflare, Inc. as our infrastructure provider</li>
                   <li>Browser type, operating system, and device type</li>
                   <li>Pages visited and interaction patterns on this site</li>
@@ -74,8 +74,8 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <div>
-                <p className="text-foreground font-bold text-xs uppercase tracking-widest mb-2">Communication Data</p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60">
+                <p className="text-foreground font-bold text-sm mb-2">Communication Data</p>
+                <ul className="list-disc list-inside space-y-1 text-foreground/85">
                   <li>Messages and enquiries submitted via WhatsApp or email</li>
                   <li>Feedback and reviews you voluntarily submit</li>
                 </ul>
@@ -109,7 +109,7 @@ export default function PrivacyPolicyPage() {
               <li>To <strong className="text-foreground">comply with legal and regulatory obligations</strong>, including tax records required under the Income Tax Act 1967 and other applicable Malaysian statutes</li>
               <li>To <strong className="text-foreground">improve our services</strong> through aggregated, anonymised analysis of site usage patterns</li>
             </ul>
-            <p className="text-foreground/60 text-xs mt-4">
+            <p className="text-foreground/85 text-sm mt-4">
               We do not use personal data for automated profiling or decision-making that produces legal or similarly significant effects without human review.
             </p>
           </Section>
@@ -159,7 +159,7 @@ export default function PrivacyPolicyPage() {
             <p>We use minimal cookies:</p>
             <ul className="list-disc list-inside space-y-2">
               <li><strong className="text-foreground">Session cookie (admin_session):</strong> An HTTP-only, Secure, SameSite=Strict cookie used exclusively for administrative authentication. Not set for regular shoppers.</li>
-              <li><strong className="text-foreground">Cloudflare security cookies:</strong> Cloudflare may set cookies (e.g. <code className="v6-accent-text text-xs">__cf_bm</code>) for bot detection and DDoS mitigation. These are strictly functional and not used for advertising.</li>
+              <li><strong className="text-foreground">Cloudflare security cookies:</strong> Cloudflare may set cookies (e.g. <code className="v6-accent-text text-sm">__cf_bm</code>) for bot detection and DDoS mitigation. These are strictly functional and not used for advertising.</li>
             </ul>
             <p>
               We do not use third-party advertising cookies, social media tracking pixels, or behavioural analytics tools (e.g. Google Analytics, Facebook Pixel).
@@ -188,7 +188,7 @@ export default function PrivacyPolicyPage() {
             <p>
               For all data protection enquiries, access requests, correction requests, or complaints, please visit our <Link href="/contact" className="text-v6-accent hover:text-foreground transition-colors">Contact Us</Link> page.
             </p>
-            <p className="text-foreground/60 text-xs mt-2">
+            <p className="text-foreground/85 text-sm mt-2">
               Vault 6 Studios operates as a private seller of collectible figures, registered and operating within Malaysia.
             </p>
           </Section>

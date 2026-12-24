@@ -1,352 +1,135 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+/* eslint-disable @next/next/no-img-element */
+import { useState } from "react";
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Filter, ArrowUpRight, ChevronDown, LayoutGrid, ShoppingBag } from "lucide-react";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-
-import { useCart } from "@/components/cart-provider";
 import { useCurrency } from "@/components/currency-provider";
-import { playHoverSound, playClickSound, playSuccessSound } from "@/lib/sound-effects";
-import { TransmissionOverlay } from "@/components/transmission-overlay";
+import { askLink, searchFigures, shelfHeight, type Figure, type Filters } from "@/lib/figures";
 
-// Load E-Commerce preview component dynamically with SSR disabled to prevent hydration errors
-const ECommercePreview = dynamic(() => import("@/components/ecommerce-preview").then(mod => mod.ECommercePreview), { ssr: false });
+const FIRST = 15;
 
-export function CollectionClient({ initialArtifacts }: { initialArtifacts: any[] }) {
-  const { addToCart } = useCart();
-  const { formatPrice } = useCurrency();
-  const [artifacts] = useState<any[]>(initialArtifacts);
-  const [activeSeries, setActiveSeries] = useState("ALL_SERIES");
-  const [activeLine, setActiveLine] = useState("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [hoveredCardIndex, setHoveredCardIndex] = useState<number | null>(null);
-  
-  const [transmission, setTransmission] = useState({ isVisible: false, itemName: "" });
+export function CollectionClient({ figures, initialQuery }: { figures: Figure[]; initialQuery: string }) {
+  const [filters, setFilters] = useState<Filters>({ q: initialQuery, series: "", line: "", sort: "new" });
+  const [showAll, setShowAll] = useState(false);
+  const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
 
-  const seriesList = useMemo(() => {
-    const unique = Array.from(new Set(artifacts.map(a => a.series).filter(Boolean)));
-    return ["ALL_SERIES", ...unique.sort() as string[]];
-  }, [artifacts]);
+  const found = searchFigures(figures, filters);
+  const filtered = Boolean(filters.q.trim() || filters.series || filters.line);
+  const more = !filtered && !showAll && found.length > FIRST;
+  const shown = more ? found.slice(0, FIRST) : found;
+  const sold = found.filter((f) => f.sold).length;
+  const allSeries = [...new Set(figures.map((f) => f.series))].sort();
+  const allLines = [...new Set(figures.map((f) => f.line).filter(Boolean))];
 
-  const figureLines = useMemo(
-    () => Array.from(new Set(artifacts.map(a => a.figureLine).filter(Boolean))).sort() as string[],
-    [artifacts]
-  );
-
-  const filteredArtifacts = useMemo(() => {
-    return artifacts
-      .filter(a => {
-        const matchesSeries = activeSeries === "ALL_SERIES" || a.series === activeSeries;
-        const matchesLine = activeLine === "ALL" || a.figureLine === activeLine;
-        const matchesSearch = a.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                             a.deploymentId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                             (a.series && a.series.toLowerCase().includes(searchQuery.toLowerCase()));
-        return matchesSeries && matchesLine && matchesSearch;
-      })
-      .sort((a, b) => {
-        // Sort by series first, then by name
-        const seriesA = (a.series || "").toUpperCase();
-        const seriesB = (b.series || "").toUpperCase();
-        if (seriesA !== seriesB) return seriesA.localeCompare(seriesB);
-        return a.name.localeCompare(b.name);
-      });
-  }, [artifacts, activeSeries, activeLine, searchQuery]);
-
-  const handleAcquire = (item: any) => {
-    if (item.status !== 'SOLD OUT') {
-      playSuccessSound();
-      addToCart(item);
-      setTransmission({ isVisible: true, itemName: item.name });
-    }
-  };
+  const count = [
+    found.length === 0 ? "No figures found" : `${found.length} figure${found.length === 1 ? "" : "s"}`,
+    sold > 0 && `, ${sold} already sold`,
+    more && `. Showing the ${filters.sort === "new" ? "newest" : "first"} ${FIRST}.`,
+  ].filter(Boolean).join("");
 
   return (
-    <main className="min-h-screen bg-background text-foreground selection:bg-v6-accent selection:text-white transition-colors duration-500 overflow-x-hidden">
+    <main className="shop">
       <Header />
-      
-      <TransmissionOverlay 
-        isVisible={transmission.isVisible} 
-        itemName={transmission.itemName} 
-        onComplete={() => setTransmission({ ...transmission, isVisible: false })} 
-      />
+      <section className="gutter" style={{ paddingTop: 26, paddingBottom: 30 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "12px 40px" }}>
+          <h1 className="display big-title">One of each</h1>
+          <p style={{ maxWidth: "24em" }}>Most of our figures are the only one we have. When she sells, her light stays on and her spot stays empty.</p>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 34 }}>
+          <label className="field" style={{ flex: "2.4 1 280px" }}>
+            <span>Search</span>
+            <input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} placeholder="Try Rem or Hololive" />
+          </label>
+          <label className="field" style={{ flex: "1.4 1 150px" }}>
+            <span>Series</span>
+            <select value={filters.series} onChange={(e) => set({ series: e.target.value })}>
+              <option value="">All series</option>
+              {allSeries.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
+          <label className="field" style={{ flex: "1 1 150px" }}>
+            <span>Sort by</span>
+            <select value={filters.sort} onChange={(e) => set({ sort: e.target.value as Filters["sort"] })}>
+              <option value="new">Newest first</option>
+              <option value="low">Price, low to high</option>
+              <option value="high">Price, high to low</option>
+            </select>
+          </label>
+        </div>
+        <div role="group" aria-label="Figure line" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
+          {["", ...allLines].map((line) => (
+            <button key={line} type="button" className="chip" aria-pressed={filters.line === line} onClick={() => set({ line })}>{line || "Every line"}</button>
+          ))}
+        </div>
+        <p role="status" style={{ marginTop: 20 }}>{count}</p>
+      </section>
 
-          <motion.div
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            className="relative"
-          >
-            {/* 1. Cinematic Background */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 0.06, scale: 1 }}
-              transition={{ duration: 1.5, ease: "easeOut" }}
-              className="fixed inset-0 z-0 flex flex-col items-center justify-center pointer-events-none dark:opacity-[0.03]"
-            >
-                <h1 className="text-[20vw] font-black leading-[0.7] uppercase tracking-tighter">VAULT</h1>
-                <h1 className="text-[25vw] font-black leading-[0.7] uppercase text-outline">SERIES</h1>
-            </motion.div>
-
-            <div className="relative z-10 pt-48 pb-32 px-6 md:px-12 max-w-[1600px] mx-auto">
-              {/* 2. Header, Search & Series Dropdown */}
-              <div className="space-y-16 mb-20">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-12">
-                  <motion.div 
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                    className="space-y-4"
-                  >
-                    <span className="text-[10px] font-black v6-accent-text uppercase tracking-[0.5em] block">Physical Inventory</span>
-                    <h2 className="text-6xl md:text-8xl font-black italic uppercase tracking-tighter leading-none">THE SERIES<span className="v6-accent-text">.</span></h2>
-                    <h3 className="text-[10px] font-black opacity-20 uppercase tracking-[0.3em] max-w-sm">Authentic Anime Figures & Waifu Collectibles secured for the Malaysian Market.</h3>
-                  </motion.div>
-
-                  {/* Styled Dropdown */}
-                  <motion.div 
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.3 }}
-                    className="relative w-full md:w-80 z-[50]"
-                  >
-                    <span className="text-[8px] font-black opacity-30 tracking-[0.4em] uppercase block mb-3">Filter by Series</span>
-                    <button
-                      onClick={() => {
-                        playClickSound();
-                        setIsDropdownOpen(!isDropdownOpen);
-                      }}
-                      onMouseEnter={playHoverSound}
-                      className="w-full flex items-center justify-between bg-foreground/5 border border-foreground/10 rounded-2xl p-5 hover:border-v6-accent transition-all group"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-8 h-8 rounded-lg bg-v6-accent/10 flex items-center justify-center">
-                            <LayoutGrid size={14} className="v6-accent-text" />
-                        </div>
-                        <div className="text-left">
-                            <p className="text-[7px] font-black opacity-30 uppercase tracking-widest leading-none mb-1">Active Series</p>
-                            <p className="text-[11px] font-black uppercase tracking-widest">{activeSeries.replace('_', ' ')}</p>
-                        </div>
-                      </div>
-                      <motion.div
-                        animate={{ rotate: isDropdownOpen ? 180 : 0 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <ChevronDown size={16} className="opacity-30 group-hover:opacity-100 group-hover:text-v6-accent transition-all" />
-                      </motion.div>
-                    </button>
-
-                    <AnimatePresence>
-                      {isDropdownOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                          className="absolute top-full left-0 w-full mt-3 bg-background/80 backdrop-blur-2xl border border-foreground/10 rounded-2xl overflow-hidden shadow-2xl z-[60]"
-                        >
-                          <div className="p-2 space-y-1">
-                            {seriesList.map((series) => (
-                              <button
-                                key={series}
-                                onClick={() => {
-                                  playClickSound();
-                                  setActiveSeries(series);
-                                  setIsDropdownOpen(false);
-                                }}
-                                onMouseEnter={playHoverSound}
-                                className={`w-full flex items-center justify-between px-4 py-4 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                                  activeSeries === series 
-                                    ? "bg-v6-accent text-white" 
-                                    : "hover:bg-foreground/5 opacity-60 hover:opacity-100"
-                                }`}
-                              >
-                                <span>{series.replace('_', ' ')}</span>
-                                {activeSeries === series && <div className="w-1 h-1 rounded-full bg-white animate-pulse" />}
-                              </button>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                </div>
-
-                {/* Search Engine */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.4 }}
-                  className="relative max-w-2xl group"
-                >
-                  <Search className="absolute left-6 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-100 group-focus-within:text-v6-accent transition-all" size={20} />
-                  <input
-                      type="text"
-                      aria-label="Search artifacts by name or deployment ID"
-                      placeholder="SEARCH BY NAME OR ID..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-2xl py-6 pl-16 pr-6 text-[10px] font-black tracking-[0.2em] focus:outline-none focus:border-v6-accent focus:ring-2 focus:ring-v6-accent/40 focus:bg-foreground/[0.05] transition-all"
-                  />
-                  <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-2 opacity-20">
-                      <span className="text-[8px] font-black uppercase tracking-widest">Index: Live</span>
-                      <div className="w-1.5 h-1.5 rounded-full bg-v6-accent" />
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* Figure line filter */}
-              {figureLines.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.5 }}
-                  className="flex flex-wrap items-center gap-3"
-                >
-                  <span className="text-[8px] font-black opacity-30 uppercase tracking-[0.4em] shrink-0">Figure Line:</span>
-                  <button
-                    onClick={() => { playClickSound(); setActiveLine("ALL"); }}
-                    onMouseEnter={playHoverSound}
-                    className={`text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-xl border transition-all ${activeLine === "ALL" ? "bg-v6-accent text-white border-v6-accent" : "border-foreground/10 opacity-40 hover:opacity-100"}`}
-                  >
-                    All Lines
-                  </button>
-                  {figureLines.map((line) => (
-                    <button
-                      key={line}
-                      onClick={() => { playClickSound(); setActiveLine(line); }}
-                      onMouseEnter={playHoverSound}
-                      className={`text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-xl border transition-all ${activeLine === line ? "bg-v6-accent text-white border-v6-accent" : "border-foreground/10 opacity-40 hover:opacity-100"}`}
-                    >
-                      {line}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-
-              {/* 3. Uniform Artifact Grid - High Alignment */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                {filteredArtifacts.map((item, i) => {
-                  const isUrgent = item.status === "LIMITED" || item.status === "SOLD OUT";
-                  const accentClass = isUrgent ? "text-amber-500" : "v6-accent-text";
-                  const bgAccentClass = isUrgent ? "bg-amber-500" : "bg-v6-accent";
-                  const laserColor = isUrgent ? "#fbbf24" : "var(--v6-accent)";
-
-                  return (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.05 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: i * 0.04,
-                        ease: [0.22, 1, 0.36, 1]
-                      }}
-                      className={`group relative v6-surface-sm border border-foreground/10 rounded-[2.5rem] p-8 flex flex-col min-h-[500px] hover:bg-[var(--v6-surface)] transition-all duration-500 overflow-hidden transform-gpu perspective-1000 ${isUrgent ? "hover:border-amber-500/30" : "hover:border-v6-accent/30"}`}
-                      onMouseEnter={() => {
-                        setHoveredCardIndex(i);
-                        playHoverSound();
-                      }}
-                      onMouseLeave={() => {
-                        setHoveredCardIndex(null);
-                      }}
-                    >
-                      {/* Card Glow Effect */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${isUrgent ? 'from-amber-500/5' : 'from-v6-accent/5'} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-                      
-                      {/* Laser Scan Animation */}
-                      <motion.div
-                        initial={{ top: "-10%" }}
-                        whileHover={{ top: "110%" }}
-                        transition={{ duration: 1.2, ease: "linear" }}
-                        style={{ backgroundColor: laserColor, boxShadow: `0 0 15px ${laserColor}` }}
-                        className="absolute left-0 right-0 h-px z-20 pointer-events-none opacity-0 group-hover:opacity-100"
-                      />
-
-                      {/* Top Meta */}
-                      <div className="space-y-2 relative z-10">
-                        <p className={`text-[10px] font-black opacity-50 font-mono tracking-widest uppercase ${accentClass}`}>{item.deploymentId}</p>
-                        <div className="flex flex-wrap gap-2">
-                          <span className={`inline-block text-[8px] font-black px-2 py-0.5 rounded-md tracking-wider uppercase ${isUrgent ? 'bg-amber-500/10 text-amber-500' : 'bg-v6-accent/10 v6-accent-text'}`}>{item.series}</span>
-                          <span className="inline-block text-[8px] font-black px-2 py-0.5 rounded-md bg-foreground/10 opacity-60 tracking-wider uppercase">{item.scale} / {item.material}</span>
-                        </div>
-                      </div>
-
-                      {/* Elegant E-Commerce Product Image Preview */}
-                      <Link
-                        href={`/collection/${item.id}`}
-                        onMouseEnter={playHoverSound}
-                        onClick={playClickSound}
-                        className="w-full h-64 relative z-10 my-8 block shrink-0"
-                      >
-                        <ECommercePreview item={item} />
-                      </Link>
-
-                      {/* Info - Pushed to bottom with mt-auto for alignment */}
-                      <div className="space-y-6 relative z-10 mt-auto">
-                        <div className="flex justify-between items-start gap-4">
-                          <Link
-                            href={`/collection/${item.id}`}
-                            onMouseEnter={playHoverSound}
-                            onClick={playClickSound}
-                            className="flex-1 min-w-0"
-                          >
-                            <span className="text-[8px] font-black opacity-30 tracking-[0.4em] uppercase block mb-1">{item.category}</span>
-                            <h3 className={`text-2xl font-black uppercase italic tracking-tighter leading-tight transition-colors ${isUrgent ? 'group-hover:text-amber-500' : 'group-hover:text-[var(--v6-accent)]'}`}>{item.name}</h3>
-                          </Link>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAcquire(item);
-                            }}
-                            onMouseEnter={playHoverSound}
-                            disabled={item.status === 'SOLD OUT'}
-                            aria-label={item.status === 'SOLD OUT' ? `${item.name} — sold out` : `Add ${item.name} to cart`}
-                            className={`p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl transition-all cursor-pointer ${item.status === 'SOLD OUT' ? "bg-foreground/5 opacity-20 cursor-not-allowed" : `${bgAccentClass} text-white hover:opacity-90 active:scale-95 shadow-lg ${isUrgent ? 'shadow-amber-500/20' : 'shadow-v6-accent/20'}`}`}
-                          >
-                            <ShoppingBag size={20} />
-                          </button>
-                        </div>
-
-                        <div className="flex justify-between items-end border-t border-foreground/5 pt-6">
-                          <div className="space-y-1.5">
-                            <p className="text-[8px] font-black opacity-30 tracking-[0.3em] uppercase">Item Cost</p>
-                            <p className="text-xl font-black italic">{formatPrice(item.price)}</p>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <div className="text-right space-y-1">
-                              <p className="text-[8px] font-black opacity-30 tracking-[0.3em] uppercase">Stock Status</p>
-                              <p className={`text-[10px] font-black tracking-widest ${item.status === 'SOLD OUT' ? "opacity-30 line-through" : accentClass}`}>{item.status}</p>
-                            </div>
-                            <Link
-                              href={`/collection/${item.id}`}
-                              onMouseEnter={playHoverSound}
-                              onClick={playClickSound}
-                              className={`w-12 h-12 rounded-2xl border border-foreground/10 flex items-center justify-center transition-all ${isUrgent ? 'hover:bg-amber-500 hover:border-amber-500' : 'hover:bg-v6-accent hover:border-v6-accent'} hover:text-white`}
-                            >
-                              <ArrowUpRight size={16} />
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {filteredArtifacts.length === 0 && (
-                <div className="text-center py-40 space-y-4">
-                  <h3 className="text-2xl font-black italic opacity-60 uppercase tracking-widest">No Figures Match Query</h3>
-                  <p className="text-[10px] font-black opacity-40 uppercase tracking-[0.5em]">No results found — try a different search or series</p>
-                </div>
-              )}
+      <section aria-label="Figures" className="fill">
+        {found.length === 0 ? (
+          <div className="gutter" style={{ paddingTop: 36, paddingBottom: 70, background: "var(--v6-wine)" }}>
+            <h2 className="display" style={{ fontSize: 46, lineHeight: 1 }}>She isn’t here yet</h2>
+            <p style={{ margin: "10px 0 20px", maxWidth: "32em" }}>Nothing in the cabinet matches that. Tell us who you’re after and we’ll look for her.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+              <a className="btn" href={askLink(filters.q.trim())} target="_blank" rel="noopener noreferrer">Ask us</a>
+              <button type="button" className="btn-line" onClick={() => set({ q: "", series: "", line: "" })}>Show everyone</button>
             </div>
-            <Footer />
-          </motion.div>
+          </div>
+        ) : (
+          <div className="cabinet">
+            {shown.map((f) => <Cell key={f.id} figure={f} />)}
+            {!more && (
+              <div className="cell">
+                <div className="cell-top lit"><p className="note" style={{ marginBottom: 130, fontSize: 25, lineHeight: 1.45, textAlign: "center", maxWidth: "7em" }}>Who should stand here?</p></div>
+                <div className="shelf-edge" />
+                <div className="cell-info">
+                  <p className="display cell-price">Your pick</p>
+                  <h2 className="display">Tell us a name</h2>
+                  <p className="note" style={{ marginTop: 10, lineHeight: 1.5 }}>We’ll look for her and let you know the price.</p>
+                  <a className="text-link" href={askLink()} target="_blank" rel="noopener noreferrer">Ask us</a>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {more && (
+          <div className="gutter" style={{ paddingTop: 34, paddingBottom: 44, display: "flex", justifyContent: "center" }}>
+            <button type="button" className="btn btn-big" onClick={() => setShowAll(true)}>Show the other {found.length - FIRST}</button>
+          </div>
+        )}
+      </section>
+      <Footer />
     </main>
+  );
+}
+
+function Cell({ figure: f }: { figure: Figure }) {
+  const { formatPrice } = useCurrency();
+  const href = `/collection/${f.id}`;
+  const h = f.box ? shelfHeight(f.box) : 0;
+  return (
+    <div className="cell">
+      <div className="cell-top lit">
+        {f.sold ? <div className="beam" /> : f.box ? (
+          <Link className="standing" href={href} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
+            <span className="edge"><img src={f.box.src} alt="" loading="lazy" /></span>
+            <img className="front" src={f.box.src} alt="" loading="lazy" />
+          </Link>
+        ) : (
+          <Link className="standing-photo" href={href} aria-label={`Look at ${f.name}`}>
+            {f.photos[0] && <img src={f.photos[0]} alt="" loading="lazy" />}
+          </Link>
+        )}
+      </div>
+      <div className="shelf-edge" />
+      <div className="cell-info">
+        <p className={`${f.sold ? "display" : "price"} cell-price`}>{f.sold ? "Sold" : formatPrice(f.price)}</p>
+        <h2 className="display"><Link href={href}>{f.name}</Link></h2>
+        <p style={{ marginTop: 4, fontSize: 15, lineHeight: 1.4 }}>{f.series}{f.version && `, ${f.version}`}{f.preorder && ". Pre-order"}</p>
+        {f.note && <p className="note" style={{ marginTop: 10, lineHeight: 1.5 }}>{f.note}</p>}
+        {f.sold && <a className="text-link" href={askLink(f.name)} target="_blank" rel="noopener noreferrer">Ask us to find one</a>}
+      </div>
+    </div>
   );
 }

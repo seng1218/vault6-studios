@@ -1,8 +1,8 @@
 export default function Loading() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <div className="flex-1 pt-28 md:pt-40 pb-20 px-4 md:px-6">
-        <div className="max-w-2xl mx-auto space-y-8 animate-pulse">
+      <div className="flex-1 pt-12 md:pt-14 pb-20 px-4 md:px-6">
+        <div className="max-w-2xl mx-auto space-y-8">
           <div className="h-3 w-20 bg-foreground/10 rounded" />
           <div className="space-y-3">
             <div className="h-8 w-3/4 bg-foreground/10 rounded" />

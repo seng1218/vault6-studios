@@ -6,15 +6,15 @@ import { InfoPageTemplate } from "@/components/info-page-template";
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">
-    <h2 className="text-xs font-black uppercase tracking-[0.4em] v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/80 text-sm leading-relaxed">{children}</div>
+    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
+    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
   </div>
 );
 
 export default function ReturnPolicyPage() {
   return (
     <InfoPageTemplate 
-      title="RETURN POLICY" 
+      title="Returns" 
       subtitle="Effective: 1 January 2025 · Jurisdiction: Malaysia"
       content={
         <>
@@ -29,12 +29,12 @@ export default function ReturnPolicyPage() {
 
           <Section title="2. Eligibility for Returns">
             <p>Returns are accepted under the following conditions only:</p>
-            <ul className="list-disc list-inside space-y-2 text-foreground/60">
+            <ul className="list-disc list-inside space-y-2 text-foreground/85">
               <li>Item received is <strong className="text-foreground">damaged or defective</strong> due to transit or manufacturing fault.</li>
               <li>Item received is <strong className="text-foreground">materially different</strong> from the product listing (e.g. wrong figure, wrong variant).</li>
               <li>Item is <strong className="text-foreground">missing components</strong> that were explicitly stated as included in the listing.</li>
             </ul>
-            <p className="text-foreground/60 text-xs mt-4">
+            <p className="text-foreground/85 text-sm mt-4">
               Returns are <strong className="text-foreground">not accepted</strong> for change of mind, collector's remorse, or minor cosmetic variations inherent to prize figure manufacturing tolerances.
             </p>
           </Section>
@@ -55,7 +55,7 @@ export default function ReturnPolicyPage() {
               <li>Securely packed to prevent additional damage in transit.</li>
               <li>Accompanied by <strong className="text-foreground">photographic evidence</strong> of the defect or discrepancy, submitted at the time of the return request.</li>      
             </ul>
-            <p className="text-foreground/60 text-xs mt-4">
+            <p className="text-foreground/85 text-sm mt-4">
               Items returned in a condition worse than received, or without original packaging, may be subject to partial refund or rejection at our discretion.
             </p>
           </Section>

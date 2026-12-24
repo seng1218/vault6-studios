@@ -5,7 +5,6 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Lock, Loader2 } from "lucide-react";
 import { loginMember } from "@/app/actions/member-actions";
 
 function LoginForm() {
@@ -31,83 +30,35 @@ function LoginForm() {
       router.push(next);
       router.refresh();
     } else {
-      setError(res.error ?? "Login failed.");
+      setError(res.error ?? "Could not log you in. Please try again.");
     }
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center pt-48 pb-32 px-6">
-      <div className="max-w-md w-full">
-        <div className="v6-surface border border-foreground/10 rounded-[3rem] p-8 md:p-16 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-          <div className="absolute -top-32 -left-32 w-64 h-64 bg-v6-accent/10 rounded-full blur-[100px]" />
-
-          <div className="relative z-10">
-            <div className="text-center mb-12 space-y-4">
-              <div className="w-12 h-12 bg-foreground/5 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Lock size={20} className="opacity-60" />
-              </div>
-              <h1 className="text-4xl md:text-5xl font-black italic uppercase tracking-tighter">LOGIN</h1>
-              <p className="opacity-60 text-sm">Welcome back. Enter your credentials to access your vault.</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {error && (
-                <div className="bg-red-500/10 border border-red-500/30 rounded-2xl px-5 py-3 text-red-400 text-xs font-black uppercase tracking-widest text-center">
-                  {error}
-                </div>
-              )}
-              <div className="space-y-4">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-4">Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                    className="w-full mt-2 bg-background/50 border border-foreground/10 rounded-2xl px-6 py-4 font-medium focus:outline-none focus:border-v6-accent transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-4">Password</label>
-                  <input
-                    type="password"
-                    required
-                    value={form.password}
-                    onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
-                    className="w-full mt-2 bg-background/50 border border-foreground/10 rounded-2xl px-6 py-4 font-medium focus:outline-none focus:border-v6-accent transition-all"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-foreground text-background py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-v6-accent hover:text-white transition-all flex justify-center items-center gap-2 mt-4 disabled:opacity-50"
-              >
-                {loading ? <Loader2 size={16} className="animate-spin" /> : <><span>Sign In</span><ArrowRight size={16} /></>}
-              </button>
-            </form>
-
-            <div className="mt-8 text-center">
-              <p className="text-xs opacity-40 font-medium">
-                Don&apos;t have an account?{" "}
-                <Link href="/join" className="text-v6-accent hover:text-foreground font-black transition-colors">Sign up</Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <form onSubmit={handleSubmit} style={{ maxWidth: 460, display: "grid", gap: 18 }}>
+      {error && <p role="alert" style={{ fontWeight: 700 }}>{error}</p>}
+      <label className="field">
+        <span>Email</span>
+        <input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
+      </label>
+      <label className="field">
+        <span>Password</span>
+        <input type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
+      </label>
+      <button type="submit" className="btn btn-big" disabled={loading}>{loading ? "Logging in…" : "Log in"}</button>
+      <p>New here? <Link href="/join" className="text-link">Make an account</Link></p>
+    </form>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col">
+    <main className="shop">
       <Header />
-      <Suspense fallback={<div className="flex-1 flex items-center justify-center"><Loader2 className="animate-spin opacity-30" /></div>}>
-        <LoginForm />
-      </Suspense>
+      <div className="gutter fill" style={{ paddingTop: 30, paddingBottom: 70 }}>
+        <h1 className="display big-title" style={{ marginBottom: 34 }}>Welcome back</h1>
+        <Suspense><LoginForm /></Suspense>
+      </div>
       <Footer />
     </main>
   );

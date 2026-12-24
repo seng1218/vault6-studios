@@ -6,15 +6,15 @@ import { InfoPageTemplate } from "@/components/info-page-template";
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">
-    <h2 className="text-xs font-black uppercase tracking-[0.4em] v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/80 text-sm leading-relaxed">{children}</div>
+    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
+    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
   </div>
 );
 
 export default function PaymentPolicyPage() {
   return (
     <InfoPageTemplate
-      title="PAYMENT POLICY"
+      title="Payment"
       subtitle="Effective: 1 May 2026 · Jurisdiction: Malaysia"
       content={
         <>
@@ -30,7 +30,7 @@ export default function PaymentPolicyPage() {
               When you proceed to payment, you will be redirected to Fiuu&apos;s secure hosted payment page. By completing
               payment, you also agree to Fiuu&apos;s Terms of Service and Privacy Policy.
             </p>
-            <p className="text-foreground/60 text-xs border border-foreground/10 p-4 rounded-lg">
+            <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded">
               Vault 6 Studios does not directly handle, process, or store any payment card data. All sensitive payment
               information is transmitted directly to Fiuu and processed within their PCI DSS-compliant infrastructure.
             </p>
@@ -41,11 +41,11 @@ export default function PaymentPolicyPage() {
 
             <div className="space-y-6">
               <div>
-                <p className="text-foreground font-black text-[10px] uppercase tracking-widest mb-2">FPX Online Banking</p>
-                <p className="text-foreground/60 text-xs mb-2">
+                <p className="text-foreground font-bold text-sm mb-2">FPX Online Banking</p>
+                <p className="text-foreground/85 text-sm mb-2">
                   Direct bank transfer via Financial Process Exchange (FPX), available for all major Malaysian banks:
                 </p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60 text-xs columns-2">
+                <ul className="list-disc list-inside space-y-1 text-foreground/85 text-sm columns-2">
                   <li>Maybank2u</li>
                   <li>CIMB Clicks</li>
                   <li>Public Bank</li>
@@ -60,19 +60,19 @@ export default function PaymentPolicyPage() {
               </div>
 
               <div>
-                <p className="text-foreground font-black text-[10px] uppercase tracking-widest mb-2">Credit &amp; Debit Cards</p>
-                <p className="text-foreground/60 text-xs">
+                <p className="text-foreground font-bold text-sm mb-2">Credit &amp; Debit Cards</p>
+                <p className="text-foreground/85 text-sm">
                   Visa and Mastercard credit and debit cards are accepted. Cards must be enabled for online transactions.
                   3D Secure (3DS) authentication is applied where supported.
                 </p>
               </div>
 
               <div>
-                <p className="text-foreground font-black text-[10px] uppercase tracking-widest mb-2">E-Wallets</p>
-                <p className="text-foreground/60 text-xs mb-2">
+                <p className="text-foreground font-bold text-sm mb-2">E-Wallets</p>
+                <p className="text-foreground/85 text-sm mb-2">
                   Selected Malaysian e-wallets are supported via the Fiuu gateway:
                 </p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/60 text-xs columns-2">
+                <ul className="list-disc list-inside space-y-1 text-foreground/85 text-sm columns-2">
                   <li>GrabPay</li>
                   <li>Touch &apos;n Go eWallet</li>
                   <li>Boost</li>
@@ -83,7 +83,7 @@ export default function PaymentPolicyPage() {
               </div>
             </div>
 
-            <p className="text-foreground/60 text-xs border border-foreground/10 p-4 rounded-lg mt-6">
+            <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded mt-6">
               We do not accept cash payments, direct bank transfers made outside the Fiuu checkout, or cryptocurrency.
               All payments must be completed via the Fiuu payment page presented at checkout.
             </p>
@@ -152,7 +152,7 @@ export default function PaymentPolicyPage() {
                 <strong className="text-foreground">No Stored Card Data:</strong>{" "}We do not store any payment card information in our systems. Each transaction is processed independently through Fiuu.
               </li>
             </ul>
-            <p className="text-foreground/60 text-xs mt-4">
+            <p className="text-foreground/85 text-sm mt-4">
               If you suspect any fraudulent activity related to a transaction on our site, contact us immediately via
               WhatsApp and notify your bank or card issuer.
             </p>

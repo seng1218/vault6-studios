@@ -1,0 +1,71 @@
+// Run with: node --test "tests/*.test.mjs"
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readdirSync } from "node:fs";
+import { clawLineup, searchFigures, toFigure } from "../src/lib/figures.ts";
+
+const row = (over = {}) => ({
+  id: "id-" + (over.deploymentId ?? "V6-029"), deploymentId: "V6-029", name: "Maomao", series: "ORIGINS", price: "RM 98",
+  status: "AVAILABLE", scale: "Non-scale", material: "PVC", highlights: "", imageUrls: "/a.png\r\n/b.png\n",
+  condition: "MISB", manufacturer: "FuRyu", figureLine: "", inventory: 1, ...over,
+});
+const all = { q: "", series: "", line: "", sort: "new" };
+
+test("tidies a listing", () => {
+  const f = toFigure(row());
+  assert.equal(f.series, "The Apothecary Diaries");
+  assert.equal(f.maker, "Banpresto");
+  assert.deepEqual(f.photos, ["/a.png", "/b.png"]);
+});
+
+test("an admin edit wins over the tidied wording", () => {
+  const f = toFigure(row({ deploymentId: "V6-010", name: "Dorothy Serendipity", series: "NIKKE" }));
+  assert.equal(f.name, "Dorothy Serendipity");
+  assert.equal(f.version, "");
+  assert.equal(f.series, "Nikke");
+});
+
+test("a new listing has no box, and plain capitals", () => {
+  const f = toFigure(row({ deploymentId: "V6-900", name: "HATSUNE MIKU", series: "RE:ZERO " }));
+  assert.equal(f.box, null);
+  assert.equal(f.name, "Hatsune Miku");
+  assert.equal(f.series, "Re:Zero");
+  assert.equal(f.note, "");
+  assert.equal(toFigure(row({ deploymentId: "V6-017", name: "2B" })).name, "2B");
+});
+
+test("sold follows status and stock, but pre-orders need no stock", () => {
+  assert.equal(toFigure(row({ status: "SOLD OUT" })).sold, true);
+  assert.equal(toFigure(row({ inventory: 0 })).sold, true);
+  assert.match(toFigure(row({ inventory: 0 })).note, /light on/);
+  const pre = toFigure(row({ status: "PRE-ORDER", inventory: 0 }));
+  assert.equal(pre.sold, false);
+  assert.equal(pre.stock, 20);
+});
+
+test("the claw only holds figures in stock and fills gaps", () => {
+  const codes = ["V6-025", "V6-015", "V6-028", "V6-008", "V6-029", "V6-013", "V6-016", "V6-027", "V6-006", "V6-900"];
+  const lineup = clawLineup(codes.map((deploymentId) => toFigure(row({ deploymentId, inventory: deploymentId === "V6-029" ? 0 : 1 }))));
+  assert.equal(lineup.length, 8);
+  assert.equal(lineup[4].code, "V6-006");
+  assert.deepEqual(clawLineup([]), []);
+});
+
+test("search matches every word and sorts by price", () => {
+  const list = [
+    toFigure(row({ deploymentId: "V6-025", name: "Rem", series: "RE:ZERO ", price: "RM 68" })),
+    toFigure(row({ deploymentId: "V6-024", name: "Rem (bicute pure)", series: "RE:ZERO", price: "RM 98" })),
+    toFigure(row({ deploymentId: "V6-018", name: "Brid", series: "GODDESS OF VICTORY: NIKKE", price: "RM 58" })),
+  ];
+  assert.equal(searchFigures(list, { ...all, q: " REM pure " }).length, 1);
+  assert.equal(searchFigures(list, { ...all, q: "rem hololive" }).length, 0);
+  assert.equal(searchFigures(list, { ...all, series: "Re:Zero" }).length, 2);
+  assert.deepEqual(searchFigures(list, { ...all, sort: "low" }).map((f) => f.price), ["RM 58", "RM 68", "RM 98"]);
+});
+
+test("every box picture named exists", () => {
+  for (const file of readdirSync(new URL("../public/boxes/", import.meta.url))) {
+    const code = file.match(/^(V6-\d{3})\.webp$/)?.[1];
+    if (code) assert.ok(existsSync(new URL(`../public${toFigure(row({ deploymentId: code })).box.src}`, import.meta.url)));
+  }
+});

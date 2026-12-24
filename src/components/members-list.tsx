@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Shield, User, Star, Package, ArrowRight } from "lucide-react";
+import { User, Star, Package, ArrowRight } from "lucide-react";
 
 interface Member {
   id: string;
@@ -27,14 +27,11 @@ function computeTier(orders: any[]) {
   return "RECRUIT";
 }
 
-const TIER_STYLES: Record<string, string> = {
-  RECRUIT:   "text-foreground/40 border-foreground/10 bg-foreground/5",
-  AGENT:     "text-v6-accent border-v6-accent/30 bg-v6-accent/10",
-  OPERATIVE: "text-purple-400 border-purple-500/30 bg-purple-500/10",
-  DIRECTOR:  "text-yellow-400 border-yellow-500/30 bg-yellow-500/10",
-};
+// How the stored tiers are shown
+const TIER_NAMES: Record<string, string> = { RECRUIT: "New", AGENT: "Regular", OPERATIVE: "Collector", DIRECTOR: "Curator" };
 
 export function MembersList({ members }: Props) {
+  if (members.length === 0) return <p className="text-center">Nobody has shared their shelf yet.</p>;
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {members.map((member, i) => {
@@ -51,45 +48,38 @@ export function MembersList({ members }: Props) {
             className="group relative"
           >
             <Link href={`/members/${member.id}`}>
-              <div className="bg-foreground/[0.02] border border-foreground/10 rounded-3xl p-6 md:p-8 hover:bg-foreground/[0.04] hover:border-v6-accent/30 transition-all relative overflow-hidden h-full flex flex-col justify-between">
-                {/* Decorative Laser Line */}
-                <motion.div
-                  initial={{ top: "-10%" }}
-                  whileHover={{ top: "110%" }}
-                  transition={{ duration: 1.5, ease: "linear" }}
-                  className="absolute left-0 right-0 h-px bg-v6-accent opacity-0 group-hover:opacity-40 z-20 pointer-events-none"
-                />
+              <div className="bg-foreground/[0.02] border border-foreground/10 rounded p-6 md:p-8 hover:bg-foreground/[0.04] hover:border-v6-accent/30 transition-all relative overflow-hidden h-full flex flex-col justify-between">
 
                 <div className="space-y-6">
                   <div className="flex justify-between items-start">
-                    <div className="w-12 h-12 rounded-2xl bg-foreground/5 flex items-center justify-center border border-foreground/10 group-hover:border-v6-accent/30 transition-colors">
-                      <User size={20} className="opacity-40 group-hover:opacity-100 group-hover:text-v6-accent transition-all" />
+                    <div className="w-12 h-12 rounded bg-foreground/5 flex items-center justify-center border border-foreground/10 group-hover:border-v6-accent/30 transition-colors">
+                      <User size={20} className="opacity-85 group-hover:opacity-100 group-hover:text-v6-accent transition-all" />
                     </div>
-                    <span className={`text-[8px] font-black px-3 py-1 rounded-full border uppercase tracking-widest ${TIER_STYLES[tier]}`}>
-                      {tier}
+                    <span className={`text-sm font-bold px-3 py-1 rounded border border-foreground/30`}>
+                      {TIER_NAMES[tier]}
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black italic uppercase tracking-tighter group-hover:text-v6-accent transition-colors">
+                    <h3 className="text-2xl md:text-3xl leading-tight group-hover:text-v6-accent transition-colors">
                       {member.operativeName || member.name}
                     </h3>
-                    <p className="font-mono text-[9px] opacity-30 uppercase tracking-[0.2em]">{memberId}</p>
+                    <p className="text-sm opacity-85">{memberId}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t border-foreground/5">
                     <div className="space-y-0.5">
-                      <span className="text-[7px] font-black opacity-20 uppercase tracking-widest block">Deployments</span>
+                      <span className="text-sm font-bold opacity-85 block">Orders</span>
                       <div className="flex items-center gap-2">
-                        <Package size={10} className="opacity-40" />
-                        <span className="text-xs font-black italic">{deploymentCount}</span>
+                        <Package size={10} className="opacity-85" />
+                        <span className="text-sm font-bold">{deploymentCount}</span>
                       </div>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-[7px] font-black opacity-20 uppercase tracking-widest block">Authorization</span>
+                      <span className="text-sm font-bold opacity-85 block">Joined</span>
                       <div className="flex items-center gap-2">
-                        <Star size={10} className="opacity-40" />
-                        <span className="text-xs font-black italic">
+                        <Star size={10} className="opacity-85" />
+                        <span className="text-sm font-bold">
                           {new Date(member.createdAt).getFullYear()}
                         </span>
                       </div>
@@ -97,8 +87,8 @@ export function MembersList({ members }: Props) {
                   </div>
                 </div>
 
-                <div className="mt-8 flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.3em] text-foreground/20 group-hover:text-v6-accent transition-colors">
-                  <span>View Dossier</span>
+                <div className="mt-8 flex items-center gap-2 text-sm font-bold text-foreground/85 group-hover:text-v6-accent transition-colors">
+                  <span>See profile</span>
                   <ArrowRight size={10} className="group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>

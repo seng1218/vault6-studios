@@ -464,7 +464,7 @@ export default function AdminPage() {
                 </button>
               </motion.div>
             )}
-            <button type="submit" className="w-full bg-v6-accent text-white py-6 rounded-2xl font-black text-xs uppercase tracking-[0.4em] hover:scale-[1.02] transition-all shadow-xl shadow-v6-accent/30">
+            <button type="submit" className="w-full bg-v6-accent text-background py-6 rounded-2xl font-black text-xs uppercase tracking-[0.4em] hover:scale-[1.02] transition-all shadow-xl shadow-v6-accent/30">
               {totpRequired ? "VERIFY CODE" : "VERIFY CLEARANCE"}
             </button>
           </form>
@@ -704,7 +704,7 @@ export default function AdminPage() {
                   </button>
                   <button 
                     onClick={() => isAdding ? resetArtifactForm() : setIsAdding(true)}
-                    className="flex items-center gap-2 px-6 py-3 bg-v6-accent text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:opacity-90 transition-all shadow-xl shadow-v6-accent/20"
+                    className="flex items-center gap-2 px-6 py-3 bg-v6-accent text-background rounded-xl text-[10px] font-black uppercase tracking-widest hover:opacity-90 transition-all shadow-xl shadow-v6-accent/20"
                   >
                     {isAdding ? "Cancel Entry" : "New Figure"}
                   </button>
@@ -931,7 +931,7 @@ export default function AdminPage() {
                              <button
                                type="button"
                                onClick={generateDescription}
-                               className="w-full mt-4 py-3 bg-v6-accent/10 border border-v6-accent/20 rounded-xl text-[9px] font-black v6-accent-text uppercase tracking-widest hover:bg-v6-accent hover:text-white transition-all"
+                               className="w-full mt-4 py-3 bg-v6-accent/10 border border-v6-accent/20 rounded-xl text-[9px] font-black v6-accent-text uppercase tracking-widest hover:bg-v6-accent hover:text-background transition-all"
                              >
                                Generate Tech Dossier Template
                              </button>
@@ -994,7 +994,7 @@ export default function AdminPage() {
                              </div>
                           </div>
                           <div className="md:col-span-2">
-                             <button type="submit" disabled={isUploading} className="w-full bg-foreground text-background rounded-2xl py-5 font-black uppercase tracking-[0.4em] hover:bg-v6-accent hover:text-white transition-all shadow-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-foreground disabled:hover:text-background">
+                             <button type="submit" disabled={isUploading} className="w-full bg-foreground text-background rounded-2xl py-5 font-black uppercase tracking-[0.4em] hover:bg-v6-accent hover:text-background transition-all shadow-xl disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-foreground disabled:hover:text-background">
                                 {isUploading ? "WAITING FOR UPLOAD..." : editingId ? "AUTHORIZE MODIFICATION" : "COMMENCE DEPLOYMENT"}
                              </button>
                           </div>
@@ -1160,7 +1160,7 @@ export default function AdminPage() {
                     { level: "OMNI", priv: "Early 3D kit downloads, direct support, vault reservations." },
                   ].map((guide) => (
                     <div key={guide.level} className="p-6 bg-foreground/[0.02] border border-foreground/5 rounded-2xl">
-                       <span className={`text-[8px] font-black px-2 py-0.5 rounded tracking-widest ${guide.level === 'OMNI' ? 'bg-v6-accent text-white' : 'bg-foreground/10'}`}>{guide.level}</span>
+                       <span className={`text-[8px] font-black px-2 py-0.5 rounded tracking-widest ${guide.level === 'OMNI' ? 'bg-v6-accent text-background' : 'bg-foreground/10'}`}>{guide.level}</span>
                        <p className="mt-3 text-[10px] opacity-40 leading-relaxed font-medium">{guide.priv}</p>
                     </div>
                   ))}
@@ -1190,7 +1190,7 @@ export default function AdminPage() {
                                 <p className="text-[10px] font-medium opacity-40 font-mono mt-1">{member.email}</p>
                               </td>
                               <td className="p-6">
-                                <span className={`text-[9px] font-black px-2 py-1 rounded tracking-widest ${member.clearance === 'OMNI' ? 'bg-v6-accent text-white' : 'bg-foreground/10 text-foreground'}`}>
+                                <span className={`text-[9px] font-black px-2 py-1 rounded tracking-widest ${member.clearance === 'OMNI' ? 'bg-v6-accent text-background' : 'bg-foreground/10 text-foreground'}`}>
                                   {member.clearance}
                                 </span>
                               </td>
@@ -1268,7 +1268,7 @@ export default function AdminPage() {
                     ) : (
                       <button
                         onClick={handleSetupTOTP}
-                        className="flex items-center gap-2 px-5 py-3 bg-v6-accent/10 border border-v6-accent/20 rounded-xl text-[9px] font-black uppercase tracking-widest v6-accent-text hover:bg-v6-accent hover:text-white transition-all"
+                        className="flex items-center gap-2 px-5 py-3 bg-v6-accent/10 border border-v6-accent/20 rounded-xl text-[9px] font-black uppercase tracking-widest v6-accent-text hover:bg-v6-accent hover:text-background transition-all"
                       >
                         <Smartphone size={14} />
                         Enable Authenticator
@@ -1332,7 +1332,7 @@ export default function AdminPage() {
                           </div>
                           <button 
                             onClick={() => handleUpdateSetting(setting.key)}
-                            className="flex items-center gap-2 px-4 py-2 bg-v6-accent/10 border border-v6-accent/20 rounded-lg text-[8px] font-black uppercase tracking-widest v6-accent-text hover:bg-v6-accent hover:text-white transition-all shadow-lg"
+                            className="flex items-center gap-2 px-4 py-2 bg-v6-accent/10 border border-v6-accent/20 rounded-lg text-[8px] font-black uppercase tracking-widest v6-accent-text hover:bg-v6-accent hover:text-background transition-all shadow-lg"
                           >
                             <Save size={12} />
                             Save

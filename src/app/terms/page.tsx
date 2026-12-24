@@ -6,15 +6,15 @@ import { InfoPageTemplate } from "@/components/info-page-template";
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">
-    <h2 className="text-xs font-black uppercase tracking-[0.4em] v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/80 text-sm leading-relaxed">{children}</div>
+    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
+    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
   </div>
 );
 
 export default function TermsPage() {
   return (
     <InfoPageTemplate 
-      title="TERMS & CONDITIONS" 
+      title="Terms and conditions" 
       subtitle="Effective: 1 May 2026 · Jurisdiction: Malaysia"
       content={
         <>
@@ -25,7 +25,7 @@ export default function TermsPage() {
             <p>
               These Terms constitute a legally binding contract between you and Vault 6 Studios (“Seller”, “we”, “us”) under the <strong className="text-foreground">Contracts Act 1950</strong> and are supplemented by the <strong className="text-foreground">Electronic Commerce Act 2006 (Act 658)</strong>, which governs the formation of electronic contracts in Malaysia.
             </p>
-            <p className="text-foreground/60 text-xs border border-foreground/10 p-4 rounded-lg">
+            <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded">
               Nothing in these Terms excludes or limits any rights you have under mandatory consumer protection legislation, including the <strong className="text-foreground">Consumer Protection Act 1999 (Act 599)</strong>. Your statutory rights are preserved in full.
             </p>
           </Section>
@@ -43,7 +43,7 @@ export default function TermsPage() {
             <p>
               All products are listed with our proprietary <strong className="text-foreground">10-point Dispatch Condition Grading System</strong>, which represents our honest assessment of each item at the time of listing:
             </p>
-            <ul className="list-disc list-inside space-y-1 text-foreground/60">
+            <ul className="list-disc list-inside space-y-1 text-foreground/85">
               <li><strong className="text-foreground">10/10 MISB</strong> — Mint in Sealed Box; factory seal intact and untampered</li>
               <li><strong className="text-foreground">9/10 MIB</strong> — Mint in Box; opened but figure and box are mint</li>
               <li><strong className="text-foreground">8/10 BIB</strong> — Displayed Mint; opened for display, mint figure returned to box</li>
@@ -79,12 +79,12 @@ export default function TermsPage() {
               </li>
             </ul>
 
-            <div className="border border-red-900/50 bg-red-950/10 p-5 rounded-lg space-y-3 mt-4">
-              <p className="text-red-500 font-black text-xs uppercase tracking-widest">⚠️ Bootleg Items — Critical Disclosure</p>
+            <div className="border border-red-900/50 bg-red-950/10 p-5 rounded space-y-3 mt-4">
+              <p className="text-red-500 font-bold text-sm">⚠️ Bootleg Items — Critical Disclosure</p>
               <p>
                 Items listed under the <strong className="text-foreground">Bootleg</strong> authenticity grade are openly disclosed as non-licensed, non-genuine merchandise. By purchasing a Bootleg-graded item, you explicitly acknowledge and agree to all of the following:
               </p>
-              <ul className="list-disc list-inside space-y-2 text-foreground/60">
+              <ul className="list-disc list-inside space-y-2 text-foreground/85">
                 <li>The item is <strong className="text-foreground">not produced, endorsed, or licensed</strong> by the original character IP holder, franchise owner, or any authorised manufacturer.</li>
                 <li>The item may infringe upon registered trademarks, copyrights, or design rights held by third parties.</li>
                 <li>Vault 6 Studios makes <strong className="text-foreground">no warranty of non-infringement</strong> and accepts no liability for any IP-related claim arising from your possession or display of the item.</li>
@@ -92,7 +92,7 @@ export default function TermsPage() {
                 <li>Bootleg items are <strong className="text-foreground">sold as collectible display pieces only</strong> — not as replacements for or representations of genuine licensed products.</li>
                 <li>No quality warranty is given; Bootleg items are sold strictly <strong className="text-foreground">as-is</strong> and are <strong className="text-foreground">non-returnable</strong> except where item received does not match listing description.</li>
               </ul>
-              <p className="text-foreground/60 text-xs mt-2">
+              <p className="text-foreground/85 text-sm mt-2">
                 Vault 6 Studios complies with the <strong className="text-foreground">Trade Marks Act 2019</strong> and <strong className="text-foreground">Copyright Act 1987</strong> of Malaysia. Bootleg items are disclosed transparently and are not represented as genuine products. Buyers in jurisdictions where possession of unlicensed reproductions is prohibited bear sole legal responsibility.  
               </p>
             </div>
