@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./shop.css";
@@ -78,7 +79,9 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <CurrencyProvider>
-          <CartProvider>{children}</CartProvider>
+          <CartProvider>
+            <ViewTransition>{children}</ViewTransition>
+          </CartProvider>
         </CurrencyProvider>
       </body>
     </html>

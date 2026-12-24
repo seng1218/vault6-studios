@@ -130,27 +130,32 @@ body {
 }
 .prose-vault6 blockquote {
   border-left: 2px solid var(--v6-accent);
-  opacity: 0.85;
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-  padding-left: 1.5rem;
+  font-family: var(--font-note);
+  font-size: 1.2rem;
+  line-height: 1.65;
+  opacity: 0.92;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding: 0.25rem 0 0.25rem 1.5rem;
 }
 .prose-vault6 table {
   border-collapse: collapse;
   width: 100%;
-  margin-bottom: 1.5rem;
-  font-size: 1.0625rem;
+  margin-bottom: 1.75rem;
+  font-size: 1rem;
+  border: 1px solid rgba(247, 235, 223, 0.16);
 }
 .prose-vault6 th {
-  border-bottom: 2px solid var(--v6-accent);
+  border-bottom: 1px solid rgba(247, 235, 223, 0.32);
+  background: var(--v6-surface);
   text-align: left;
-  padding: 0.5rem 0.75rem;
+  padding: 0.7rem 0.85rem;
   font-weight: 700;
 }
 .prose-vault6 td {
   opacity: 0.92;
-  border-bottom: 1px solid #f7ebdf33;
-  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(247, 235, 223, 0.12);
+  padding: 0.7rem 0.85rem;
 }
 .prose-vault6 code {
   font-family: var(--font-mono);

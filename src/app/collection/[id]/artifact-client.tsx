@@ -1,17 +1,19 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState, ViewTransition } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { LIFT, calm, useCart } from "@/components/cart-provider";
 import { useCurrency } from "@/components/currency-provider";
-import { useWayBack } from "@/lib/cabinet-view";
 import { toggleWishlist } from "@/app/actions/member-actions";
-import { askLink, BOX_SIDES, conditionText, type Figure } from "@/lib/figures";
-import { BoxStage, nameSize } from "./box-stage";
+import { useWayBack } from "@/lib/cabinet-view";
+import { askLink, conditionText, type Figure } from "@/lib/figures";
+
+/** As large as the screen allows: long names shrink to stay on one line. */
+const nameSize = (name: string, largest = 215) => `min(${largest}px, max(23vw, 130px), ${(215 / Math.max(name.length, 1)).toFixed(1)}vw)`;
 
 function stockText({ sold, preorder, stock }: Figure) {
   if (sold) return "She has already gone home with someone.";
@@ -59,7 +61,7 @@ export default function ArtifactClient({ figure: f, watching }: Props) {
   return (
     <main className="shop">
       <Header />
-      {BOX_SIDES[f.code] && f.box ? <BoxStage figure={f} leaving={leaving} /> : <PhotoStage figure={f} leaving={leaving} />}
+      <PhotoStage figure={f} leaving={leaving} />
 
       <section className="gutter" style={{ background: "var(--v6-wine)", paddingTop: 34, paddingBottom: 42, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "24px 56px" }}>
         {f.note && <p className="note" style={{ fontSize: 25, lineHeight: 1.45, flex: "1.2 1 300px", maxWidth: "17em" }}>{f.note}</p>}
@@ -67,15 +69,15 @@ export default function ArtifactClient({ figure: f, watching }: Props) {
           <p style={{ fontWeight: 700, fontSize: 19 }}>{f.series}{f.version && `, ${f.version}`}</p>
           <p style={{ marginTop: 2 }}>By {f.maker}. {stockText(f)}</p>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 26px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 18px" }}>
           {f.sold ? (
             <>
-              <p className="display" style={{ fontSize: 60, lineHeight: 1 }}>Sold</p>
+              <p className="display" style={{ fontSize: 60, lineHeight: 1, marginRight: 8 }}>Sold</p>
               <a className="btn btn-big" href={askLink(f.name)} target="_blank" rel="noopener noreferrer">Ask us to find one</a>
             </>
           ) : (
             <>
-              <p className="price" style={{ fontSize: 60, lineHeight: 1 }}>{formatPrice(f.price)}</p>
+              <p className="price" style={{ fontSize: 60, lineHeight: 1, marginRight: 8 }}>{formatPrice(f.price)}</p>
               <button type="button" className="btn btn-big" onClick={take}>{inCart && !leaving ? "Go to your cart" : `Take ${her} home`}</button>
               <WatchButton id={f.id} her={her} watching={watching} />
             </>
@@ -135,7 +137,33 @@ function WatchButton({ id, her, watching }: { id: string; her: string; watching:
 
 function PhotoStage({ figure: f, leaving }: { figure: Figure; leaving: boolean }) {
   const [shown, setShown] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const photo = f.photos[shown];
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setZoomed(false);
+      } else if (e.key === "ArrowRight" && f.photos.length > 1) {
+        setShown((i) => (i + 1) % f.photos.length);
+        setZoomed(false);
+      } else if (e.key === "ArrowLeft" && f.photos.length > 1) {
+        setShown((i) => (i - 1 + f.photos.length) % f.photos.length);
+        setZoomed(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, f.photos.length]);
+
+  const close = () => {
+    setOpen(false);
+    setZoomed(false);
+  };
+
   return (
     <>
       <section className="stage" data-leaving={leaving}>
@@ -143,16 +171,20 @@ function PhotoStage({ figure: f, leaving }: { figure: Figure; leaving: boolean }
         <div className="stage-beam" />
         {photo && (
           <div className="stage-photo">
-            <a href={photo} target="_blank" rel="noopener noreferrer" aria-label="Open this photo full size" style={{ height: "100%" }}>
+            <button type="button" onClick={() => setOpen(true)} aria-label="Inspect this photo closely">
               <ViewTransition name={`box-${f.id}`} share={f.box ? "box opening" : "box"} default="none">
                 <img src={photo} alt={`${f.name}, photo ${shown + 1} of ${f.photos.length}`} />
               </ViewTransition>
-            </a>
+            </button>
           </div>
         )}
       </section>
       <section className="gutter" style={{ paddingTop: 22, paddingBottom: 22, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px 32px" }}>
-        <p style={{ flex: "1 1 280px" }}>{f.photos.length > 0 ? (f.sold || f.stock !== 1 || f.preorder ? "We took these photos ourselves." : "Our own photos of the one you’ll get.") : "Photos are on their way."}</p>
+        <p style={{ flex: "1 1 280px" }}>
+          {f.photos.length > 0
+            ? (f.sold || f.stock !== 1 || f.preorder ? "We took these photos ourselves. Tap the photo to look closer." : "Our own photos of the one you’ll get. Tap the photo to look closer.")
+            : "Photos are on their way."}
+        </p>
         {f.photos.length > 1 && (
           <div role="group" aria-label="Photos" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {f.photos.map((src, i) => (
@@ -161,6 +193,30 @@ function PhotoStage({ figure: f, leaving }: { figure: Figure; leaving: boolean }
           </div>
         )}
       </section>
+
+      {open && photo && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${f.name} photo viewer`} onClick={close}>
+          <div className="lightbox-frame" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={photo}
+              alt={`${f.name}, photo ${shown + 1} of ${f.photos.length}`}
+              data-zoomed={zoomed}
+              onClick={() => setZoomed((z) => !z)}
+            />
+          </div>
+          <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
+            {f.photos.length > 1 && (
+              <button type="button" className="chip" onClick={() => { setShown((i) => (i - 1 + f.photos.length) % f.photos.length); setZoomed(false); }}>Previous</button>
+            )}
+            <button type="button" className="chip" aria-pressed={zoomed} onClick={() => setZoomed((z) => !z)}>{zoomed ? "Reset zoom" : "Zoom in"}</button>
+            {f.photos.length > 1 && (
+              <button type="button" className="chip" onClick={() => { setShown((i) => (i + 1) % f.photos.length); setZoomed(false); }}>Next</button>
+            )}
+            <span style={{ fontSize: 15, opacity: 0.85 }}>{shown + 1} / {f.photos.length}</span>
+            <button type="button" className="btn" style={{ minHeight: 44 }} onClick={close}>Close</button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
