@@ -6,6 +6,9 @@ import { revalidatePath } from "next/cache";
 import { getMemberId, makeMemberToken, MEMBER_SESSION_SECONDS } from "@/lib/member-session";
 import { profileChange, publicMember, type ProfileChange } from "@/lib/member-profile";
 import { sameSecret } from "@/lib/admin-session";
+import { checkAdminAuth } from "@/app/actions/auth-actions";
+import { ADMIN_DENIED } from "@/lib/admin-denied";
+import { PAID_STATUSES } from "@/lib/shop-admin";
 import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
 
 // ─── Password hashing — PBKDF2 via Web Crypto (edge-compatible) ───────────────
@@ -147,7 +150,7 @@ export async function getMemberOrders() {
     const orders = await db.order.findMany({
       where: { userId },
       select: {
-        id: true, orderNumber: true, subtotal: true, shipping: true, total: true, status: true, createdAt: true,
+        id: true, orderNumber: true, subtotal: true, shipping: true, total: true, status: true, trackingNumber: true, createdAt: true,
         items: { select: { id: true, artifactId: true, artifactName: true, price: true, quantity: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -232,11 +235,30 @@ export async function updateMemberProfile(data: ProfileChange) {
 const PUBLIC_MEMBER = {
   id: true, name: true, operativeName: true, createdAt: true,
   orders: {
-    where: { status: { in: ["PAID", "SHIPPED", "COMPLETED"] } },
+    where: { status: { in: PAID_STATUSES } },
     select: { total: true, createdAt: true, items: { select: { artifactName: true } } },
     orderBy: { createdAt: "desc" as const },
   },
 };
+
+/** Every member, for the shop only: this one has contact details. */
+export async function fetchMembersForAdmin() {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
+  try {
+    const db = await getPrisma();
+    const users = await db.user.findMany({
+      select: {
+        id: true, name: true, email: true, phone: true, city: true, state: true, isPublicProfile: true, createdAt: true,
+        orders: { where: { status: { in: PAID_STATUSES } }, select: { total: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return { success: true, data: users };
+  } catch (err) {
+    console.error("fetchMembersForAdmin error:", err);
+    return { success: false, error: "Failed to fetch members." };
+  }
+}
 
 export async function fetchAllMembers() {
   try {

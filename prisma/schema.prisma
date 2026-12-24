@@ -83,6 +83,7 @@ model Order {
   total           Float
   status          String      @default("PENDING")
   transactionId   String?
+  trackingNumber  String?
   userId          String?
   user            User?       @relation(fields: [userId], references: [id])
   items           OrderItem[]

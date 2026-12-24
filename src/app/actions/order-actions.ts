@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { checkAdminAuth } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
+import { deliveryChange, PAID_STATUSES } from "@/lib/shop-admin";
 
 export async function createOrder(orderData: {
   customerName: string;
@@ -76,6 +77,21 @@ export async function fetchOrders() {
   } catch (error) {
     console.error("Database Error:", error);
     return { success: false, error: "Failed to fetch orders." };
+  }
+}
+
+/** Records that a paid order was sent (with its tracking number), delivered, or not sent after all. */
+export async function updateDelivery(id: string, status: string, trackingNumber: string): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
+  const change = deliveryChange(status, trackingNumber);
+  if (typeof id !== "string" || !change) return { success: false, error: "A tracking number can only have letters, numbers and dashes." };
+  try {
+    const db = await getPrisma();
+    const { count } = await db.order.updateMany({ where: { id, status: { in: PAID_STATUSES } }, data: change });
+    return count ? { success: true } : { success: false, error: "Only a paid order can be marked as sent." };
+  } catch (error) {
+    console.error("Database Error:", error);
+    return { success: false, error: "Could not save the delivery. Please try again." };
   }
 }
 

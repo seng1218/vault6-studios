@@ -50,11 +50,11 @@ export async function disableTOTP(): Promise<{ success: boolean; error?: string 
 
 export async function verifyOmniKey(key: string, totpCode?: string) {
   if (!ADMIN_KEY) {
-    return { success: false, error: "ADMIN_OMNI_KEY not configured on server." };
+    return { success: false, error: "The admin key is not set up on the server." };
   }
   if (await tooManyTries("admin")) return { success: false, error: TOO_MANY_TRIES };
   if (typeof key !== "string" || !(await sameSecret(key, ADMIN_KEY))) {
-    return { success: false, error: "ACCESS DENIED: INVALID OMNI-KEY" };
+    return { success: false, error: "That admin key is not right." };
   }
 
   const totpSecret = await readTOTPSecret();
@@ -64,7 +64,7 @@ export async function verifyOmniKey(key: string, totpCode?: string) {
     }
     const valid = await verifyTOTP(totpSecret, totpCode);
     if (!valid) {
-      return { success: false, error: "INVALID AUTHENTICATOR CODE" };
+      return { success: false, error: "That code is not right. Please try the newest one." };
     }
   }
 

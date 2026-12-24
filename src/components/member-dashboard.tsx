@@ -9,6 +9,7 @@ import {
   Package, Heart, User, Shield, Loader2, CheckCircle2, MapPin
 } from "lucide-react";
 import { computeTier, TIER_NAMES } from "@/lib/member-profile";
+import { ORDER_STATUS, PAID_STATUSES } from "@/lib/shop-admin";
 import { logoutMember, toggleWishlist, updateMemberProfile } from "@/app/actions/member-actions";
 import { useCart } from "@/components/cart-provider";
 
@@ -44,6 +45,7 @@ interface OrderData {
   subtotal: number;
   shipping: number;
   status: string;
+  trackingNumber: string | null;
   createdAt: string;
   items: OrderItemData[];
 }
@@ -76,7 +78,7 @@ interface Props {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const STATUS_NAMES: Record<string, string> = {
-  PENDING: "Waiting for payment", PAID: "Paid", SHIPPED: "On its way", COMPLETED: "Delivered", FAILED: "Payment failed", CANCELLED: "Cancelled",
+  ...ORDER_STATUS,
   AVAILABLE: "In stock", LIMITED: "In stock", "PRE-ORDER": "Pre-order", "SOLD OUT": "Sold",
 };
 
@@ -114,11 +116,11 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
     operativeName: user.operativeName ?? "",
   });
 
-  const tier = computeTier(orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status)));
+  const tier = computeTier(orders.filter(o => PAID_STATUSES.includes(o.status)));
   const memberId = `V6-M-${user.id.replace(/-/g, "").substring(0, 8).toUpperCase()}`;
 
   const nextTierData = React.useMemo(() => {
-    const completed = orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status));
+    const completed = orders.filter(o => PAID_STATUSES.includes(o.status));
     const spend = completed.reduce((s, o) => s + o.total, 0);
     const count = completed.length;
     
@@ -286,9 +288,9 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
                 <div className="pt-6 border-t border-foreground/5 space-y-1">
                   <div className="text-sm opacity-85">Orders paid</div>
                   <div className="text-3xl font-bold">
-                    {orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status)).length}
+                    {orders.filter(o => PAID_STATUSES.includes(o.status)).length}
                     <span className="text-sm opacity-85 ml-3">
-                      / {fmt(orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status)).reduce((s, o) => s + o.total, 0))} in all
+                      / {fmt(orders.filter(o => PAID_STATUSES.includes(o.status)).reduce((s, o) => s + o.total, 0))} in all
                     </span>
                   </div>
                 </div>
@@ -501,9 +503,15 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
                                       <span className="text-sm font-bold opacity-85 block">Ordered</span>
                                       <span className="text-sm font-bold">{new Date(order.createdAt).toLocaleDateString("en-MY", { year: "numeric", month: "short", day: "numeric" })}</span>
                                    </div>
+                                   {order.trackingNumber && (
+                                     <div className="text-left">
+                                       <span className="text-sm font-bold opacity-85 block">Tracking number</span>
+                                       <span className="text-sm font-bold break-all">{order.trackingNumber}</span>
+                                     </div>
+                                   )}
                                 </div>
                                 <Link 
-                                  href={`/tracking?id=${order.orderNumber}`} 
+                                  href={`/tracking?id=${order.trackingNumber ?? order.orderNumber}`} 
                                   className="w-full sm:w-auto px-8 py-3 bg-v6-accent text-background rounded text-sm font-bold transition-all text-center"
                                 >
                                   Track my order

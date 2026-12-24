@@ -27,6 +27,7 @@ export default async function MemberPage({ searchParams }: Props) {
     subtotal: o.subtotal,
     shipping: o.shipping,
     status: o.status,
+    trackingNumber: o.trackingNumber,
     createdAt: o.createdAt.toISOString(),
     items: o.items.map(i => ({
       id: i.id,
