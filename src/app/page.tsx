@@ -1,11 +1,11 @@
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { ClawMachine } from "@/components/claw-machine";
+import { GashaponMachine } from "@/components/gashapon-machine";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { jsonLd, pageMetadata } from "@/lib/seo";
-import { clawLineup, toFigure } from "@/lib/figures";
+import { gashaponLineup, toFigure } from "@/lib/figures";
 
-// The machine only holds figures in stock, so it is built on every visit
+// The gashapon only holds ready-stock figures, so it is built on every visit
 export const dynamic = "force-dynamic";
 
 export const metadata = {
@@ -70,7 +70,7 @@ export default async function Home() {
     <main className="shop">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
       <Header />
-      <ClawMachine figures={clawLineup((res.data ?? []).map(toFigure))} />
+      <GashaponMachine figures={gashaponLineup((res.data ?? []).map(toFigure))} />
       <Footer />
     </main>
   );

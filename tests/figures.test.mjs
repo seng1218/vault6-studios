@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
-import { clawLineup, searchFigures, toFigure } from "../src/lib/figures.ts";
+import { clawLineup, gashaponLineup, searchFigures, toFigure } from "../src/lib/figures.ts";
 
 const row = (over = {}) => ({
   id: "id-" + (over.deploymentId ?? "V6-029"), deploymentId: "V6-029", name: "Maomao", series: "ORIGINS", price: "RM 98",
@@ -49,6 +49,19 @@ test("the claw only holds figures in stock and fills gaps", () => {
   assert.equal(lineup.length, 8);
   assert.equal(lineup[4].code, "V6-006");
   assert.deepEqual(clawLineup([]), []);
+});
+
+test("the gashapon only picks ready stock and excludes sold-out and pre-order items", () => {
+  const pool = [
+    toFigure(row({ deploymentId: "V6-029", status: "AVAILABLE", inventory: 2 })),
+    toFigure(row({ deploymentId: "V6-028", status: "LIMITED", inventory: 1 })),
+    toFigure(row({ deploymentId: "V6-027", status: "SOLD OUT", inventory: 3 })),
+    toFigure(row({ deploymentId: "V6-025", status: "AVAILABLE", inventory: 0 })),
+    toFigure(row({ deploymentId: "V6-016", status: "PRE-ORDER", inventory: 5 })),
+  ];
+  const lineup = gashaponLineup(pool);
+  assert.deepEqual(lineup.map((f) => f.code), ["V6-029", "V6-028"]);
+  assert.ok(lineup.every((f) => !f.sold && !f.preorder && f.stock > 0));
 });
 
 test("search matches every word and sorts by price", () => {

@@ -104,19 +104,6 @@ const SOLD_NOTE = "She’s gone home with someone. We kept her light on.";
 /** Pre-orders are not limited by the stock on hand. Matches the limit in lib/orders.ts. */
 const MAX_QUANTITY = 20;
 
-/** Items with a picture of every side of the box, so it can be turned round. */
-export const BOX_SIDES: Record<string, { depth: number; notes: Record<"Front" | "Side" | "Back" | "Top", string> }> = {
-  "V6-029": {
-    depth: 0.594, // box depth as a share of its height
-    notes: {
-      Front: "Two buns, one raised hand, no patience.",
-      Side: "There’s a second portrait on the side.",
-      Back: "Maker’s label and safety notes on the back.",
-      Top: "She’s on the lid too.",
-    },
-  },
-};
-
 function plainCase(text: string): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean !== clean.toUpperCase()) return clean;
@@ -170,9 +157,16 @@ const CLAW = ["V6-025", "V6-015", "V6-028", "V6-008", "V6-029", "V6-013", "V6-01
 
 /** Up to eight figures in stock for the claw machine. When one sells, another takes her place. */
 export function clawLineup(figures: Figure[]): Figure[] {
-  const ready = figures.filter((f) => f.box && f.box.w < f.box.h && !f.sold && !f.preorder);
+  const ready = figures.filter((f) => f.box && f.box.w < f.box.h && !f.sold && !f.preorder && f.stock > 0);
   const spare = ready.filter((f) => !CLAW.includes(f.code));
   return CLAW.map((code) => ready.find((f) => f.code === code) ?? spare.shift()).filter((f): f is Figure => Boolean(f));
+}
+
+/** Every ready-stock figure available for the gashapon. Never includes sold-out or pre-order items. */
+export function gashaponLineup(figures: Figure[]): Figure[] {
+  const ready = figures.filter((f) => !f.sold && !f.preorder && f.stock > 0);
+  const pictured = ready.filter((f) => Boolean(f.box || f.photos.length > 0));
+  return pictured.length > 0 ? pictured : ready;
 }
 
 export interface Filters {

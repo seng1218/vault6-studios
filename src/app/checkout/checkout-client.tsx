@@ -28,10 +28,37 @@ const FIELDS: { key: keyof Form; label: string; type?: string; autoComplete: str
   { key: "city", label: "City", autoComplete: "address-level2", flex: "2 1 160px" },
 ];
 
-export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overseas: boolean }) {
+export interface InitialMember {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  zip: string;
+  city: string;
+  state: string;
+}
+
+export function CheckoutClient({
+  figures,
+  overseas,
+  initialMember = null,
+}: {
+  figures: Figure[];
+  overseas: boolean;
+  initialMember?: InitialMember | null;
+}) {
   const { cart, loaded, removeFromCart, updateQuantity, totalItems, totalPrice } = useCart();
-  const [form, setForm] = useState<Form>({ name: "", email: "", phone: "", address: "", zip: "", city: "" });
-  const [regionLabel, setRegionLabel] = useState<string>(REGIONS[0].label);
+  const [form, setForm] = useState<Form>({
+    name: initialMember?.name ?? "",
+    email: initialMember?.email ?? "",
+    phone: initialMember?.phone ?? "",
+    address: initialMember?.address ?? "",
+    zip: initialMember?.zip ?? "",
+    city: initialMember?.city ?? "",
+  });
+  const allowedRegions = REGIONS.filter((r) => overseas || r.country === "MALAYSIA");
+  const savedRegion = initialMember?.state ? allowedRegions.find((r) => r.label === initialMember.state) : undefined;
+  const [regionLabel, setRegionLabel] = useState<string>(savedRegion?.label ?? REGIONS[0].label);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Where a figure stood when she was put back, so her light can stay on
@@ -42,6 +69,7 @@ export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overs
   const total = totalPrice + delivery;
   const money = (n: number) => (region.country === "SINGAPORE" ? `SGD ${(n * MYR_TO_SGD).toFixed(2)}` : rm(n));
   const left = region.freeFrom - totalPrice;
+  const freeProgress = Number.isFinite(region.freeFrom) ? Math.min(100, Math.round((totalPrice / region.freeFrom) * 100)) : 0;
   const one = totalItems === 1;
 
   const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
@@ -119,7 +147,8 @@ export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overs
       <form onSubmit={pay} className="gutter fill" style={{ paddingTop: 30, paddingBottom: 64, display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "40px 64px" }}>
         <div style={{ flex: "1.3 1 330px", minWidth: 0 }}>
           <h1 className="display big-title" style={{ marginBottom: 34 }}>{one ? "Taking her home" : "Taking them home"}</h1>
-          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: 18 }}>{one ? "Where should we send her?" : "Where should we send them?"}</h2>
+          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: initialMember ? 8 : 18 }}>{one ? "Where should we send her?" : "Where should we send them?"}</h2>
+          {initialMember && <p style={{ marginBottom: 18, fontSize: 15, opacity: 0.85 }}>Filled in from your account — edit anything if it needs to go elsewhere.</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "18px 16px" }}>
             {FIELDS.map(({ key, label, type, autoComplete, flex }) => (
               <label key={key} className="field" style={{ flex }}>
@@ -130,7 +159,7 @@ export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overs
             <label className="field" style={{ flex: "1 1 100%" }}>
               <span>Delivery area</span>
               <select value={regionLabel} onChange={(e) => setRegionLabel(e.target.value)}>
-                {REGIONS.filter((r) => overseas || r.country === "MALAYSIA").map((r) => <option key={r.label} value={r.label}>{REGION_NAMES[r.label] ?? r.label}</option>)}
+                {allowedRegions.map((r) => <option key={r.label} value={r.label}>{REGION_NAMES[r.label] ?? r.label}</option>)}
               </select>
               {!overseas && <span style={{ margin: "8px 0 0" }}>Orders outside Malaysia are paused for now.</span>}
             </label>
@@ -144,7 +173,7 @@ export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overs
           </p>
         </div>
 
-        <aside aria-label="Your order" style={{ flex: "1 1 330px", minWidth: 0, background: "var(--v6-wine)" }}>
+        <aside aria-label="Your order" style={{ flex: "1 1 330px", minWidth: 0, background: "var(--v6-wine)", border: "1px solid rgba(247, 235, 223, .16)", borderRadius: 4, overflow: "hidden" }}>
           <div className="cart-shelf lit" aria-hidden="true">
             {shelf.slice(0, ON_SHELF).map((item, i) => {
               const f = item && listing(item);
@@ -186,9 +215,16 @@ export function CheckoutClient({ figures, overseas }: { figures: Figure[]; overs
               <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
               <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{money(total)}</dd>
             </dl>
-            <p style={{ margin: "14px 0 20px" }}>
-              {delivery === 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : Number.isFinite(left) ? `Add ${money(left)} more and delivery is free.` : ""}
-            </p>
+            {Number.isFinite(region.freeFrom) && (
+              <div style={{ margin: "16px 0 22px" }}>
+                <p>
+                  {delivery === 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : `Add ${money(left)} more and delivery is free.`}
+                </p>
+                <div className="delivery-meter" role="progressbar" aria-valuenow={freeProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress toward free delivery">
+                  <div className="delivery-meter-fill" style={{ width: `${freeProgress}%` }} />
+                </div>
+              </div>
+            )}
             {error && <p role="alert" style={{ marginBottom: 16, padding: "12px 16px", border: "1px solid var(--foreground)", borderRadius: 4, fontWeight: 700 }}>{error}</p>}
             <button type="submit" className="btn btn-big" style={{ width: "100%" }} disabled={paying || blocked}>{paying ? "Opening the payment page…" : `Pay ${money(total)}`}</button>
             <p style={{ marginTop: 14, fontSize: 16 }}>We hold your {one ? "figure" : "figures"} for 30 minutes while you pay.</p>

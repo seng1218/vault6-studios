@@ -13,15 +13,13 @@ export const metadata = pageMetadata({
 
 export default function BlogPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col">
+    <main className="shop">
       <Header />
-      <div className="flex-1 pt-12 md:pt-14 pb-20 px-4 md:px-6">
+      <div className="fill gutter pt-12 md:pt-14 pb-20">
         <div className="max-w-4xl mx-auto space-y-12">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-v6-accent/10 border border-v6-accent/20">
-              <span className="text-sm font-bold v6-accent-text">For collectors</span>
-            </div>
-            <h1 className="text-6xl md:text-8xl leading-[.92]">
+            <p className="note text-base opacity-85">For collectors</p>
+            <h1 className="display big-title">
               Notes from the cabinet
             </h1>
             <p className="text-base opacity-85 max-w-lg leading-relaxed">

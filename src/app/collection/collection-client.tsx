@@ -7,7 +7,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { useCurrency } from "@/components/currency-provider";
 import { rememberCabinet, useRememberedCabinet } from "@/lib/cabinet-view";
-import { askLink, BOX_SIDES, searchFigures, shelfHeight, type Figure, type Filters } from "@/lib/figures";
+import { askLink, searchFigures, shelfHeight, type Figure, type Filters } from "@/lib/figures";
 
 const FIRST = 15;
 
@@ -41,38 +41,47 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
   return (
     <main className="shop">
       <Header />
-      <section className="gutter" style={{ paddingTop: 26, paddingBottom: 30 }}>
+      <section className="gutter" style={{ paddingTop: 22, paddingBottom: 22 }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "12px 40px" }}>
           <h1 className="display big-title">One of each</h1>
           <p style={{ maxWidth: "24em" }}>Most of our figures are the only one we have. When she sells, her light stays on and her spot stays empty.</p>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 34 }}>
-          <label className="field" style={{ flex: "2.4 1 280px" }}>
-            <span>Search</span>
-            <input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} placeholder="Try Rem or Hololive" />
-          </label>
-          <label className="field" style={{ flex: "1.4 1 150px" }}>
-            <span>Series</span>
-            <select value={filters.series} onChange={(e) => set({ series: e.target.value })}>
-              <option value="">All series</option>
-              {allSeries.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </label>
-          <label className="field" style={{ flex: "1 1 150px" }}>
-            <span>Sort by</span>
-            <select value={filters.sort} onChange={(e) => set({ sort: e.target.value as Filters["sort"] })}>
-              <option value="new">Newest first</option>
-              <option value="low">Price, low to high</option>
-              <option value="high">Price, high to low</option>
-            </select>
-          </label>
+        <div className="filter-bar">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+            <label className="field" style={{ flex: "2.4 1 260px" }}>
+              <span>Search</span>
+              <input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} placeholder="Try Rem or Hololive" />
+            </label>
+            <label className="field" style={{ flex: "1.4 1 150px" }}>
+              <span>Series</span>
+              <select value={filters.series} onChange={(e) => set({ series: e.target.value })}>
+                <option value="">All series</option>
+                {allSeries.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="field" style={{ flex: "1 1 150px" }}>
+              <span>Sort by</span>
+              <select value={filters.sort} onChange={(e) => set({ sort: e.target.value as Filters["sort"] })}>
+                <option value="new">Newest first</option>
+                <option value="low">Price, low to high</option>
+                <option value="high">Price, high to low</option>
+              </select>
+            </label>
+          </div>
+          <div role="group" aria-label="Figure line" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+            {["", ...allLines].map((line) => (
+              <button key={line} type="button" className="chip" aria-pressed={filters.line === line} onClick={() => set({ line })}>{line || "Every line"}</button>
+            ))}
+          </div>
         </div>
-        <div role="group" aria-label="Figure line" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
-          {["", ...allLines].map((line) => (
-            <button key={line} type="button" className="chip" aria-pressed={filters.line === line} onClick={() => set({ line })}>{line || "Every line"}</button>
-          ))}
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 14 }}>
+          <p role="status">{count}</p>
+          {filtered && (
+            <button type="button" className="text-link" style={{ cursor: "pointer", fontSize: 16 }} onClick={() => set({ q: "", series: "", line: "" })}>
+              Clear filters
+            </button>
+          )}
         </div>
-        <p role="status" style={{ marginTop: 20 }}>{count}</p>
       </section>
 
       <section aria-label="Figures" className="fill">
@@ -121,10 +130,15 @@ function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: boolean; 
     <div className="cell" data-chosen={chosen}>
       <div className="cell-top lit">
         {!f.sold && <div className="beam glow" />}
-        {f.sold ? <div className="beam" /> : f.box ? (
+        {f.sold ? (
+          <>
+            <div className="beam" />
+            <span className="sold-plaque" aria-hidden="true">Gone home</span>
+          </>
+        ) : f.box ? (
           <Link prefetch={false} className="standing" href={href} onNavigate={onOpen} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
             <span className="edge"><img src={f.box.src} alt="" loading="lazy" /></span>
-            <ViewTransition name={`box-${f.id}`} share={BOX_SIDES[f.code] ? "box" : "box closing"} default="none"><img className="front" src={f.box.src} alt="" loading="lazy" /></ViewTransition>
+            <ViewTransition name={`box-${f.id}`} share="box closing" default="none"><img className="front" src={f.box.src} alt="" loading="lazy" /></ViewTransition>
           </Link>
         ) : (
           <Link prefetch={false} className="standing-photo" href={href} onNavigate={onOpen} aria-label={`Look at ${f.name}`}>

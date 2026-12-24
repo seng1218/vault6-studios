@@ -3,7 +3,7 @@ import type { BlogPostMeta } from "@/lib/blog";
 import type { Figure } from "@/lib/figures";
 
 export const SITE = "https://www.vault6studios.com";
-const SHARE_IMAGE = { url: "/share.jpg", width: 1200, height: 630, alt: "The Vault 6 claw machine, full of boxed anime figures" };
+const SHARE_IMAGE = { url: "/share.jpg", width: 1200, height: 630, alt: "The Vault 6 gashapon machine, filled with mystery ready-stock anime figures" };
 
 interface Page {
   /** Address of the page itself. Without it search engines are told the page is a copy of another. */
