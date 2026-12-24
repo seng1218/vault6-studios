@@ -253,8 +253,8 @@
 }
 
 /* Seasonal winter snowfall overlay */
-.snowfall { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
-.snowflake { position: absolute; top: -12px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 250, 245, .95) 0%, rgba(247, 235, 223, .65) 60%, transparent 100%); will-change: transform; animation: snow-fall linear infinite; }
+.snowfall { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.snowflake { position: absolute; top: -12px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 253, 250, 1) 0%, rgba(247, 235, 223, .85) 55%, rgba(247, 235, 223, 0) 100%); box-shadow: 0 0 6px rgba(255, 245, 235, .45); will-change: transform; animation: snow-fall linear infinite; }
 @keyframes snow-fall {
   0% { transform: translate3d(0, -16px, 0); }
   50% { transform: translate3d(var(--drift, 24px), 52vh, 0); }

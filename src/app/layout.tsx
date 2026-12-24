@@ -79,12 +79,12 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <Snowfall />
         <CurrencyProvider>
           <CartProvider>
             <ViewTransition>{children}</ViewTransition>
           </CartProvider>
         </CurrencyProvider>
+        <Snowfall />
       </body>
     </html>
   );
