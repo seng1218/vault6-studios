@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const res = await fetchArtifacts();
     if (res.success && res.data) {
-      const artifactRoutes = res.data.map((artifact: any) => ({
+      const artifactRoutes = res.data.map((artifact) => ({
         url: `${BASE}/collection/${artifact.id}`,
         lastModified: artifact.updatedAt || artifact.createdAt || now,
         changeFrequency: "weekly" as const,

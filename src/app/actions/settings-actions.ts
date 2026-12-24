@@ -10,7 +10,7 @@ export async function getSettings() {
     const db = await getPrisma();
     // Settings are sent to every visitor's browser, so never include the admin 2FA secret
     const settings = await db.siteSetting.findMany({ where: { key: { not: "totp_secret" } } });
-    const settingsObj = settings.reduce((acc: any, curr: { key: string; value: string }) => {
+    const settingsObj = settings.reduce((acc: Record<string, string>, curr: { key: string; value: string }) => {
       acc[curr.key] = curr.value;
       return acc;
     }, {});
@@ -32,9 +32,9 @@ export async function updateSetting(key: string, value: string): Promise<{ succe
     });
     try { revalidatePath("/", "layout"); revalidatePath("/admin"); } catch {}
     return { success: true };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Database Error:", error);
-    return { success: false, error: error?.message || "Failed to update setting." };
+    return { success: false, error: (error as Error)?.message || "Failed to update setting." };
   }
 }
 

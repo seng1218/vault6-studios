@@ -6,7 +6,7 @@
 
 Vault 6 Studios is an online collectibles store based in Malaysia, specialising exclusively in waifu and anime figures. We stock scale figures, prize figures, and character figures from Japanese manufacturers and anime franchises.
 
-Every piece in our catalogue is physically inspected before it is listed — we do not list figures with damaged boxes, flawed paint, or misaligned parts.
+We sell new (factory sealed) and preloved figures. Every one is genuine: we do not sell bootlegs. Each figure is inspected by hand before it is listed, and its page gives the condition of the box (MISB or BIB).
 
 ## Who We Are For
 
@@ -16,17 +16,19 @@ Every piece in our catalogue is physically inspected before it is listed — we 
 
 ## Key Facts
 
+- Established: 2023
 - Location: Malaysia (ships nationwide)
+- Business hours: Saturday and Sunday, 10 AM to 10 PM (UTC+8)
 - Specialisation: Waifu and anime figures only
 - Free shipping: Orders RM100 and above (Peninsula Malaysia)
 - Payment: FPX, credit/debit card, e-wallets (via Razorpay Curlec)
 - Loyalty programme: Free membership with four levels (New, Regular, Collector, Curator)
-- Authenticity: Every figure hand-inspected before listing
+- Authenticity: Genuine figures only, new and preloved, hand-inspected before listing
 
 ## Key Pages
 
 - [Collection](/collection) — Full catalogue of available figures
-- [Kits](/kits) — 3D asset kits (coming Q3 2026, members only)
+- [Kits](/kits) — 3D kits (in the works, no release date yet)
 - [Tracking](/tracking) — Track your order
 - [Join](/join) — Create a free member account
 - [Shipping Policy](/shipping) — Shipping rates and regions

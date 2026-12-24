@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { pageMetadata } from "@/lib/seo";
+import { jsonLd, pageMetadata, postSchema } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { CLUSTER_LABELS, getAllPosts, getPost, getRelatedPosts } from "@/lib/blog";
@@ -33,6 +33,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(postSchema(post))} />
       <Header />
       <div className="flex-1 pt-12 md:pt-14 pb-20 px-4 md:px-6">
         <div className="max-w-2xl mx-auto">
@@ -110,7 +111,7 @@ export default async function BlogPostPage({ params }: Props) {
                 href="/collection"
                 className="inline-flex items-center gap-3 px-5 py-3 rounded bg-v6-accent text-background text-sm font-bold hover:opacity-90 transition-all"
               >
-                Browse Collection
+                Visit the cabinet
                 <ArrowUpRight size={14} />
               </Link>
             </div>

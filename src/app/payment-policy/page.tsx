@@ -20,52 +20,41 @@ export default function PaymentPolicyPage() {
   return (
     <InfoPageTemplate
       title="Payment"
-      subtitle="Effective: 1 May 2026 · Jurisdiction: Malaysia"
+      subtitle="Last updated: 24 December 2026 · Jurisdiction: Malaysia"
       content={
         <>
-          <Section title="1. Payment Processor">
+          <Section title="1. Who handles your payment">
+            <ul className="list-disc list-inside space-y-2">
+              <li>
+                <strong className="text-foreground">Orders within Malaysia:</strong> Razorpay Curlec, a payment company regulated by Bank Negara Malaysia (BNM).
+              </li>
+              <li>
+                <strong className="text-foreground">Orders to other countries:</strong> Stripe. The checkout tells you if these orders are paused.
+              </li>
+            </ul>
             <p>
-              All payments on <strong className="text-foreground">vault6studios.com</strong> are processed by{" "}
-              <strong className="text-foreground">Fiuu Sdn. Bhd.</strong> (formerly MOLPay Sdn. Bhd.), operating as{" "}
-              <strong className="text-foreground">Fiuu</strong>, a licensed Payment System Operator (PSO) regulated by{" "}
-              <strong className="text-foreground">Bank Negara Malaysia (BNM)</strong> under the Financial Services Act 2013
-              and the Payment Systems Act 2003.
-            </p>
-            <p>
-              When you proceed to payment, you will be redirected to Fiuu&apos;s secure hosted payment page. By completing
-              payment, you also agree to Fiuu&apos;s Terms of Service and Privacy Policy.
+              When you go to pay, you are taken to their secure payment page. By completing payment, you also agree to
+              their terms of service and privacy policy.
             </p>
             <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded">
-              Vault 6 Studios does not directly handle, process, or store any payment card data. All sensitive payment
-              information is transmitted directly to Fiuu and processed within their PCI DSS-compliant infrastructure.
+              Vault 6 Studios never sees or stores your card details. They go straight to Razorpay Curlec or Stripe,
+              which are both PCI DSS compliant.
             </p>
           </Section>
 
           <Section title="2. Accepted Payment Methods">
-            <p>The following payment methods are accepted at checkout, subject to availability via the Fiuu gateway:</p>
+            <p>The payment page shows every method you can use for your order.</p>
 
             <div className="space-y-6">
               <div>
-                <p className="text-foreground font-bold text-sm mb-2">FPX Online Banking</p>
-                <p className="text-foreground/85 text-sm mb-2">
-                  Direct bank transfer via Financial Process Exchange (FPX), available for all major Malaysian banks:
+                <p className="text-foreground font-bold text-sm mb-2">FPX online banking (Malaysia)</p>
+                <p className="text-foreground/85 text-sm">
+                  Pay straight from your Malaysian bank account, such as Maybank, CIMB, Public Bank, RHB or Hong Leong Bank.
                 </p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/85 text-sm columns-2">
-                  <li>Maybank2u</li>
-                  <li>CIMB Clicks</li>
-                  <li>Public Bank</li>
-                  <li>RHB Now</li>
-                  <li>Hong Leong Connect</li>
-                  <li>AmBank</li>
-                  <li>Bank Islam</li>
-                  <li>Bank Rakyat</li>
-                  <li>BSN</li>
-                  <li>And others</li>
-                </ul>
               </div>
 
               <div>
-                <p className="text-foreground font-bold text-sm mb-2">Credit &amp; Debit Cards</p>
+                <p className="text-foreground font-bold text-sm mb-2">Credit &amp; debit cards</p>
                 <p className="text-foreground/85 text-sm">
                   Visa and Mastercard credit and debit cards are accepted. Cards must be enabled for online transactions.
                   3D Secure (3DS) authentication is applied where supported.
@@ -73,32 +62,25 @@ export default function PaymentPolicyPage() {
               </div>
 
               <div>
-                <p className="text-foreground font-bold text-sm mb-2">E-Wallets</p>
-                <p className="text-foreground/85 text-sm mb-2">
-                  Selected Malaysian e-wallets are supported via the Fiuu gateway:
+                <p className="text-foreground font-bold text-sm mb-2">E-wallets (Malaysia)</p>
+                <p className="text-foreground/85 text-sm">
+                  The Malaysian e-wallets that Razorpay Curlec offers on its payment page.
                 </p>
-                <ul className="list-disc list-inside space-y-1 text-foreground/85 text-sm columns-2">
-                  <li>GrabPay</li>
-                  <li>Touch &apos;n Go eWallet</li>
-                  <li>Boost</li>
-                  <li>ShopeePay</li>
-                  <li>MAE (by Maybank)</li>
-                  <li>DuitNow QR</li>
-                </ul>
               </div>
             </div>
 
             <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded mt-6">
-              We do not accept cash payments, direct bank transfers made outside the Fiuu checkout, or cryptocurrency.
-              All payments must be completed via the Fiuu payment page presented at checkout.
+              We do not accept cash, bank transfers made outside our checkout, or cryptocurrency. Only pay on the page our
+              checkout takes you to.
             </p>
           </Section>
 
           <Section title="3. Currency & Pricing">
             <p>
               All prices displayed on vault6studios.com are in{" "}
-              <strong className="text-foreground">Malaysian Ringgit (MYR)</strong>, inclusive of applicable taxes. The
-              amount charged at checkout is the final MYR amount displayed.
+              <strong className="text-foreground">Malaysian Ringgit (MYR)</strong>, inclusive of applicable taxes, unless you
+              choose to see them in Singapore dollars. Orders to Singapore are charged in Singapore dollars (SGD). All other
+              orders are charged in MYR. The payment page shows the final amount before you pay.
             </p>
             <p>
               If you are paying with a card issued in a foreign currency, your card issuer will apply their prevailing
@@ -127,7 +109,7 @@ export default function PaymentPolicyPage() {
               </li>
             </ul>
             <p>
-              A binding sale is formed only when Fiuu confirms successful payment and we dispatch a written order
+              A binding sale is formed only when the payment processor confirms successful payment and we dispatch a written order
               confirmation via WhatsApp or email, in accordance with Section 5 of our{" "}
               <Link href="/terms" className="text-v6-accent hover:text-foreground transition-colors">
                 Terms &amp; Conditions
@@ -138,23 +120,23 @@ export default function PaymentPolicyPage() {
 
           <Section title="5. Payment Security">
             <p>
-              Vault 6 Studios and Fiuu implement the following security measures to protect your payment:
+              We and our payment processors use the following security measures to protect your payment:
             </p>
             <ul className="list-disc list-inside space-y-2">
               <li>
-                <strong className="text-foreground">PCI DSS Compliance:</strong>{" "}Fiuu is PCI DSS certified. All card data is handled exclusively within their certified secure environment. We do not receive or store full card numbers, CVVs, or expiry dates.
+                <strong className="text-foreground">PCI DSS Compliance:</strong>{" "}Razorpay Curlec and Stripe are PCI DSS compliant, and all card data stays with them. We do not receive or store full card numbers, CVVs, or expiry dates.
               </li>
               <li>
-                <strong className="text-foreground">HTTPS Encryption:</strong>{" "}All data transmitted between your browser and our site, and between our site and Fiuu, is encrypted using TLS 1.2 or higher.
+                <strong className="text-foreground">HTTPS Encryption:</strong>{" "}All data transmitted between your browser and our site, and between our site and the payment processor, is encrypted.
               </li>
               <li>
-                <strong className="text-foreground">3D Secure (3DS):</strong>{" "}Where supported, card payments are subject to 3DS authentication (Verified by Visa / Mastercard SecureCode), adding an additional verification step via your card issuer.
+                <strong className="text-foreground">3D Secure (3DS):</strong>{" "}Where supported, card payments are subject to 3DS authentication, adding an additional verification step via your card issuer.
               </li>
               <li>
-                <strong className="text-foreground">IPN Payment Verification:</strong>{" "}Each transaction is verified server-side via Fiuu&apos;s Instant Payment Notification (IPN) system before an order is confirmed in our system.
+                <strong className="text-foreground">Payment Verification:</strong>{" "}We mark an order as paid only after a signed message from Razorpay Curlec or Stripe confirms the payment.
               </li>
               <li>
-                <strong className="text-foreground">No Stored Card Data:</strong>{" "}We do not store any payment card information in our systems. Each transaction is processed independently through Fiuu.
+                <strong className="text-foreground">No Stored Card Data:</strong>{" "}We do not store any payment card information in our systems.
               </li>
             </ul>
             <p className="text-foreground/85 text-sm mt-4">
@@ -190,7 +172,7 @@ export default function PaymentPolicyPage() {
             <ul className="list-disc list-inside space-y-2">
               <li>Refunds are processed via the <strong className="text-foreground">original payment method</strong> where possible.</li>
               <li>
-                Refunds are initiated by us through Fiuu within the timeframe specified in our Return Policy (
+                Refunds are initiated by us through the same payment processor within the timeframe specified in our Return Policy (
                 <strong className="text-foreground">7–14 business days</strong> after approval).
               </li>
               <li>
@@ -210,7 +192,7 @@ export default function PaymentPolicyPage() {
             <p>
               Initiating a chargeback or payment reversal without first contacting us constitutes a{" "}
               <strong className="text-foreground">breach of our Terms &amp; Conditions</strong>. We reserve the right to
-              contest chargebacks with documentation of order fulfilment and Fiuu transaction records.
+              contest chargebacks with documentation of order fulfilment and payment processor records.
             </p>
           </Section>
 

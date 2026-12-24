@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchArtifactById } from "@/app/actions/artifact-actions";
+import { isWatching } from "@/app/actions/member-actions";
 import { toFigure } from "@/lib/figures";
 import { figureDescription, figureSchema, figureTitle, HIDDEN, jsonLd, pageMetadata } from "@/lib/seo";
 import ArtifactClient from "./artifact-client";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
-  const res = await fetchArtifactById(id);
+  const [res, watching] = await Promise.all([fetchArtifactById(id), isWatching(id)]);
 
   if (!res.success || !res.data) {
     notFound();
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(figureSchema(figure))} />
-      <ArtifactClient figure={figure} />
+      <ArtifactClient figure={figure} watching={watching} />
     </>
   );
 }

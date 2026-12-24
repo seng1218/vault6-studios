@@ -7,7 +7,7 @@ function isMemberTokenStructurallyValid(token: string): boolean {
   try {
     const parts = token.split(":");
     if (parts.length !== 3) return false;
-    const [_userId, expStr, sigHex] = parts;
+    const [, expStr, sigHex] = parts;
     const exp = parseInt(expStr);
     if (isNaN(exp) || Date.now() / 1000 > exp) return false;
     if (sigHex.length !== 64) return false; // SHA-256 hex = 64 chars

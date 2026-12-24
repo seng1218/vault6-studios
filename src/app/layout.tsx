@@ -2,11 +2,9 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./shop.css";
-import { SettingsProvider } from "@/components/settings-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
 import { SITE } from "@/lib/seo";
-import { getSettings } from "@/app/actions/settings-actions";
 
 const display = localFont({ variable: "--font-sofia", src: "./fonts/sofia-sans-extra-condensed-600.woff2", weight: "600" });
 const body = localFont({
@@ -24,20 +22,11 @@ export const metadata: Metadata = {
   description: "Genuine anime figures from Hololive, Re:Zero, Nikke and more, checked by hand in Malaysia. Free delivery in Malaysia from RM 100.",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settingsRes = await getSettings();
-  const settingsDefaults = {
-    hero_title: "VAULT 6",
-    hero_subtitle: "STUDIOS",
-    hero_subheading: "Premium Physical Inventory",
-    hero_description: "Authenticated Japanese physical figurines — curated and secured for serious collectors.",
-  };
-  const initialSettings = { ...settingsDefaults, ...(settingsRes.success ? settingsRes.data : {}) };
-
   return (
     <html lang="en" className={`dark ${display.variable} ${body.variable} ${note.variable}`}>
       <head>
@@ -64,7 +53,7 @@ export default async function RootLayout({
                   "areaServed": "MY",
                   "currenciesAccepted": "MYR",
                   "paymentAccepted": "FPX, Credit Card, Debit Card, E-wallet",
-                  "sameAs": []
+                  "foundingDate": "2023"
                 },
                 {
                   "@type": "WebSite",
@@ -88,11 +77,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <SettingsProvider initialSettings={initialSettings}>
-          <CurrencyProvider>
-            <CartProvider>{children}</CartProvider>
-          </CurrencyProvider>
-        </SettingsProvider>
+        <CurrencyProvider>
+          <CartProvider>{children}</CartProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

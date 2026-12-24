@@ -79,7 +79,7 @@ export default function ToypancAlternative() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { icon: <Truck size={20} />, title: "Free Shipping from RM100", body: "Half of ToyPanic's threshold. Most figure orders qualify." },
-              { icon: <Shield size={20} />, title: "Hand-Inspected Stock", body: "Every figure checked before it's listed. No damaged boxes." },
+              { icon: <Shield size={20} />, title: "Hand-Inspected Stock", body: "Every figure checked before it's listed, new or preloved. No bootlegs." },
               { icon: <Star size={20} />, title: "Loyalty Programme", body: "Earn tier upgrades the more you collect. Real rewards for regulars." },
               { icon: <Package size={20} />, title: "Wishlist & Tracking", body: "Save the figures you want. Track every order in one place." },
             ].map(({ icon, title, body }) => (
@@ -219,9 +219,8 @@ export default function ToypancAlternative() {
             </Link>
           </div>
         </div>
-
-        <Footer />
       </div>
+      <Footer />
     </main>
   );
 }

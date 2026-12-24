@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
   return (
     <InfoPageTemplate 
       title="Privacy" 
-      subtitle="Effective: 1 May 2026 · Jurisdiction: Malaysia"
+      subtitle="Last updated: 24 December 2026 · Jurisdiction: Malaysia"
       content={
         <>
           <Section title="1. Data Controller & Overview">
@@ -53,7 +53,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-foreground font-bold text-sm mb-2">Transaction Data</p>
                 <ul className="list-disc list-inside space-y-1 text-foreground/85">
                   <li>Order history, items purchased, quantities, and amounts paid</li>
-                  <li>Payment method type (e.g. credit card, FPX, e-wallet) — we do not store full card numbers; payment is processed by Fiuu Sdn. Bhd. (Fiuu).</li>
+                  <li>Payment method type (e.g. credit card, FPX, e-wallet) — we do not store full card numbers; payment is processed by Razorpay Curlec (Malaysia) or Stripe (other countries).</li>
                   <li>Shipping tracking numbers and dispatch records</li>
                   <li>Voucher codes used and discounts applied</li>
                 </ul>
@@ -125,13 +125,13 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc list-inside space-y-3">
               <li>
-                <strong className="text-foreground">Fiuu Sdn. Bhd. (Payment Processor):</strong>{" "}Your payment details are submitted directly to Fiuu&apos;s secure gateway. We receive only transaction confirmation and payment method type. Fiuu&apos;s privacy policy governs their handling of payment data.
+                <strong className="text-foreground">Razorpay Curlec and Stripe (Payment Processors):</strong> Razorpay Curlec handles payments in Malaysia and Stripe handles payments from other countries. We send them your order number, the amount and your email address, and for Malaysian orders your name and phone number. Your card or bank details go straight to them and never to us. Their own privacy policies govern how they handle payment data.
               </li>
               <li>
                 <strong className="text-foreground">Courier Partners</strong> (J&T Express, PosLaju, NinjaVan, DHL eCommerce, etc.): Your name, delivery address, and phone number are shared with the assigned courier solely for the purpose of parcel delivery.
               </li>
               <li>
-                <strong className="text-foreground">Cloudflare, Inc. (Infrastructure Provider):</strong> Technical data including IP addresses passes through Cloudflare's network for security, DDoS protection, and content delivery. Cloudflare is certified under SOC 2 Type II and ISO 27001.
+                <strong className="text-foreground">Cloudflare, Inc. (Infrastructure Provider):</strong> Technical data including IP addresses passes through Cloudflare’s network for security, DDoS protection, and content delivery. Cloudflare is certified under SOC 2 Type II and ISO 27001.
               </li>
               <li>
                 <strong className="text-foreground">Resend, Inc. (Transactional Email):</strong> Where email is used to deliver membership credentials or transactional notifications, Resend processes your email address solely for message delivery.
@@ -155,7 +155,7 @@ export default function PrivacyPolicyPage() {
               <li>All data transmitted between your browser and our site is encrypted using <strong className="text-foreground">TLS 1.2 or higher (HTTPS)</strong>.</li>
               <li>Member passwords are stored as <strong className="text-foreground">cryptographic hashes</strong> (one-way bcrypt or equivalent); no plaintext passwords are stored or accessible to us.</li>
               <li>Admin access to customer data is protected by a <strong className="text-foreground">time-limited session token system</strong> with no persistent access keys in the codebase.</li>   
-              <li>Data is stored on <strong className="text-foreground">Cloudflare Workers KV</strong>, which operates within Cloudflare's global infrastructure with physical and logical access controls, SOC 2 Type II certification, and data residency in the APAC region.</li>
+              <li>Data is stored on <strong className="text-foreground">Cloudflare</strong>, within its global infrastructure with physical and logical access controls, SOC 2 Type II certification, and data residency in the APAC region.</li>
               <li>We apply the principle of <strong className="text-foreground">least privilege</strong>: only personnel with a direct operational need can access personal data.</li>
             </ul>
           </Section>

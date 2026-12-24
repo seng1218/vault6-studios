@@ -1,6 +1,6 @@
 # Pricing — Vault 6 Studios
 
-Last updated: June 2026
+Last updated: December 2026
 
 ## Products
 
@@ -16,7 +16,7 @@ All prices in Malaysian Ringgit (MYR / RM).
 - Scales: 1/8, 1/7, 1/6
 - Examples: Full-scale character figures from anime franchises
 
-### 3D Kits (Coming Q3 2026)
+### 3D Kits (in the works, no release date yet)
 - Status: Pre-launch (members only)
 - Details: High-poly STL files, print-optimised, direct download
 - Pricing: TBA

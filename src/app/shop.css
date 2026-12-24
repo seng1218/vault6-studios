@@ -44,10 +44,10 @@
   .beam::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -16px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 196, .85), rgba(255, 214, 180, 0)); }
 
   /* Claw machine */
-  .claw { position: relative; }
+  .claw { position: relative; --stage: 580px; }
   .claw h1 { padding-top: 6px; padding-bottom: 22px; font-size: 62px; line-height: .94; }
   .claw h1 span { display: block; }
-  .claw-stage { position: relative; container-type: inline-size; height: 680px; overflow: hidden; background: radial-gradient(ellipse 90% 80% at 50% 45%, var(--v6-cherry), var(--v6-wine) 55%, var(--v6-ink)); }
+  .claw-stage { position: relative; container-type: inline-size; height: var(--stage); overflow: hidden; background: radial-gradient(ellipse 90% 80% at 50% 45%, var(--v6-cherry), var(--v6-wine) 55%, var(--v6-ink)); }
   .claw-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 176px; background: linear-gradient(#17030a, #2c0610 22%, #14020700), #14020a; border-top: 1px solid rgba(255, 190, 170, .22); }
   .claw-rail { position: absolute; left: 0; right: 0; top: 22px; height: 12px; background: linear-gradient(#aeb6bc, #59626a 45%, #1d2124); }
   .claw-pan { position: absolute; top: 0; bottom: 0; left: 0; transition: transform var(--move) ease-in-out; }
@@ -68,8 +68,12 @@
   .claw-arm .hand { position: absolute; left: -70px; top: 16px; transition: transform var(--drop) ease-in-out; }
   .claw-arm .finger { transform-origin: 70px 50px; transition: transform .25s; }
   .claw-card { position: absolute; z-index: 9; left: clamp(16px, 4.5vw, 60px); bottom: 14px; width: min(400px, calc(100% - 32px)); background: var(--v6-ink); border: 1px solid rgba(247, 235, 223, .28); padding: clamp(18px, 2.2vw, 30px); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+  /* Stays at the bottom of the screen while the machine is in view, so it can always be played */
+  .claw-controls { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: center; gap: 12px; padding: 14px 18px; background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .2); }
+  .claw-controls[data-busy="true"] { position: relative; }
   .bar { position: relative; z-index: 10; background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .2); padding-top: 26px; padding-bottom: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
   @media (min-width: 760px) {
+    .claw { --stage: 680px; }
     .claw h1 { position: absolute; z-index: 2; left: 0; top: 62px; padding-top: 0; padding-bottom: 0; font-size: clamp(76px, 8.4vw, 108px); transition: opacity .25s; pointer-events: none; }
     .claw h1[data-away="true"] { opacity: 0; }
     .claw-card { bottom: auto; top: 76px; }

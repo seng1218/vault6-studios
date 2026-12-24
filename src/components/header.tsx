@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
+import { maybeSignedIn } from "@/lib/next-page";
 
 export function Header() {
   const path = usePathname();
@@ -11,7 +12,7 @@ export function Header() {
   const [isMember, setIsMember] = React.useState(false);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the cookie can only be read in the browser
-  React.useEffect(() => setIsMember(/v6_member_name=[^;]/.test(document.cookie)), []);
+  React.useEffect(() => setIsMember(maybeSignedIn()), []);
 
   const links = [
     { name: "Home", href: "/" },

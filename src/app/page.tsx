@@ -42,7 +42,7 @@ const faqSchema = {
       "name": "Are the figures genuine?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. We check each figure for the maker’s seals and markings, and tell you the condition of the box (MISB or BIB) on her page."
+        "text": "Yes. We do not sell bootlegs. We sell new and preloved figures, check each one for the maker’s seals and markings, and give the condition of the box (MISB or BIB) on her page."
       }
     },
     {

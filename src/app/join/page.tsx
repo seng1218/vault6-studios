@@ -5,7 +5,8 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { registerMember } from "@/app/actions/member-actions";
+import { isSignedIn, registerMember } from "@/app/actions/member-actions";
+import { maybeSignedIn, nextPage } from "@/lib/next-page";
 
 export default function JoinPage() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function JoinPage() {
 
   // Redirect if already logged in
   useEffect(() => {
-    if (document.cookie.includes("v6_member_session")) router.replace("/member");
+    if (maybeSignedIn()) isSignedIn().then((yes) => { if (yes) router.replace(nextPage(location.search)); }).catch(() => {});
   }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -27,7 +28,7 @@ export default function JoinPage() {
     setLoading(false);
     if (res.success) {
       setSuccess(true);
-      setTimeout(() => router.push("/member"), 1200);
+      setTimeout(() => router.push(nextPage(location.search)), 1200);
     } else {
       setError(res.error ?? "Could not make your account. Please try again.");
     }
@@ -40,7 +41,7 @@ export default function JoinPage() {
         <h1 className="display big-title">Make yourself at home</h1>
         <p style={{ margin: "16px 0 34px", maxWidth: "32em" }}>An account keeps your orders and the figures you’re watching in one place.</p>
         {success ? (
-          <p role="status" style={{ fontWeight: 700 }}>Your account is ready. Taking you to your vault…</p>
+          <p role="status" style={{ fontWeight: 700 }}>Your account is ready. Taking you there…</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ maxWidth: 460, display: "grid", gap: 18 }}>
             {error && <p role="alert" style={{ fontWeight: 700 }}>{error}</p>}

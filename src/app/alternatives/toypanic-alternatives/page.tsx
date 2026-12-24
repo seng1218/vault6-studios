@@ -20,7 +20,7 @@ const stores = [
     external: false,
     tag: "Best for waifu & anime figures",
     tagColor: "bg-v6-accent text-background",
-    desc: "Malaysia's dedicated waifu and anime figure store. Every piece is hand-inspected before it is listed — no fakes, no damaged stock. Free shipping kicks in at RM100 (the lowest threshold of any major store), and a tiered loyalty programme rewards collectors who keep coming back.",
+    desc: "Malaysia's dedicated waifu and anime figure store. Every piece is hand-inspected before it is listed — new or preloved, no fakes. Free shipping kicks in at RM100 (the lowest threshold of any major store), and a tiered loyalty programme rewards collectors who keep coming back.",
     pros: [
       "Waifu & anime figures only — no filler products",
       "Free shipping from RM100",
@@ -324,9 +324,8 @@ export default function ToypancAlternatives() {
             Browse Vault 6 <ArrowRight size={18} />
           </Link>
         </div>
-
-        <Footer />
       </div>
+      <Footer />
     </main>
   );
 }

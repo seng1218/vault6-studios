@@ -43,6 +43,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const savedCart = localStorage.getItem("v6_cart");
     if (savedCart) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- what was saved can only be read in the browser
         setCart(JSON.parse(savedCart));
       } catch (e) {
         console.error("Failed to load cart", e);

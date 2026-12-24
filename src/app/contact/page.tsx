@@ -98,7 +98,7 @@ export default function ContactPage() {
                   <p className="text-foreground/85 text-sm">Within <strong className="text-foreground">1–2 business days</strong>. For urgent matters, WhatsApp is recommended.</p>
                 </div>
                 <p className="text-foreground/85 text-sm border-t border-foreground/10 pt-3 mt-3">
-                  Business hours: Monday – Friday, 10:00 AM – 10:00 PM (Malaysia Time, UTC+8). We may respond outside these hours but cannot guarantee it.
+                  Business hours: Saturday and Sunday, 10:00 AM – 10:00 PM (Malaysia Time, UTC+8). We may respond outside these hours but cannot guarantee it.
                 </p>
               </div>
             </div>

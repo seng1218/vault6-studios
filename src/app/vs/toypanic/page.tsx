@@ -103,7 +103,7 @@ export default function VsToypanic() {
                   ["Site experience",       "Modern, mobile-first",                 "Legacy ASP.NET site"],
                   ["Pre-orders",            "Available for select figures",         "Available"],
                   ["Payment (Malaysia)",    "FPX, credit/debit, e-wallets",        "Various methods"],
-                  ["Founded",               "2024",                                 "2010"],
+                  ["Founded",               "2023",                                 "2010"],
                 ].map(([feature, v6, tp]) => (
                   <tr key={feature} className="hover:v6-surface transition-colors">
                     <td className="p-5 font-bold text-sm opacity-85">{feature}</td>
@@ -135,7 +135,7 @@ export default function VsToypanic() {
             },
             {
               title: "Curation & Quality Assurance",
-              v6: { label: "Vault 6 wins", icon: CHECK, text: "Every figure is physically inspected before it goes into the inventory. Damaged boxes, flawed paint, or misaligned parts do not make it onto the listing. You know what you are buying." },
+              v6: { label: "Vault 6 wins", icon: CHECK, text: "Every figure is physically inspected before it goes into the inventory. We sell new and preloved figures, and each page tells you which box is sealed and which has been opened. You know what you are buying." },
               tp: { label: "Genuine but uncurated", icon: NEUTRAL, text: "ToyPanic stocks genuine branded products from established names. They do not advertise a per-item inspection process — the quality assurance is at the brand level, not the individual piece level." },
             },
             {
@@ -224,9 +224,8 @@ export default function VsToypanic() {
             Browse Figures <ArrowRight size={18} />
           </Link>
         </div>
-
-        <Footer />
       </div>
+      <Footer />
     </main>
   );
 }

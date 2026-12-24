@@ -7,7 +7,11 @@ import { MemberDashboard } from "@/components/member-dashboard";
 
 export const metadata = { title: "My Vault | Vault 6 Studios", robots: HIDDEN };
 
-export default async function MemberPage() {
+interface Props {
+  searchParams: Promise<{ tab?: string }>;
+}
+
+export default async function MemberPage({ searchParams }: Props) {
   const user = await getMemberSession();
   if (!user) redirect("/login?next=/member");
 
@@ -71,6 +75,7 @@ export default async function MemberPage() {
             }}
             orders={orders}
             wishlist={wishlist}
+            firstTab={(await searchParams).tab === "watchlist" ? "watchlist" : "profile"}
           />
         </div>
       </div>

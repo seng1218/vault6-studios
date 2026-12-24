@@ -9,6 +9,7 @@ import { Footer } from "@/components/footer";
 import { LIFT, calm, useCart } from "@/components/cart-provider";
 import { useCurrency } from "@/components/currency-provider";
 import { useWayBack } from "@/lib/cabinet-view";
+import { toggleWishlist } from "@/app/actions/member-actions";
 import { askLink, BOX_SIDES, conditionText, type Figure } from "@/lib/figures";
 import { BoxStage, nameSize } from "./box-stage";
 
@@ -18,7 +19,13 @@ function stockText({ sold, preorder, stock }: Figure) {
   return stock === 1 ? "The last one we have." : `${stock} in stock.`;
 }
 
-export default function ArtifactClient({ figure: f }: { figure: Figure }) {
+interface Props {
+  figure: Figure;
+  /** Null when nobody is signed in */
+  watching: boolean | null;
+}
+
+export default function ArtifactClient({ figure: f, watching }: Props) {
   const router = useRouter();
   const { cart, takeHome } = useCart();
   const { formatPrice } = useCurrency();
@@ -70,6 +77,7 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
             <>
               <p className="price" style={{ fontSize: 60, lineHeight: 1 }}>{formatPrice(f.price)}</p>
               <button type="button" className="btn btn-big" onClick={take}>{inCart && !leaving ? "Go to your cart" : `Take ${her} home`}</button>
+              <WatchButton id={f.id} her={her} watching={watching} />
             </>
           )}
         </div>
@@ -92,6 +100,36 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
       </section>
       <Footer />
     </main>
+  );
+}
+
+function WatchButton({ id, her, watching }: { id: string; her: string; watching: boolean | null }) {
+  const router = useRouter();
+  const [on, setOn] = useState(watching ?? false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const toggle = async () => {
+    const signIn = () => router.push(`/login?next=/collection/${id}`);
+    if (watching === null) return signIn();
+    setBusy(true);
+    setError("");
+    const res = await toggleWishlist(id).catch(() => null);
+    setBusy(false);
+    if (res?.success) return setOn(res.added ?? false);
+    if (res?.error === "Not authenticated.") return signIn();
+    setError("That didn’t save. Please try again.");
+  };
+
+  return (
+    <div>
+      <button type="button" className="btn-line" style={{ minHeight: 58 }} disabled={busy} onClick={toggle}>
+        {on ? `Stop watching ${her}` : `Keep an eye on ${her}`}
+      </button>
+      <p role="status" style={{ fontSize: 16 }}>
+        {error || (on && <>You’re watching {her}. <Link prefetch={false} href="/member?tab=watchlist" className="text-link">See everyone you’re watching</Link></>)}
+      </p>
+    </div>
   );
 }
 

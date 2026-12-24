@@ -9,16 +9,16 @@ export async function GET() {
     return NextResponse.json({ error: "Admin session expired. Please sign in again." }, { status: 401 });
   }
 
-  const diagnostics: Record<string, any> = {};
+  const diagnostics: Record<string, unknown> = {};
   try {
     diagnostics.step = "getCloudflareContext";
     const { env } = await getCloudflareContext({ async: true });
     diagnostics.hasEnv = !!env;
-    diagnostics.hasDB = !!(env as any).DB;
-    diagnostics.dbType = typeof (env as any).DB;
+    diagnostics.hasDB = !!env.DB;
+    diagnostics.dbType = typeof env.DB;
 
     diagnostics.step = "PrismaD1";
-    const adapter = new PrismaD1((env as any).DB);
+    const adapter = new PrismaD1(env.DB!);
 
     diagnostics.step = "PrismaClient";
     const prisma = new PrismaClient({ adapter });
@@ -26,7 +26,8 @@ export async function GET() {
     diagnostics.step = "query";
     const count = await prisma.artifact.count();
     return NextResponse.json({ ok: true, count, diagnostics });
-  } catch (err: any) {
+  } catch (e) {
+    const err = e as Error & { cause?: Error };
     return NextResponse.json({
       ok: false,
       failedAt: diagnostics.step,

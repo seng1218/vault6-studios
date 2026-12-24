@@ -20,7 +20,7 @@ export default function TermsPage() {
   return (
     <InfoPageTemplate 
       title="Terms and conditions" 
-      subtitle="Effective: 1 May 2026 · Jurisdiction: Malaysia"
+      subtitle="Last updated: 24 December 2026 · Jurisdiction: Malaysia"
       content={
         <>
           <Section title="1. Acceptance of Terms">
@@ -37,7 +37,7 @@ export default function TermsPage() {
 
           <Section title="2. About Vault 6 Studios">
             <p>
-              Vault 6 Studios is a private seller of Japanese collectible figures and merchandise, operating within Malaysia. We specialise in authenticated, graded second-hand and new figures from manufacturers including but not limited to Taito, FuRyu, Banpresto, Kotobukiya, Alter, and Good Smile Company.
+              Vault 6 Studios is a private seller of Japanese collectible figures and merchandise, operating within Malaysia. We sell genuine figures, both new and preloved (second-hand), from manufacturers including but not limited to Taito, FuRyu, Banpresto, Kotobukiya, Alter, and Good Smile Company.
             </p>
             <p>
               Vault 6 Studios is not an authorised distributor of any figure manufacturer. All character intellectual property (IP), trademarks, and copyrights referenced in product listings belong to their respective rights holders.
@@ -68,39 +68,18 @@ export default function TermsPage() {
             </p>
           </Section>
 
-          <Section title="4. Authenticity Grades & Bootleg Disclosure">
+          <Section title="4. Authenticity">
             <p>
-              Each product is assigned one of three <strong className="text-foreground">Authenticity Grades</strong>:
+              <strong className="text-foreground">We do not sell bootlegs</strong> or any other unlicensed reproduction. Every figure we sell is genuine, whether it is new or preloved. Each one is given an <strong className="text-foreground">Authenticity Grade</strong>:
             </p>
             <ul className="list-disc list-inside space-y-3">
               <li>
                 <strong className="text-foreground">Verified Authentic:</strong> Item has been authenticated by us through physical inspection of manufacturer markings, serial codes, packaging print quality, and material finish consistent with licensed production.
               </li>
               <li>
-                <strong className="text-foreground">Authentic but Unverified:</strong> Item is believed to be genuine based on available evidence, but has not been subjected to full authentication protocol. Purchased as-is.
-              </li>
-              <li>
-                <strong className="text-foreground">Bootleg:</strong> Item is a <strong className="text-foreground">non-genuine, unlicensed reproduction</strong> manufactured by a third party without authorisation from the original IP rights holder. See critical disclosure below.
+                <strong className="text-foreground">Authentic but Unverified:</strong> Item is believed to be genuine based on available evidence, but has not been through our full authentication check.
               </li>
             </ul>
-
-            <div className="border border-red-900/50 bg-red-950/10 p-5 rounded space-y-3 mt-4">
-              <p className="text-red-500 font-bold text-sm">⚠️ Bootleg Items — Critical Disclosure</p>
-              <p>
-                Items listed under the <strong className="text-foreground">Bootleg</strong> authenticity grade are openly disclosed as non-licensed, non-genuine merchandise. By purchasing a Bootleg-graded item, you explicitly acknowledge and agree to all of the following:
-              </p>
-              <ul className="list-disc list-inside space-y-2 text-foreground/85">
-                <li>The item is <strong className="text-foreground">not produced, endorsed, or licensed</strong> by the original character IP holder, franchise owner, or any authorised manufacturer.</li>
-                <li>The item may infringe upon registered trademarks, copyrights, or design rights held by third parties.</li>
-                <li>Vault 6 Studios makes <strong className="text-foreground">no warranty of non-infringement</strong> and accepts no liability for any IP-related claim arising from your possession or display of the item.</li>
-                <li>You accept <strong className="text-foreground">full personal responsibility</strong> for compliance with the laws of your jurisdiction regarding the import, possession, display, or resale of non-genuine goods.</li>
-                <li>Bootleg items are <strong className="text-foreground">sold as collectible display pieces only</strong> — not as replacements for or representations of genuine licensed products.</li>
-                <li>No quality warranty is given; Bootleg items are sold strictly <strong className="text-foreground">as-is</strong> and are <strong className="text-foreground">non-returnable</strong> except where item received does not match listing description.</li>
-              </ul>
-              <p className="text-foreground/85 text-sm mt-2">
-                Vault 6 Studios complies with the <strong className="text-foreground">Trade Marks Act 2019</strong> and <strong className="text-foreground">Copyright Act 1987</strong> of Malaysia. Bootleg items are disclosed transparently and are not represented as genuine products. Buyers in jurisdictions where possession of unlicensed reproductions is prohibited bear sole legal responsibility.  
-              </p>
-            </div>
           </Section>
 
           <Section title="5. Ordering & Contract Formation">
@@ -109,7 +88,7 @@ export default function TermsPage() {
             </p>
             <ol className="list-decimal list-inside space-y-2">
               <li>You submit your order via our checkout and</li>
-              <li>Payment is successfully processed and confirmed by Fiuu, and</li>
+              <li>Payment is successfully processed and confirmed by our payment processor, and</li>
               <li>We dispatch a written order confirmation via WhatsApp or email.</li>
             </ol>
             <p>
@@ -125,10 +104,10 @@ export default function TermsPage() {
               All prices are stated in <strong className="text-foreground">Malaysian Ringgit (MYR)</strong>, inclusive of applicable taxes. Prices are subject to change without notice prior to order confirmation.
             </p>
             <p>
-              Payments are processed by <strong className="text-foreground">Fiuu Sdn. Bhd. (Fiuu)</strong> through their secure payment gateway. Accepted payment methods include FPX online banking, major credit and debit cards, and supported e-wallets. By proceeding with payment, you also agree to Fiuu&apos;s Terms of Service and Privacy Policy.
+              Orders within Malaysia are paid through <strong className="text-foreground">Razorpay Curlec</strong>, by FPX online banking, credit or debit card, or a supported e-wallet. Orders to other countries are paid through <strong className="text-foreground">Stripe</strong>. By proceeding with payment, you also agree to the terms and privacy policy of the processor that handles it.
             </p>
             <p>
-              We do not store, process, or have access to full payment card details. All payment data is handled exclusively by Fiuu in compliance with PCI DSS standards.
+              We do not store, process, or have access to full payment card details. All payment data is handled by Razorpay Curlec or Stripe in compliance with PCI DSS standards.
             </p>
           </Section>
 
@@ -185,8 +164,7 @@ export default function TermsPage() {
             <ul className="list-disc list-inside space-y-2">
               <li>Consequential, indirect, or special damages (including loss of display opportunity, loss of resale value, or emotional distress)</li>
               <li>Delays caused by courier providers, customs authorities, or natural events beyond our control (force majeure)</li>
-              <li>Damage caused by the buyer's mishandling of an item after delivery</li>
-              <li>IP claims arising from the buyer's purchase or possession of Bootleg-grade items (see Section 4)</li>
+              <li>Damage caused by the buyer’s mishandling of an item after delivery</li>
             </ul>
           </Section>
 

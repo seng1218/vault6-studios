@@ -9,7 +9,7 @@ export async function POST(request: Request) {
 
   try {
     const { env } = await getCloudflareContext({ async: true });
-    const bucket = (env as any).R2_BUCKET;
+    const bucket = env.R2_BUCKET;
 
     if (!bucket) {
       return NextResponse.json({ error: "Storage not configured." }, { status: 503 });

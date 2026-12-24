@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { BlogPostMeta } from "@/lib/blog";
 import type { Figure } from "@/lib/figures";
 
 export const SITE = "https://www.vault6studios.com";
@@ -31,6 +32,15 @@ export function jsonLd(data: object): { __html: string } {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }
 
+const CONDITIONS: Record<string, string> = { MISB: "NewCondition", BIB: "UsedCondition" };
+
+function breadcrumbs(...pages: [name: string, path: string][]): object {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [["Home", ""], ...pages].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })),
+  };
+}
+
 export function figureTitle(f: Figure): string {
   return `${f.name}${f.version && ` (${f.version})`} figure, ${f.series}`;
 }
@@ -43,7 +53,6 @@ export function figureDescription(f: Figure): string {
 export function figureSchema(f: Figure): object {
   const url = `${SITE}/collection/${f.id}`;
   const price = parseFloat(f.price.replace(/[^0-9.]/g, ""));
-  const crumbs = [["Home", SITE], ["Figures", `${SITE}/collection`], [f.name, url]];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -63,16 +72,37 @@ export function figureSchema(f: Figure): object {
             price: price.toFixed(2),
             priceCurrency: "MYR",
             availability: `https://schema.org/${f.sold ? "SoldOut" : f.preorder ? "PreOrder" : "InStock"}`,
-            // An opened box is not claimed as new
-            ...(f.condition === "MISB" && { itemCondition: "https://schema.org/NewCondition" }),
+            // An opened box counts as used, even if nobody has owned her before
+            ...(CONDITIONS[f.condition] && { itemCondition: `https://schema.org/${CONDITIONS[f.condition]}` }),
             seller: { "@id": `${SITE}/#organization` },
           },
         }),
       },
+      breadcrumbs(["Figures", "/collection"], [f.name, `/collection/${f.id}`]),
+    ],
+  };
+}
+
+export function postSchema(post: BlogPostMeta): object {
+  const url = `${SITE}/blog/${post.slug}`;
+  const shop = { "@id": `${SITE}/#organization` };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
       {
-        "@type": "BreadcrumbList",
-        itemListElement: crumbs.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+        "@type": "BlogPosting",
+        "@id": `${url}#post`,
+        headline: post.title,
+        description: post.description,
+        url,
+        mainEntityOfPage: url,
+        image: `${SITE}${SHARE_IMAGE.url}`,
+        datePublished: post.publishedAt,
+        keywords: post.tags.join(", "),
+        author: shop,
+        publisher: shop,
       },
+      breadcrumbs(["Blog", "/blog"], [post.title, `/blog/${post.slug}`]),
     ],
   };
 }

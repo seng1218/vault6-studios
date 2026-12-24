@@ -12,6 +12,13 @@ const headers = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // One address for search engines. Payment messages to /api must arrive without a detour.
+  redirects: async () => [{
+    source: "/:path((?!api/).*)",
+    has: [{ type: "host", value: "vault6studios.com" }],
+    destination: "https://www.vault6studios.com/:path",
+    permanent: true,
+  }],
   headers: async () => [{ source: "/:path*", headers }],
   // Lets OpenNext bundle the Cloudflare Workers build of Prisma. Without this the
   // site deploys, but every database call fails.

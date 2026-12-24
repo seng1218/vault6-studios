@@ -70,6 +70,7 @@ interface Props {
   user: UserData;
   orders: OrderData[];
   wishlist: WishlistItemData[];
+  firstTab: Tab;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -92,10 +93,10 @@ function fmt(amount: number): string {
 
 type Tab = "profile" | "orders" | "watchlist";
 
-export function MemberDashboard({ user, orders, wishlist: initialWishlist }: Props) {
+export function MemberDashboard({ user, orders, wishlist: initialWishlist, firstTab }: Props) {
   const router = useRouter();
   const { cart, takeHome } = useCart();
-  const [tab, setTab] = useState<Tab>("profile");
+  const [tab, setTab] = useState<Tab>(firstTab);
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [wishlist, setWishlist] = useState(initialWishlist);

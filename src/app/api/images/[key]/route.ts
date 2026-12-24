@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const { env } = await getCloudflareContext({ async: true });
-    const bucket = (env as any).R2_BUCKET;
+    const bucket = env.R2_BUCKET;
 
     if (!bucket) {
       return NextResponse.json({ error: "Not configured" }, { status: 503 });

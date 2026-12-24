@@ -5,22 +5,21 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { loginMember } from "@/app/actions/member-actions";
+import { isSignedIn, loginMember } from "@/app/actions/member-actions";
+import { maybeSignedIn, nextPage } from "@/lib/next-page";
 
 function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  // Only ever go to a page of this shop
-  const wanted = searchParams.get("next") ?? "";
-  const next = /^\/(?![/\\])/.test(wanted) ? wanted : "/member";
+  const search = useSearchParams().toString();
+  const next = nextPage(search);
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (document.cookie.includes("v6_member_session")) router.replace("/member");
-  }, [router]);
+    if (maybeSignedIn()) isSignedIn().then((yes) => { if (yes) router.replace(next); }).catch(() => {});
+  }, [router, next]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +47,7 @@ function LoginForm() {
         <input type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
       </label>
       <button type="submit" className="btn btn-big" disabled={loading}>{loading ? "Logging in…" : "Log in"}</button>
-      <p>New here? <Link href="/join" className="text-link">Make an account</Link></p>
+      <p>New here? <Link href={search ? `/join?${search}` : "/join"} className="text-link">Make an account</Link></p>
     </form>
   );
 }

@@ -40,7 +40,11 @@ const posts: BlogPost[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8].sort((a, b) =>
 );
 
 export function getAllPosts(): BlogPostMeta[] {
-  return posts.map(({ html: _html, ...meta }) => meta);
+  return posts.map((post) => {
+    const meta: Partial<BlogPost> = { ...post };
+    delete meta.html;
+    return meta as BlogPostMeta;
+  });
 }
 
 export function getPost(slug: string): BlogPost | undefined {

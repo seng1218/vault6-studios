@@ -32,8 +32,8 @@
 		{ "name": "LOGIN_LIMIT", "namespace_id": "6001", "simple": { "limit": 8, "period": 60 } }
 	],
 	"vars": {
-		"NEXT_PUBLIC_SITE_URL": "https://vault6studios.com",
-		"SITE_URL": "https://vault6studios.com",
+		"NEXT_PUBLIC_SITE_URL": "https://www.vault6studios.com",
+		"SITE_URL": "https://www.vault6studios.com",
 		// "true" stops new Stripe checkouts (every region outside Malaysia)
 		"STRIPE_PAUSED": "true"
 	}

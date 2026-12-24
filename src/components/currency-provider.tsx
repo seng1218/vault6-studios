@@ -25,6 +25,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === "MYR" || saved === "SGD") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- what was saved can only be read in the browser
       setCurrencyState(saved);
       return;
     }

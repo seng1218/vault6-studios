@@ -9,7 +9,6 @@ import { shelfHeight, type Figure } from "@/lib/figures";
 
 type Phase = "idle" | "down" | "grip" | "up" | "won" | "gone";
 
-const STAGE = 680; // matches .claw-stage
 const REST = 36; // cable length when the claw waits at the top
 // The machine is never narrower than this: a phone sees part of it. Worked out by the browser, so
 // nothing moves when the page wakes up.
@@ -39,7 +38,10 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
   }, []);
 
   useEffect(() => {
-    if (phase === "won") card.current?.focus({ preventScroll: true });
+    if (phase !== "won") return;
+    card.current?.focus({ preventScroll: true });
+    // On a small phone the card can end below the screen
+    card.current?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
   }, [phase]);
 
   if (figures.length === 0) {
@@ -66,10 +68,11 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
   const low = phase === "down" || phase === "grip";
   const gone = phase === "gone";
   const held = phase === "up" || phase === "won" || gone;
-  const reach = STAGE - floor(pick) - size(chosen).h - 110;
+  /** How far short of the stage's full height (--stage in shop.css) the claw stops */
+  const above = floor(pick) + size(chosen).h + 110;
   const carry = held && !phone ? 0.74 : x(pick);
   const pan = `min(0px, max(100cqw - ${INNER}, 50cqw - ${carry} * ${INNER}))`;
-  const cable = low ? reach : gone ? 0 : REST;
+  const cable = low ? `calc(var(--stage) - ${above}px)` : gone ? "0px" : `${REST}px`;
   const open = phase === "idle" ? 12 : phase === "down" ? 16 : -4;
 
   const play = (k: number) => {
@@ -123,7 +126,7 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
                   onClick={() => play(k)}
                   style={{
                     bottom: floor(k), left: `calc(${x(k) * 100}% - ${w / 2}px)`, width: w, height: h, zIndex: lifted ? 6 : k % 2 ? 1 : 3,
-                    transform: lifted ? `translate(calc(${carry - x(k)} * ${INNER}), ${REST - reach - (gone ? STAGE : 0)}px)` : undefined,
+                    transform: lifted ? `translate(calc(${carry - x(k)} * ${INNER}), calc(${REST + above}px - ${gone ? 2 : 1} * var(--stage)))` : undefined,
                     transition: gone ? `transform ${LIFT}ms ease-in` : undefined,
                   }}
                 >
@@ -139,7 +142,7 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
             <div className="claw-arm" style={{ left: `${carry * 100}%` }} aria-hidden="true">
               <div className="cart" />
               <div className="cable" style={{ height: cable }} />
-              <div className="hand" style={{ transform: `translateY(${gone ? REST - STAGE : cable}px)`, transition: gone ? `transform ${LIFT}ms ease-in` : undefined }}><ClawHand open={open} /></div>
+              <div className="hand" style={{ transform: `translateY(${gone ? `calc(${REST}px - var(--stage))` : cable})`, transition: gone ? `transform ${LIFT}ms ease-in` : undefined }}><ClawHand open={open} /></div>
             </div>
           </div>
           {(phase === "won" || gone) && (
@@ -156,17 +159,17 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
             </div>
           )}
         </div>
+        <div className="claw-controls" data-busy={phase === "won" || gone}>
+          <button type="button" className="btn-line" style={{ padding: "0 15px" }} aria-label="Move claw left" onClick={() => move(-1)}><Arrow d="M8 1 L1 8 L8 15 M1 8 H22" /></button>
+          <button type="button" className="btn-line" style={{ padding: "0 15px" }} aria-label="Move claw right" onClick={() => move(1)}><Arrow d="M14 1 L21 8 L14 15 M21 8 H0" /></button>
+          <button type="button" className="btn" onClick={() => play(pick)}>Drop the claw</button>
+        </div>
       </section>
       <section className="bar gutter">
         <p style={{ maxWidth: "33em", flex: "1 1 280px" }}>
           Every box in the machine is one we have in stock. It’s free to play and the claw always wins. You only pay if you take her home.{" "}
           <Link prefetch={false} href="/collection" className="text-link">Or browse the whole cabinet</Link>
         </p>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button type="button" className="btn-line" style={{ padding: "0 15px" }} aria-label="Move claw left" onClick={() => move(-1)}><Arrow d="M8 1 L1 8 L8 15 M1 8 H22" /></button>
-          <button type="button" className="btn-line" style={{ padding: "0 15px" }} aria-label="Move claw right" onClick={() => move(1)}><Arrow d="M14 1 L21 8 L14 15 M21 8 H0" /></button>
-          <button type="button" className="btn" onClick={() => play(pick)}>Drop the claw</button>
-        </div>
       </section>
     </>
   );

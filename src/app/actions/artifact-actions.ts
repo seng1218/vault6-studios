@@ -5,6 +5,9 @@ import { revalidatePath } from "next/cache";
 import { checkAdminAuth } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
 
+type ArtifactText = "deploymentId" | "name" | "series" | "category" | "price" | "status" | "scale" | "material" | "highlights" | "imageUrls" | "condition" | "manufacturer" | "figureLine";
+export type ArtifactForm = Record<ArtifactText, string> & { inventory: number };
+
 export async function fetchArtifacts() {
   try {
     const db = await getPrisma();
@@ -32,7 +35,7 @@ export async function fetchArtifactById(id: string) {
   }
 }
 
-export async function createArtifact(data: any) {
+export async function createArtifact(data: ArtifactForm) {
   if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
@@ -56,13 +59,13 @@ export async function createArtifact(data: any) {
     });
     try { revalidatePath("/collection"); revalidatePath("/admin"); } catch {}
     return { success: true, data: artifact };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Database Error:", error);
-    return { success: false, error: error?.message || "Failed to create artifact." };
+    return { success: false, error: (error as Error)?.message || "Failed to create artifact." };
   }
 }
 
-export async function updateArtifact(id: string, data: any) {
+export async function updateArtifact(id: string, data: ArtifactForm) {
   if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
@@ -87,9 +90,9 @@ export async function updateArtifact(id: string, data: any) {
     });
     try { revalidatePath("/collection"); revalidatePath("/admin"); } catch {}
     return { success: true, data: artifact };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Database Error:", error);
-    return { success: false, error: error?.message || "Failed to update artifact." };
+    return { success: false, error: (error as Error)?.message || "Failed to update artifact." };
   }
 }
 
@@ -102,9 +105,9 @@ export async function deleteArtifact(id: string): Promise<{ success: boolean; er
     });
     try { revalidatePath("/collection"); revalidatePath("/admin"); } catch {}
     return { success: true };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Database Error:", error);
-    return { success: false, error: error?.message || "Failed to delete artifact." };
+    return { success: false, error: (error as Error)?.message || "Failed to delete artifact." };
   }
 }
 

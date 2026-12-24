@@ -40,7 +40,7 @@ export default function ReturnPolicyPage() {
               <li>Item is <strong className="text-foreground">missing components</strong> that were explicitly stated as included in the listing.</li>
             </ul>
             <p className="text-foreground/85 text-sm mt-4">
-              Returns are <strong className="text-foreground">not accepted</strong> for change of mind, collector's remorse, or minor cosmetic variations inherent to prize figure manufacturing tolerances.
+              Returns are <strong className="text-foreground">not accepted</strong> for change of mind, collector’s remorse, or minor cosmetic variations inherent to prize figure manufacturing tolerances.
             </p>
           </Section>
 

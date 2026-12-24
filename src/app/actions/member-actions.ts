@@ -109,6 +109,11 @@ export async function logoutMember() {
   cookieStore.delete("v6_member_name");
 }
 
+/** Whether this browser is really signed in. The name cookie alone can outlive the session. */
+export async function isSignedIn(): Promise<boolean> {
+  return Boolean(await getMemberSession());
+}
+
 export async function getMemberSession() {
   try {
     const userId = await getMemberId();
@@ -169,6 +174,20 @@ export async function getMemberWishlist() {
   } catch (err) {
     console.error("getMemberWishlist error:", err);
     return { success: false, error: "Failed to fetch wishlist." };
+  }
+}
+
+/** Whether the signed-in member watches this figure. Null when nobody is signed in. */
+export async function isWatching(artifactId: string): Promise<boolean | null> {
+  try {
+    const userId = await getMemberId();
+    if (!userId) return null;
+
+    const db = await getPrisma();
+    return Boolean(await db.wishlist.findUnique({ where: { userId_artifactId: { userId, artifactId } }, select: { id: true } }));
+  } catch (err) {
+    console.error("isWatching error:", err);
+    return null;
   }
 }
 

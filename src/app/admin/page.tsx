@@ -10,17 +10,18 @@ import { verifyOmniKey, checkAdminAuth, logoutAdmin, isTOTPConfigured, setupTOTP
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, RefreshCcw, Database, AlertCircle, CheckCircle2, Edit2, X, Settings2, Package, Save, Users, Shield, Lock, Key, LogOut, ShoppingCart, Eye, Smartphone, ShieldCheck, ShieldOff } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useSettings } from "@/components/settings-provider";
+
+/** The list an admin action sends back when it works */
+type Loaded<T extends () => Promise<{ data?: unknown[] } | object>> = Extract<Awaited<ReturnType<T>>, { data: unknown[] }>["data"];
 
 export default function AdminPage() {
-  const { refreshSettings } = useSettings();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [accessKey, setAccessKey] = useState("");
   const [authError, setAuthError] = useState("");
   const [activeTab, setActiveTab] = useState<'overview' | 'artifacts' | 'settings' | 'users' | 'orders'>('overview');
-  const [artifacts, setFigures] = useState<any[]>([]);
-  const [orders, setOrders] = useState<any[]>([]);
-  const [siteSettings, setSiteSettings] = useState<any>({});
+  const [artifacts, setFigures] = useState<Loaded<typeof fetchArtifacts>>([]);
+  const [orders, setOrders] = useState<Loaded<typeof fetchOrders>>([]);
+  const [siteSettings, setSiteSettings] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
   const [status, setStatus] = useState<{ type: 'success' | 'error', msg: string } | null>(null);
@@ -28,7 +29,6 @@ export default function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
-  const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
 
   const handleExportOrders = () => {
     if (orders.length === 0) return;
@@ -184,7 +184,9 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- only once, when the page opens
     checkAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // -- Artifact Handlers --
@@ -198,7 +200,7 @@ export default function AdminPage() {
     }
   };
 
-  const handleEditArtifact = (item: any) => {
+  const handleEditArtifact = (item: Loaded<typeof fetchArtifacts>[number]) => {
     setEditingId(item.id);
     setArtifactForm({
       deploymentId: item.deploymentId,
@@ -268,9 +270,9 @@ export default function AdminPage() {
       } else {
         setStatus({ type: 'error', msg: data.error ? `Upload failed: ${data.error}` : "Upload failed — check R2 bucket binding." });
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setStatus({ type: 'error', msg: `Upload error: ${err?.message ?? "Network failure"}` });
+      setStatus({ type: 'error', msg: `Upload error: ${(err as Error)?.message ?? "Network failure"}` });
     } finally {
       setIsUploading(false);
     }
@@ -318,11 +320,10 @@ export default function AdminPage() {
 
     if (res.success) {
       setStatus({ type: 'success', msg: editingId ? "Figure reconfigured." : "New figure secured." });
-      refreshSettings();
       resetArtifactForm();
       loadData();
     } else {
-      setStatus({ type: 'error', msg: res.error || "Deployment failed." });
+      setStatus({ type: 'error', msg: ("error" in res && res.error) || "Deployment failed." });
     }
   };
 
@@ -353,7 +354,6 @@ export default function AdminPage() {
     const res = await seedDefaultSettings();
     if (res.success) {
       setStatus({ type: 'success', msg: "Default settings restored." });
-      refreshSettings();
       loadData();
     } else {
       setStatus({ type: 'error', msg: res.error || "Failed to restore defaults. Check database connection." });
@@ -365,7 +365,6 @@ export default function AdminPage() {
     const res = await updateSetting(key, value);
     if (res.success) {
       setStatus({ type: 'success', msg: `Setting [${key}] saved to database.` });
-      refreshSettings();
     } else {
       setStatus({ type: 'error', msg: res.error || `Failed to save [${key}].` });
     }
@@ -908,7 +907,6 @@ export default function AdminPage() {
                                  <select value={descGen.authenticity} onChange={e => setDescGen({...descGen, authenticity: e.target.value})} className="w-full bg-background border border-foreground/10 rounded-xl py-2 px-4 text-[10px] font-bold focus:border-v6-accent focus:outline-none">
                                    <option value="Verified Authentic">Verified Authentic</option>
                                    <option value="Authentic but Unverified">Authentic but Unverified</option>
-                                   <option value="Bootleg (Unlicensed)">Bootleg (Unlicensed)</option>
                                  </select>
                                </div>
                                <div className="space-y-1">
@@ -1080,7 +1078,7 @@ export default function AdminPage() {
                               </td>
                               <td className="p-6">
                                 <div className="space-y-1">
-                                  {order.items.map((item: any, i: number) => (
+                                  {order.items.map((item, i) => (
                                     <p key={i} className="text-[10px] font-black uppercase tracking-tighter opacity-60">
                                       {item.quantity}x {item.artifactName}
                                     </p>
