@@ -50,27 +50,22 @@ export default function AboutPage() {
               <li className="text-foreground/85">Bear Panda</li>
             </ul>
             <p>
-              Our inventory includes figures from popular anime, game, and manga franchises, covering prize figures, scale figures, non-scale figures, and licensed merchandise. Preloved figures have had an owner before you. We check them the same way as new ones and describe their condition on their page. Each item is individually graded and listed with our proprietary <strong className="text-foreground">10-point Dispatch Condition System</strong> before being made available on the storefront.
+              Our inventory includes figures from popular anime, game, and manga franchises, covering prize figures, scale figures, non-scale figures, and licensed merchandise. Preloved figures have had an owner before you. We check them the same way as new ones and describe their condition on their page.
             </p>
             <p className="text-foreground/85 text-sm">
               Vault 6 Studios is not an authorised distributor of any of the manufacturers listed above. All character intellectual property belongs to the respective rights holders. Product names are used for descriptive identification purposes only.
             </p>
           </Section>
 
-          <Section title="Our Grading Standards">
+          <Section title="Genuine, and honestly described">
             <p>
-              Every item in our inventory is assessed under our <strong className="text-foreground">10-point Dispatch Condition Grading System</strong>, ranging from <strong className="text-foreground">10/10 MISB</strong> (Mint in Sealed Box) to <strong className="text-foreground">1/10 Battle Scars</strong> (heavily damaged, sold for display/parts). This system ensures buyers receive an honest, consistent assessment of each item’s physical state before purchase.
+              <strong className="text-foreground">We do not sell bootlegs.</strong> Every figure we sell is genuine, whether it is new or preloved. We check the maker’s seals, markings and packaging.
             </p>
             <p>
-              <strong className="text-foreground">We do not sell bootlegs.</strong> Every figure we sell is genuine, whether it is new or preloved. Each one is given an <strong className="text-foreground">Authenticity Grade</strong>:
+              Each figure’s page gives its condition. MISB means the factory seal has never been broken. BIB means the box has been opened and the figure put back. If an opened or preloved figure has visible wear, we say so before you buy.
             </p>
-            <ul className="list-disc list-inside space-y-2">
-              <li><strong className="text-foreground">Verified Authentic</strong> — Authenticated through physical inspection of manufacturer markings, serial codes, and packaging quality.</li>     
-              <li><strong className="text-foreground">Authentic but Unverified</strong> — Believed genuine based on available evidence; not subjected to full authentication protocol.</li>
-            </ul>
-            <p className="text-foreground/85 text-sm">
-              Our grading and authenticity standards reflect our commitment to transparency. We encourage buyers to contact us for additional photos or information before making a purchase decision.
-            </p>
+            <p>Pre-order figures come to us from overseas after you order. We check each one when it arrives, before we post it to you.</p>
+            <p>If you’d like more photos before you decide, just ask.</p>
           </Section>
 
           <Section title="Our Ethos">
@@ -81,7 +76,7 @@ export default function AboutPage() {
               </div>
               <div className="border border-foreground/10 p-5 rounded">
                 <p className="text-foreground font-bold text-sm mb-3">Authenticity</p>
-                <p className="text-foreground/85 text-sm leading-relaxed">Rigorous multi-stage verification. Every authenticity grade is disclosed transparently without exception.</p>
+                <p className="text-foreground/85 text-sm leading-relaxed">Genuine figures only. We check seals, markings and packaging before a figure goes to you.</p>
               </div>
               <div className="border border-foreground/10 p-5 rounded">
                 <p className="text-foreground font-bold text-sm mb-3">Integrity</p>

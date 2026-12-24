@@ -1,20 +1,12 @@
-import React from "react";
 import { pageMetadata } from "@/lib/seo";
 import { REGIONS } from "@/lib/pricing";
-import { InfoPageTemplate } from "@/components/info-page-template";
+import { ChangeNotice, InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/shipping",
   title: "Delivery",
-  description: "Where we deliver, what it costs, how we pack each figure, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
+  description: "What delivery costs, when we post your figure, how we pack it, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
 });
-
-const Section = ({ title, id, children }: { title: string, id?: string, children: React.ReactNode }) => (
-  <div className="border-b border-foreground/10 pb-10 mb-10" id={id}>
-    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
-  </div>
-);
 
 // Read on each visit, so the notice below follows the shop’s settings
 export const dynamic = "force-dynamic";
@@ -23,42 +15,27 @@ const PLACES: Record<(typeof REGIONS)[number]["label"], string> = {
   "PENINSULAR MALAYSIA": "Peninsular Malaysia",
   "EAST MALAYSIA (SABAH/SARAWAK)": "Sabah and Sarawak",
   "SINGAPORE (FLAT-RATE SECURE)": "Singapore",
-  INTERNATIONAL: "Other countries",
+  INTERNATIONAL: "Anywhere else",
 };
 
 export default function ShippingPolicyPage() {
   return (
-    <InfoPageTemplate 
-      title="Delivery" 
-      subtitle="Updated 24 December 2026"
+    <InfoPageTemplate
+      title="Delivery"
+      subtitle={POLICIES_UPDATED}
       content={
         <>
-          <Section title="1. Where we deliver">
-            {process.env.STRIPE_PAUSED === "true" && <p className="text-foreground font-bold">Orders outside Malaysia are paused for now.</p>}
-            <p>
-              We deliver to:
-            </p>
-            <ul className="list-disc list-inside space-y-2 text-foreground/85">
-              <li><strong className="text-foreground">Malaysia</strong> (Peninsular, Sabah, Sarawak, Labuan)</li>
-              <li><strong className="text-foreground">Singapore</strong> (City-State Wide)</li>
-              <li><strong className="text-foreground">Indonesia</strong> (Java, Sumatra, Bali, and major provinces)</li>
-              <li><strong className="text-foreground">Philippines</strong> (Luzon, Visayas, Mindanao)</li>
-              <li><strong className="text-foreground">Thailand</strong> (Bangkok and nationwide)</li>
-              <li><strong className="text-foreground">Vietnam</strong> (HCMC, Hanoi, and nationwide)</li>
-            </ul>
-            <p className="text-foreground/85 text-sm">
-              Note: Parcels to remote or rural areas can take longer.
-            </p>
-          </Section>
+          <ChangeNotice />
 
-          <Section title="2. What it costs">
+          <Section title="1. Where we deliver and what it costs">
+            {process.env.STRIPE_PAUSED === "true" && <p><strong>Orders outside Malaysia are paused for now.</strong></p>}
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse bg-foreground/[0.02] border border-foreground/10">
                 <thead>
                   <tr className="border-b border-foreground/10 text-v6-accent">
-                    <th className="text-left py-4 px-4 font-bold">Where</th>
-                    <th className="text-left py-4 px-4 font-bold">Delivery</th>
-                    <th className="text-left py-4 px-4 font-bold">Free when you spend</th>
+                    {["Where", "Delivery", "Free when you spend"].map((h) => (
+                      <th key={h} className="text-left py-4 px-4 font-bold">{h}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -72,118 +49,78 @@ export default function ShippingPolicyPage() {
                 </tbody>
               </table>
             </div>
+            <p>
+              For Labuan, choose Sabah and Sarawak at checkout. If you live outside Malaysia and Singapore and aren’t sure
+              we can reach you, <TextLink href="/contact">ask us</TextLink> before you order.
+            </p>
           </Section>
 
-          <Section title="3. Condition and authenticity">
-            <p>
-              We sell new and preloved figures, and every one is genuine. We check each figure by hand before we list it, so what you read on her page matches what arrives.
-            </p>
-            <ul className="list-disc list-inside space-y-2">
-              <li><strong className="text-foreground">Authenticity:</strong> We check the maker’s seals, markings and packaging. We do not sell bootlegs.</li>
-              <li><strong className="text-foreground">Condition:</strong> <strong>MISB</strong> (Mint in Sealed Box) means the factory seal has never been broken. <strong>BIB</strong> (Back in Box) means the box has been opened and the figure put back. We check opened figures a second time.</li>
-              <li><strong className="text-foreground">Wear:</strong> If an opened or preloved figure has any visible wear, we describe it before you buy.</li>
-            </ul>
-          </Section>
-
-          <Section title="4. Processing & Handling">
-            <p>
-              We’re open Saturday and Sunday, 10:00 AM – 10:00 PM (Malaysia Time, UTC+8).
-            </p>
-            <ul className="list-disc list-inside space-y-2">
+          <Section title="2. When we post your order">
+            <ul>
+              <li><strong>In-stock figures:</strong> within 7 days of your payment, and often sooner.</li>
               <li>
-                <strong className="text-foreground">Standard Dispatch:</strong> Orders are typically processed and handed to our courier partners within <strong className="text-foreground">1–2 business days</strong> of payment confirmation.
-              </li>
-              <li>
-                <strong className="text-foreground">Pre-orders:</strong> Pre-ordered figures are shipped within 48 hours of arriving at Vault 6.
+                <strong>Pre-orders:</strong> these come to us from overseas first, usually from China. After you order, we
+                tell you the date we expect to post yours. Once it reaches us, we check it and post it within 7 days.
               </li>
             </ul>
-          </Section>
-
-          <Section title="5. Regional Customs & De Minimis (Tax Framework)">
             <p>
-              International shipments are subject to local customs regulations. The recipient (Importer of Record) is responsible for all duties, taxes, and brokerage fees.
+              If you order both together, we post them together once everything is here, unless you ask us to send them
+              separately.
             </p>
-            
-            <div className="overflow-x-auto mt-6">
-              <table className="w-full text-sm border-collapse bg-foreground/[0.02] border border-foreground/10">
-                <thead>
-                  <tr className="border-b border-foreground/10 text-v6-accent">
-                    <th className="text-left py-4 px-4 font-bold">Country</th>
-                    <th className="text-left py-4 px-4 font-bold">De Minimis (Tax-Free Limit)</th>
-                    <th className="text-left py-4 px-4 font-bold">VAT / Duty Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="opacity-85">
-                  <tr className="border-b border-foreground/5">
-                    <td className="py-4 px-4 font-bold">Singapore</td>
-                    <td className="py-4 px-4 text-foreground">SGD 400.00</td>
-                    <td className="py-4 px-4">Subject to 9% GST if the value exceeds the threshold.</td>
-                  </tr>
-                  <tr className="border-b border-foreground/5">
-                    <td className="py-4 px-4 font-bold">Indonesia</td>
-                    <td className="py-4 px-4 text-foreground">USD 3.00</td>
-                    <td className="py-4 px-4">Strict Threshold. A 7.5% Duty + 11% VAT applies to most imports.</td>
-                  </tr>
-                  <tr className="border-b border-foreground/5">
-                    <td className="py-4 px-4 font-bold">Philippines</td>
-                    <td className="py-4 px-4 text-foreground">PHP 10,000.00</td>
-                    <td className="py-4 px-4">12% VAT applies if the value exceeds the threshold.</td>
-                  </tr>
-                  <tr className="border-b border-foreground/5">
-                    <td className="py-4 px-4 font-bold">Thailand</td>
-                    <td className="py-4 px-4 text-foreground">THB 1,500.00</td>
-                    <td className="py-4 px-4">Duty-free under 1.5k, but a 7% VAT applies to all imports.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="text-foreground/85 text-sm mt-4">
-              VAT/GST and Duty calculations are handled by the destination customs authority. Failure to fulfil these requirements may result in the parcel being destroyed or returned at the buyer’s expense.
+            <p>
+              <strong>If we are going to be late,</strong> we will tell you, and you can choose to wait or to have a full
+              refund, including delivery.
             </p>
           </Section>
 
-          <Section title="6. How we pack">
+          <Section title="3. Following your parcel">
             <p>
-              Every figure is packed in layers:
+              We send you a tracking number by WhatsApp or email when we post your order. If you were signed in when you
+              ordered, it also appears in your account. You can use it on our{" "}
+              <TextLink href="/tracking">tracking page</TextLink>. Allow about a day for the courier’s first update.
             </p>
-            <ul className="list-disc list-inside space-y-2">
-              <li><strong className="text-foreground">L1: Moisture Barrier</strong> — Industrial-grade poly-wrap for environmental protection.</li>
-              <li><strong className="text-foreground">L2: Shock Absorption</strong> — Double-layered 10mm bubble wrap cocoon.</li>
-              <li><strong className="text-foreground">L3: Corner Reinforcement</strong> — Custom cardboard or foam corner protectors for premium-scale figures.</li>
-              <li><strong className="text-foreground">L4: Double-Walled Carton</strong> — Heavy-duty corrugated outer shipping box.</li>
-              <li><strong className="text-foreground">L5: Tamper-Evident Seal</strong> — V6 security tape for chain-of-custody verification.</li>
-            </ul>
+            <p>
+              In Malaysia we use couriers such as J&amp;T Express, NinjaVan and PosLaju. For other countries we choose an
+              international courier. How long the journey takes depends on the courier and where you live. Remote areas
+              take longer.
+            </p>
+            <p>If your parcel seems stuck or lost, tell us and we will follow it up with the courier.</p>
           </Section>
 
-          <Section title="7. Tracking">
+          <Section title="4. Customs and import tax">
             <p>
-              Once dispatched, a <strong>tracking number</strong> is issued via WhatsApp and email.
-            </p>
-            <ul className="list-disc list-inside space-y-2">
-              <li><strong className="text-foreground">Domestic (MY):</strong> J&T Express, NinjaVan, or PosLaju.</li>
-              <li><strong className="text-foreground">International (ASEAN):</strong> Aramex, Janio, or DHL Express.</li>
-            </ul>
-            <p className="text-foreground/85 text-sm mt-2">
-              Please allow 12–24 hours for the courier’s tracking page to update.
+              This is only for parcels leaving Malaysia. Your country may charge import tax, duty or a handling fee. These
+              are not in our prices, and you pay them to the courier or customs. The rules change often, so please check
+              with your own customs office before you order.
             </p>
           </Section>
 
-          <Section title="8. Returned or refused parcels">
+          <Section title="5. How we pack">
             <p>
-              Parcels returned due to an incorrect address or failed customs clearance can be sent again.
+              Each figure is wrapped against damp, cushioned with bubble wrap, and sent in a strong, sealed outer box.
+              Larger or more fragile figures get extra corner protection.
             </p>
-            <ul className="list-disc list-inside space-y-2 text-foreground/85">
-              <li><strong className="text-foreground">Re-shipping:</strong> The buyer is responsible for the cost of any subsequent transit attempts.</li>
-              <li><strong className="text-foreground">Abandoned Shipments:</strong> Parcels refused at customs or left uncollected for 14 days may be considered abandoned. Refunds are not issued for abandoned international cargo.</li>
-            </ul>
+            <p>
+              The figure’s own box can still pick up light marks on a long journey. If the box matters to you as much as
+              the figure, ask us about extra packing before you buy.
+            </p>
           </Section>
 
-          <Section title="9. Box Condition Policy">
+          <Section title="6. If something is wrong when it arrives">
             <p>
-              We guarantee that the condition matches the description provided at the point of dispatch. However, international logistics involves multi-hub handling which may result in minor superficial box wear (e.g., small corner dings or surface scuffs).
+              Take photos, keep all the packaging, and tell us within 7 days. Our{" "}
+              <TextLink href="/return-policy">returns policy</TextLink> explains the rest.
             </p>
-            <p className="text-v6-accent/80 text-sm">
-              Note: If the box matters as much to you as the figure, ask us about extra packaging before you buy.
+          </Section>
+
+          <Section title="7. Parcels that come back to us">
+            <p>
+              If a parcel comes back because the address was wrong, nobody collected it, or the import tax was not paid,
+              we will contact you. We can send it again if you pay the new delivery cost.
+            </p>
+            <p>
+              If an overseas parcel is refused, or left uncollected for 14 days, and the courier does not return it to us,
+              we may not be able to refund it.
             </p>
           </Section>
         </>

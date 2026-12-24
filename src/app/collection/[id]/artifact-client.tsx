@@ -15,7 +15,7 @@ import { BoxStage, nameSize } from "./box-stage";
 
 function stockText({ sold, preorder, stock }: Figure) {
   if (sold) return "She has already gone home with someone.";
-  if (preorder) return "Pre-order.";
+  if (preorder) return "Pre-order. She comes to us from overseas first, so allow extra time.";
   return stock === 1 ? "The last one we have." : `${stock} in stock.`;
 }
 

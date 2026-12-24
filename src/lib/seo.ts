@@ -47,7 +47,7 @@ export function figureTitle(f: Figure): string {
 
 export function figureDescription(f: Figure): string {
   const state = f.sold ? "Sold, but we can look for another." : f.preorder ? "Open for pre-order." : "In stock in Malaysia.";
-  return [`${f.name} from ${f.series}${f.line && `, ${f.line}`}. Genuine figure by ${f.maker}.`, state, "Checked by hand before we list it."].join(" ");
+  return [`${f.name} from ${f.series}${f.line && `, ${f.line}`}. Genuine figure by ${f.maker}.`, state, `Checked by hand before we ${f.preorder ? "post" : "list"} it.`].join(" ");
 }
 
 export function figureSchema(f: Figure): object {

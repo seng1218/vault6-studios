@@ -95,7 +95,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-foreground font-bold text-sm mb-1">Email</p>
-                  <p className="text-foreground/85 text-sm">Within <strong className="text-foreground">1–2 business days</strong>. For urgent matters, WhatsApp is recommended.</p>
+                  <p className="text-foreground/85 text-sm">We aim to reply within <strong className="text-foreground">2 days</strong>. For urgent matters, WhatsApp is recommended.</p>
                 </div>
                 <p className="text-foreground/85 text-sm border-t border-foreground/10 pt-3 mt-3">
                   Business hours: Saturday and Sunday, 10:00 AM – 10:00 PM (Malaysia Time, UTC+8). We may respond outside these hours but cannot guarantee it.
@@ -107,7 +107,7 @@ export default function ContactPage() {
           <Section title="What to Include in Your Message">
             <p>To help us resolve your enquiry as quickly as possible, please include the following where applicable:</p>
             <ul className="list-disc list-inside space-y-2 text-foreground/85">
-              <li><strong className="text-foreground">Order reference number</strong> — found in your order confirmation or WhatsApp notification</li>
+              <li><strong className="text-foreground">Order number</strong>, which starts with V6 and appears after you pay</li>
               <li><strong className="text-foreground">Your name</strong> as provided during checkout</li>
               <li><strong className="text-foreground">Description of the issue</strong> — with photos if your enquiry relates to condition, damage, or returns</li>
               <li><strong className="text-foreground">Your preferred resolution</strong> — refund, replacement, or other</li>
@@ -139,7 +139,7 @@ export default function ContactPage() {
 
           <Section title="Data Protection Enquiries">
             <p>
-              For requests under the <strong className="text-foreground">Personal Data Protection Act 2010 (PDPA)</strong> — including data access, correction, or withdrawal of consent — please contact us via email with the subject line <strong className="text-foreground">“PDPA Data Request”</strong>. We will respond within <strong className="text-foreground">21 business days</strong> and may require identity verification before processing the request.
+              For requests under the <strong className="text-foreground">Personal Data Protection Act 2010 (PDPA)</strong> — including data access, correction, or withdrawal of consent — please contact us via email with the subject line <strong className="text-foreground">“PDPA Data Request”</strong>. We will respond within <strong className="text-foreground">21 days</strong> and may require identity verification before processing the request.
             </p>
             <p>
               See our <Link href="/privacy-policy" className="text-v6-accent hover:text-foreground transition-colors">Privacy Policy</Link> for full details on your data rights.

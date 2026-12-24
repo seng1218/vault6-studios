@@ -1,7 +1,5 @@
-import React from "react";
-import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { InfoPageTemplate } from "@/components/info-page-template";
+import { ChangeNotice, InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/return-policy",
@@ -9,110 +7,93 @@ export const metadata = pageMetadata({
   description: "When you can return an anime figure to Vault 6 Studios, how to ask, and how refunds work.",
 });
 
-const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
-  <div className="border-b border-foreground/10 pb-10 mb-10">
-    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
-  </div>
-);
-
 export default function ReturnPolicyPage() {
   return (
-    <InfoPageTemplate 
-      title="Returns" 
-      subtitle="Effective: 1 January 2025 · Jurisdiction: Malaysia"
+    <InfoPageTemplate
+      title="Returns"
+      subtitle={POLICIES_UPDATED}
       content={
         <>
-          <Section title="1. Overview">
-            <p>
-              This Return & Refund Policy is governed by the <strong className="text-foreground">Consumer Protection Act 1999 (Act 599)</strong> and the <strong className="text-foreground">E-Commerce Consumer Protection Guidelines</strong> issued by the Ministry of Domestic Trade & Cost of Living (KPDN), Malaysia.
-            </p>
-            <p>
-              By purchasing from Vault 6 Studios, you acknowledge and agree to the terms set out in this policy.
-            </p>
-          </Section>
+          <ChangeNotice />
 
-          <Section title="2. Eligibility for Returns">
-            <p>Returns are accepted under the following conditions only:</p>
-            <ul className="list-disc list-inside space-y-2 text-foreground/85">
-              <li>Item received is <strong className="text-foreground">damaged or defective</strong> due to transit or manufacturing fault.</li>
-              <li>Item received is <strong className="text-foreground">materially different</strong> from the product listing (e.g. wrong figure, wrong variant).</li>
-              <li>Item is <strong className="text-foreground">missing components</strong> that were explicitly stated as included in the listing.</li>
+          <Section title="1. When you can return a figure">
+            <p>You can return a figure for a full refund if:</p>
+            <ul>
+              <li>it arrived damaged, or it has a fault</li>
+              <li>it is not the figure you ordered, or it is not as its page described</li>
+              <li>a part that should be there is missing</li>
+              <li>it is not genuine</li>
             </ul>
-            <p className="text-foreground/85 text-sm mt-4">
-              Returns are <strong className="text-foreground">not accepted</strong> for change of mind, collector’s remorse, or minor cosmetic variations inherent to prize figure manufacturing tolerances.
-            </p>
+            <p>This covers new, preloved, in-stock and pre-order figures alike.</p>
           </Section>
 
-          <Section title="3. Return Window">
-            <p>
-              Return requests must be submitted within <strong className="text-foreground">7 calendar days</strong> from the date of delivery, in accordance with Section 14 of the Consumer Protection Act 1999.
-            </p>
-            <p>
-              Requests submitted after this window will not be entertained unless the defect is latent and could not reasonably have been discovered within the return period.      
-            </p>
-          </Section>
-
-          <Section title="4. Condition of Returned Items">
-            <p>All returned items must be:</p>
-            <ul className="list-disc list-inside space-y-2">
-              <li>In the <strong className="text-foreground">same condition as received</strong> — including all original packaging, accessories, and documentation.</li>
-              <li>Securely packed to prevent additional damage in transit.</li>
-              <li>Accompanied by <strong className="text-foreground">photographic evidence</strong> of the defect or discrepancy, submitted at the time of the return request.</li>      
-            </ul>
-            <p className="text-foreground/85 text-sm mt-4">
-              Items returned in a condition worse than received, or without original packaging, may be subject to partial refund or rejection at our discretion.
-            </p>
-          </Section>
-
-          <Section title="5. Non-Returnable Items">
-            <p>The following are strictly non-returnable:</p>
-            <ul className="list-disc list-inside space-y-2">
-              <li>Items listed as <strong className="text-foreground">Pre-Order</strong> — unless the item arrives damaged or incorrect.</li>
-              <li>Items where the original seal has been <strong className="text-foreground">broken by the buyer</strong> after receipt, unless the defect is internal.</li>
-              <li>Items purchased during <strong className="text-foreground">clearance or final-sale</strong> promotions, where explicitly marked as non-returnable.</li>
+          <Section title="2. When we can’t take one back">
+            <ul>
+              <li>You changed your mind. Pre-orders are different: you can cancel one within 14 days of ordering.</li>
+              <li>The wear or missing part was described on the figure’s page before you bought it.</li>
+              <li>
+                Tiny paint or finish differences that are normal for prize figures, or light wear to the outer box from
+                its journey.
+              </li>
+              <li>The damage happened after the figure reached you.</li>
             </ul>
           </Section>
 
-          <Section title="6. How to Request a Return">
-            <p>To initiate a return:</p>
-            <ol className="list-decimal list-inside space-y-3">
-              <li>Contact us via WhatsApp within the 7-day window.</li>
-              <li>Provide your <strong className="text-foreground">order reference</strong>, photos of the defective or incorrect item, and a brief description of the issue.</li>       
-              <li>Await confirmation. We will respond within <strong className="text-foreground">2 business days</strong>.</li>
-              <li>If approved, ship the item back to the address provided. <strong className="text-foreground">Return shipping cost</strong> is borne by the buyer unless the fault is ours.</li>
+          <Section title="3. How long you have">
+            <p>
+              Please tell us within <strong>7 days</strong> of delivery. If a fault could not be seen in that time, tell
+              us as soon as you find it.
+            </p>
+            <p>
+              Opening a sealed box does not stop you from returning a figure with a fault inside. Your rights under the
+              Consumer Protection Act 1999 may last longer than 7 days, and this policy does not take them away.
+            </p>
+          </Section>
+
+          <Section title="4. How to ask">
+            <ol>
+              <li>
+                Message us on WhatsApp or by email. Both are on our <TextLink href="/contact">contact page</TextLink>.
+              </li>
+              <li>Send your order number, photos of the problem and a short note about what is wrong.</li>
+              <li>We aim to reply within 2 days.</li>
+              <li>
+                If we agree the return, we tell you where to send it. Please pack it well, with its box and every part.
+              </li>
             </ol>
-          </Section>
-
-          <Section title="7. Refunds">
-            <p>Upon receipt and inspection of the returned item:</p>
-            <ul className="list-disc list-inside space-y-2">
-              <li>Approved refunds will be processed within <strong className="text-foreground">7–14 business days</strong>.</li>
-              <li>Refunds are issued via the <strong className="text-foreground">original payment method</strong> (bank transfer, e-wallet, or platform credit).</li>
-              <li>Original shipping fees are non-refundable unless the return is due to our error.</li>
-            </ul>
-          </Section>
-
-          <Section title="8. Exchanges">
             <p>
-              We do not offer direct exchanges. If your return is approved, a <strong className="text-foreground">full refund</strong> will be issued and you may place a new order for the correct item, subject to stock availability.
+              Please keep the figure, its box and the packaging until we have replied. Do not send anything back before
+              then.
             </p>
           </Section>
 
-          <Section title="9. Governing Law">
+          <Section title="5. Who pays for the return">
             <p>
-              This policy is subject to and construed in accordance with the laws of <strong className="text-foreground">Malaysia</strong>. Any disputes shall be resolved under the jurisdiction of the Malaysian courts, with reference to:
+              We pay for the return when the fault is ours. That includes a wrong or incomplete figure, a fault, and
+              damage that happened on the way to you.
             </p>
-            <ul className="list-disc list-inside space-y-2">
-              <li>Consumer Protection Act 1999 (Act 599)</li>
-              <li>Sale of Goods Act 1957 (Act 382)</li>
-              <li>Electronic Commerce Act 2006 (Act 658)</li>
-            </ul>
           </Section>
 
-          <Section title="10. Contact">
+          <Section title="6. Your refund">
+            <ul>
+              <li>We check the figure when it reaches us, and start your refund within 14 days of getting it back.</li>
+              <li>You get back what you paid for the figure and its original delivery.</li>
+              <li>
+                The money goes back the way you paid. Your bank or e-wallet may need another 3 to 10 working days to show
+                it.
+              </li>
+              <li>If the figure comes back in a worse state than it reached you, we may refund less.</li>
+            </ul>
             <p>
-              For all return and refund enquiries, please visit our <Link href="/contact" className="text-v6-accent hover:text-foreground transition-colors">Contact Us</Link> page.      
+              We don’t do direct swaps, because we often have only one of each figure. We refund you, and you can order
+              another.
+            </p>
+          </Section>
+
+          <Section title="7. Late or cancelled orders">
+            <p>
+              If we can’t post your order in the time we promised, you can choose a full refund instead of waiting. See
+              sections 6 to 8 of our <TextLink href="/terms">terms</TextLink>.
             </p>
           </Section>
         </>
