@@ -102,7 +102,7 @@ function PhotoStage({ figure: f }: { figure: Figure }) {
         )}
       </section>
       <section className="gutter" style={{ paddingTop: 22, paddingBottom: 22, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px 32px" }}>
-        <p style={{ flex: "1 1 280px" }}>{f.photos.length > 0 ? "Our own photos of the one you’ll get." : "Photos are on their way."}</p>
+        <p style={{ flex: "1 1 280px" }}>{f.photos.length > 0 ? (f.sold || f.stock !== 1 || f.preorder ? "We took these photos ourselves." : "Our own photos of the one you’ll get.") : "Photos are on their way."}</p>
         {f.photos.length > 1 && (
           <div role="group" aria-label="Photos" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {f.photos.map((src, i) => (

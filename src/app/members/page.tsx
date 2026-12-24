@@ -24,7 +24,7 @@ export default async function MembersPage() {
             <h1 className="text-6xl md:text-8xl leading-[.92]">
               Other people’s shelves
             </h1>
-            <p className="text-sm md:text-sm font-bold opacity-85 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base opacity-85 max-w-2xl mx-auto leading-relaxed">
               Members who’ve chosen to share their collection.
             </p>
           </div>

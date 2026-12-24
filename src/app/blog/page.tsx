@@ -30,7 +30,7 @@ export default function BlogPage() {
             <h1 className="text-6xl md:text-8xl leading-[.92]">
               Notes from the cabinet
             </h1>
-            <p className="text-sm md:text-sm font-bold opacity-85 max-w-lg leading-relaxed">
+            <p className="text-base opacity-85 max-w-lg leading-relaxed">
               {"How to spot a fake, what a fair price looks like, and how to look after her once she’s home."}
             </p>
           </div>
