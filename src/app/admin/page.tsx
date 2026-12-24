@@ -115,21 +115,37 @@ export default function AdminPage() {
     }
   };
 
-  const handleLogout = async () => {
-    await logoutAdmin();
+  const clearSession = () => {
     setIsAuthorized(false);
     setFigures([]);
+    setOrders([]);
+    setMembers([]);
+    setTotpSetupInfo(null);
+    setTotpCode("");
+  };
+
+  const handleLogout = async () => {
+    await logoutAdmin();
+    clearSession();
   };
 
   const handleSetupTOTP = async () => {
     const info = await setupTOTP();
+    if (!info) {
+      setStatus({ type: 'error', msg: "Admin session expired. Please sign in again." });
+      return;
+    }
     setTotpSetupInfo(info);
     setTotpConfigured(true);
   };
 
   const handleDisableTOTP = async () => {
     if (!confirm("Disable authenticator? Admin login will only require the OMNI-KEY.")) return;
-    await disableTOTP();
+    const res = await disableTOTP();
+    if (!res.success) {
+      setStatus({ type: 'error', msg: res.error || "Failed to disable authenticator." });
+      return;
+    }
     setTotpConfigured(false);
     setTotpSetupInfo(null);
     setStatus({ type: 'success', msg: "Authenticator disabled." });
@@ -138,6 +154,12 @@ export default function AdminPage() {
   const loadData = async () => {
     setLoading(true);
     setDbError(null);
+    if (!(await checkAdminAuth())) {
+      clearSession();
+      setAuthError("Session expired. Please sign in again.");
+      setLoading(false);
+      return;
+    }
     const [artRes, setRes, ordRes, totpEnabled, membersRes] = await Promise.all([
       fetchArtifacts(),
       getSettings(),
@@ -170,6 +192,8 @@ export default function AdminPage() {
     if (res.success) {
       setStatus({ type: 'success', msg: "Figure inventory seeded." });
       loadData();
+    } else {
+      setStatus({ type: 'error', msg: res.error || "Seeding failed." });
     }
   };
 
@@ -307,6 +331,8 @@ export default function AdminPage() {
     if (res.success) {
       setStatus({ type: 'success', msg: "Figure purged." });
       loadData();
+    } else {
+      setStatus({ type: 'error', msg: res.error || "Purge failed." });
     }
   };
 
@@ -329,7 +355,7 @@ export default function AdminPage() {
       refreshSettings();
       loadData();
     } else {
-      setStatus({ type: 'error', msg: "Failed to restore defaults. Check database connection." });
+      setStatus({ type: 'error', msg: res.error || "Failed to restore defaults. Check database connection." });
     }
   };
 

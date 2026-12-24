@@ -2,6 +2,8 @@
 
 import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { checkAdminAuth } from "@/app/actions/auth-actions";
+import { ADMIN_DENIED } from "@/lib/admin-denied";
 
 export async function getSettings() {
   try {
@@ -19,7 +21,8 @@ export async function getSettings() {
   }
 }
 
-export async function updateSetting(key: string, value: string) {
+export async function updateSetting(key: string, value: string): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     await db.siteSetting.upsert({
@@ -35,7 +38,8 @@ export async function updateSetting(key: string, value: string) {
   }
 }
 
-export async function seedDefaultSettings() {
+export async function seedDefaultSettings(): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   const defaults = [
     { key: "hero_title", value: "Vault 6" },
     { key: "hero_subtitle", value: "Studios" },
@@ -55,6 +59,6 @@ export async function seedDefaultSettings() {
     return { success: true };
   } catch (error) {
     console.error("Seeding Error:", error);
-    return { success: false };
+    return { success: false, error: "Failed to seed data." };
   }
 }

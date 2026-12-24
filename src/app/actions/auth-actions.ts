@@ -3,6 +3,7 @@
 import { createHmac } from "node:crypto";
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
+import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { verifyTOTP, generateTOTPSecret, getOtpAuthUri } from "@/lib/totp";
 
 const ADMIN_KEY = process.env.ADMIN_OMNI_KEY ?? "";
@@ -23,10 +24,12 @@ async function readTOTPSecret(): Promise<string | null> {
 }
 
 export async function isTOTPConfigured(): Promise<boolean> {
+  if (!(await checkAdminAuth())) return false;
   return (await readTOTPSecret()) !== null;
 }
 
-export async function setupTOTP(): Promise<{ secret: string; uri: string }> {
+export async function setupTOTP(): Promise<{ secret: string; uri: string } | null> {
+  if (!(await checkAdminAuth())) return null;
   const secret = generateTOTPSecret();
   const db = await getPrisma();
   await db.siteSetting.upsert({
@@ -37,11 +40,16 @@ export async function setupTOTP(): Promise<{ secret: string; uri: string }> {
   return { secret, uri: getOtpAuthUri(secret) };
 }
 
-export async function disableTOTP(): Promise<void> {
+export async function disableTOTP(): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
-    await db.siteSetting.delete({ where: { key: "totp_secret" } });
-  } catch {}
+    await db.siteSetting.deleteMany({ where: { key: "totp_secret" } });
+    return { success: true };
+  } catch (error) {
+    console.error("Disable TOTP Error:", error);
+    return { success: false, error: "Failed to disable authenticator." };
+  }
 }
 
 export async function verifyOmniKey(key: string, totpCode?: string) {

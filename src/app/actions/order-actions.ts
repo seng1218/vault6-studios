@@ -2,6 +2,8 @@
 
 import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { checkAdminAuth } from "@/app/actions/auth-actions";
+import { ADMIN_DENIED } from "@/lib/admin-denied";
 
 export async function createOrder(orderData: {
   customerName: string;
@@ -21,6 +23,7 @@ export async function createOrder(orderData: {
     quantity: number;
   }[];
 }) {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     const orderNumber = `V6-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
@@ -62,6 +65,7 @@ export async function createOrder(orderData: {
 }
 
 export async function fetchOrders() {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     const orders = await db.order.findMany({
@@ -75,7 +79,8 @@ export async function fetchOrders() {
   }
 }
 
-export async function deleteOrder(id: string) {
+export async function deleteOrder(id: string): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     // Delete items first since cascade might not be set in SQLite/D1 schema

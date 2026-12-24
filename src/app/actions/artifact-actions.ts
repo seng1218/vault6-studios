@@ -2,6 +2,8 @@
 
 import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { checkAdminAuth } from "@/app/actions/auth-actions";
+import { ADMIN_DENIED } from "@/lib/admin-denied";
 
 export async function fetchArtifacts() {
   try {
@@ -31,6 +33,7 @@ export async function fetchArtifactById(id: string) {
 }
 
 export async function createArtifact(data: any) {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     const artifact = await db.artifact.create({
@@ -60,6 +63,7 @@ export async function createArtifact(data: any) {
 }
 
 export async function updateArtifact(id: string, data: any) {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     const artifact = await db.artifact.update({
@@ -89,7 +93,8 @@ export async function updateArtifact(id: string, data: any) {
   }
 }
 
-export async function deleteArtifact(id: string) {
+export async function deleteArtifact(id: string): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   try {
     const db = await getPrisma();
     await db.artifact.delete({
@@ -103,7 +108,8 @@ export async function deleteArtifact(id: string) {
   }
 }
 
-export async function seedInitialData() {
+export async function seedInitialData(): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
   const initialArtifacts = [
     { id: "V6-001", name: "Krypton Legacy", series: "ORIGINS", category: "HEAD SCULPT", price: "$35", status: "AVAILABLE", scale: "1/6", material: "RESIN" },
     { id: "V6-002", name: "Detective Samurai", series: "NEO-NOIR", category: "HEAD SCULPT", price: "$38", status: "LIMITED", scale: "1/6", material: "PRO-POLY" },
@@ -139,6 +145,6 @@ export async function seedInitialData() {
     return { success: true };
   } catch (error) {
     console.error("Seeding Error:", error);
-    return { success: false };
+    return { success: false, error: "Failed to seed data." };
   }
 }

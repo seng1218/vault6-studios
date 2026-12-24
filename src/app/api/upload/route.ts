@@ -1,7 +1,12 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
+import { checkAdminAuth } from "@/app/actions/auth-actions";
 
 export async function POST(request: Request) {
+  if (!(await checkAdminAuth())) {
+    return NextResponse.json({ error: "Admin session expired. Please sign in again." }, { status: 401 });
+  }
+
   try {
     const { env } = await getCloudflareContext({ async: true });
     const bucket = (env as any).R2_BUCKET;

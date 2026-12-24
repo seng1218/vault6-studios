@@ -2,8 +2,13 @@ import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { PrismaClient } from "@prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
+import { checkAdminAuth } from "@/app/actions/auth-actions";
 
 export async function GET() {
+  if (!(await checkAdminAuth())) {
+    return NextResponse.json({ error: "Admin session expired. Please sign in again." }, { status: 401 });
+  }
+
   const diagnostics: Record<string, any> = {};
   try {
     diagnostics.step = "getCloudflareContext";
