@@ -6,6 +6,7 @@ import { useCart } from "@/components/cart-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
+import { festivalOn } from "@/lib/festivals";
 
 function ReturnContent() {
   const searchParams = useSearchParams();
@@ -22,6 +23,7 @@ function ReturnContent() {
 
   const isSuccess = status === "00";
   const isPending = status === "22";
+  const festival = isSuccess ? festivalOn(new Date()) : null;
 
   useEffect(() => {
     if (isSuccess) clearCart();
@@ -39,6 +41,7 @@ function ReturnContent() {
       <div className="gutter fill" style={{ paddingTop: 30, paddingBottom: 70 }}>
         <h1 className="display big-title">{title}</h1>
         <p role="status" style={{ margin: "20px 0", maxWidth: "34em", fontSize: 19 }}>{message}</p>
+        {festival && <p className="note" style={{ fontSize: 21 }}>{festival.hello} She’ll be packed by hand.</p>}
         {orderId && (
           <dl className="facts" style={{ maxWidth: 640, margin: "34px 0" }}>
             <div><dt>Order number</dt><dd className="display">{orderId}</dd></div>

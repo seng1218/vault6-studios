@@ -4,6 +4,7 @@ import { GashaponMachine } from "@/components/gashapon-machine";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { gashaponLineup, toFigure } from "@/lib/figures";
+import { festivalOn } from "@/lib/festivals";
 
 // The gashapon only holds ready-stock figures, so it is built on every visit
 export const dynamic = "force-dynamic";
@@ -70,7 +71,7 @@ export default async function Home() {
     <main className="shop">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
       <Header />
-      <GashaponMachine figures={gashaponLineup((res.data ?? []).map(toFigure))} />
+      <GashaponMachine figures={gashaponLineup((res.data ?? []).map(toFigure))} festival={festivalOn(new Date())} />
       <Footer />
     </main>
   );

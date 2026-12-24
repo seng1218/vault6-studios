@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LIFT, calm, useCart } from "@/components/cart-provider";
+import type { Festival } from "@/lib/festivals";
 import { useCurrency } from "@/components/currency-provider";
 import { conditionText, shelfHeight, type Figure } from "@/lib/figures";
 
@@ -120,7 +121,7 @@ function buildShuffledDeck(length: number, avoidIndex: number | null): number[] 
   return deck;
 }
 
-export function GashaponMachine({ figures }: { figures: Figure[] }) {
+export function GashaponMachine({ figures, festival = null }: { figures: Figure[]; festival?: Festival | null }) {
   const router = useRouter();
   const { takeHome } = useCart();
   const { formatPrice } = useCurrency();
@@ -294,12 +295,14 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
   return (
     <>
       <section className="gasha" aria-label="Mystery gashapon machine" onKeyDown={onStageKey}>
-        <p className="gasha-season gutter" data-away={spotlightActive}>
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
-          </svg>
-          <span>Christmas edition · Ready stock only</span>
-        </p>
+        {festival && (
+          <p className="gasha-season gutter" data-away={spotlightActive}>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+            </svg>
+            <span className="note"><span>{festival.hello}</span> <span>{festival.line}</span></span>
+          </p>
+        )}
         <h1 className="display gutter" data-away={spotlightActive}>
           <span>Can’t choose?</span>
           <span>Turn the dial.</span>
