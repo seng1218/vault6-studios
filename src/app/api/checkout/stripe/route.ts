@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
     const origin = siteOrigin(req);
     const stripe = new Stripe(secretKey, { httpClient: Stripe.createFetchHttpClient() });
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: singapore ? ["card", "paynow", "grabpay"] : ["card"],
+      // No payment_method_types: Stripe offers what is switched on in its dashboard. Naming a
+      // method the account cannot use (PayNow needs a Singapore business) fails the whole checkout.
       line_items: lineItems,
       mode: "payment",
       expires_at: Math.floor(Date.now() / 1000) + PAYMENT_WINDOW_MINUTES * 60,
@@ -49,6 +50,11 @@ export async function POST(req: NextRequest) {
     }
     console.error("[checkout/stripe]", error);
     if (orderNumber) await failOrder(orderNumber).catch((e) => console.error("[checkout/stripe] failOrder", e));
-    return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    // Code only: Stripe's full message can contain account details
+    const reason = error instanceof Stripe.errors.StripeError ? [error.code ?? error.type, error.param].filter(Boolean).join(" ") : "";
+    return NextResponse.json(
+      { error: `Could not start the payment. Please try again.${reason ? ` (Stripe: ${reason})` : ""}` },
+      { status: 500 }
+    );
   }
 }
