@@ -11,6 +11,9 @@ type Phase = "idle" | "down" | "grip" | "up" | "won" | "gone";
 
 const STAGE = 680; // matches .claw-stage
 const REST = 36; // cable length when the claw waits at the top
+// The machine is never narrower than this: a phone sees part of it. Worked out by the browser, so
+// nothing moves when the page wakes up.
+const INNER = "max(100cqw, 1120px)";
 
 export function ClawMachine({ figures }: { figures: Figure[] }) {
   const router = useRouter();
@@ -55,17 +58,17 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
   };
   const count = figures.length;
   const chosen = figures[pick];
-  const inner = Math.max(width, 1120);
   const phone = width < 760;
   const gap = count > 1 ? Math.min(0.121, 0.847 / (count - 1)) : 0;
-  const x = (k: number) => inner * (0.5 + (k - (count - 1) / 2) * gap);
+  /** Where a box stands, as a share of the machine's width */
+  const x = (k: number) => 0.5 + (k - (count - 1) / 2) * gap;
   const floor = (k: number) => (k % 2 ? 134 : 96);
   const low = phase === "down" || phase === "grip";
   const gone = phase === "gone";
   const held = phase === "up" || phase === "won" || gone;
   const reach = STAGE - floor(pick) - size(chosen).h - 110;
-  const carry = held && !phone ? inner * 0.74 : x(pick);
-  const pan = Math.min(0, Math.max(width - inner, width / 2 - carry));
+  const carry = held && !phone ? 0.74 : x(pick);
+  const pan = `min(0px, max(100cqw - ${INNER}, 50cqw - ${carry} * ${INNER}))`;
   const cable = low ? reach : gone ? 0 : REST;
   const open = phase === "idle" ? 12 : phase === "down" ? 16 : -4;
 
@@ -106,8 +109,8 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
         <div className="claw-stage" ref={stage}>
           <div className="claw-floor" />
           <div className="claw-rail" />
-          <div className="claw-pan" style={{ width: inner, transform: `translateX(${pan}px)` }}>
-            <div className="claw-light" style={{ left: carry }} />
+          <div className="claw-pan" style={{ width: INNER, transform: `translateX(${pan})` }}>
+            <div className="claw-light" style={{ left: `${carry * 100}%` }} />
             {figures.map((f, k) => {
               const { w, h } = size(f);
               const lifted = held && k === pick;
@@ -119,8 +122,8 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
                   aria-label={`Pick ${f.name}`}
                   onClick={() => play(k)}
                   style={{
-                    bottom: floor(k), left: x(k) - w / 2, width: w, height: h, zIndex: lifted ? 6 : k % 2 ? 1 : 3,
-                    transform: lifted ? `translate(${carry - x(k)}px, ${REST - reach - (gone ? STAGE : 0)}px)` : undefined,
+                    bottom: floor(k), left: `calc(${x(k) * 100}% - ${w / 2}px)`, width: w, height: h, zIndex: lifted ? 6 : k % 2 ? 1 : 3,
+                    transform: lifted ? `translate(calc(${carry - x(k)} * ${INNER}), ${REST - reach - (gone ? STAGE : 0)}px)` : undefined,
                     transition: gone ? `transform ${LIFT}ms ease-in` : undefined,
                   }}
                 >
@@ -133,7 +136,7 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
                 </button>
               );
             })}
-            <div className="claw-arm" style={{ left: carry }} aria-hidden="true">
+            <div className="claw-arm" style={{ left: `${carry * 100}%` }} aria-hidden="true">
               <div className="cart" />
               <div className="cable" style={{ height: cable }} />
               <div className="hand" style={{ transform: `translateY(${gone ? REST - STAGE : cable}px)`, transition: gone ? `transform ${LIFT}ms ease-in` : undefined }}><ClawHand open={open} /></div>
