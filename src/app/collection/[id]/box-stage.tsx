@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useRef, useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import { BOX_SIDES, type Figure } from "@/lib/figures";
 
 /** As large as the screen allows: long names shrink to stay on one line. */
@@ -13,7 +13,7 @@ type Side = keyof typeof VIEWS;
 const RAD = Math.PI / 180;
 
 /** Her real box on a turntable. Drag it, or use the buttons. */
-export function BoxStage({ figure: f }: { figure: Figure }) {
+export function BoxStage({ figure: f, leaving }: { figure: Figure; leaving: boolean }) {
   const [[rx, ry], setTurn] = useState<readonly [number, number]>([-10, -34]);
   const [side, setSide] = useState<Side | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -41,7 +41,7 @@ export function BoxStage({ figure: f }: { figure: Figure }) {
 
   return (
     <>
-      <section className="stage">
+      <section className="stage" data-leaving={leaving}>
         <h1 className="display" style={{ fontSize: nameSize(f.name) }}>{f.name}</h1>
         <div className="stage-beam" />
         <div className="disc" style={{ opacity: Math.abs(rx) > 26 ? 0 : 1 }} />
@@ -58,6 +58,8 @@ export function BoxStage({ figure: f }: { figure: Figure }) {
           onPointerUp={drop}
           onPointerCancel={drop}
         >
+          <ViewTransition name={`box-${f.id}`} share="box" default="none">
+          <div className="box-frame" data-box={f.id} style={{ width: W, height: H, marginLeft: -W / 2, marginTop: -H / 2 }}>
           <div className="spin" style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)`, transition: dragging ? "none" : "transform .8s cubic-bezier(.3,.9,.3,1)" }}>
             {faces.map((face) => (
               <div key={face.alt} className="face" role="img" aria-label={face.alt} style={{ width: face.w, height: face.h, marginLeft: -face.w / 2, marginTop: -face.h / 2, transform: `${face.turn} translateZ(${face.out}px)` }}>
@@ -66,6 +68,8 @@ export function BoxStage({ figure: f }: { figure: Figure }) {
               </div>
             ))}
           </div>
+          </div>
+          </ViewTransition>
         </div>
       </section>
       <section className="gutter" style={{ paddingTop: 22, paddingBottom: 22, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px 32px" }}>

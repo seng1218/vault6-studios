@@ -7,7 +7,7 @@ import { useCart } from "@/components/cart-provider";
 
 export function Header() {
   const path = usePathname();
-  const { totalItems } = useCart();
+  const { totalItems, justAdded } = useCart();
   const [isMember, setIsMember] = React.useState(false);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the cookie can only be read in the browser
@@ -26,7 +26,7 @@ export function Header() {
       <Link prefetch={false} href="/" className="display">Vault 6 Studios</Link>
       <nav aria-label="Main" className="site-nav">
         {links.map(({ name, href }) => (
-          <Link prefetch={false} key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>
+          <Link prefetch={false} key={href} href={href} aria-current={path === href ? "page" : undefined} data-added={href === "/checkout" && justAdded}>{name}</Link>
         ))}
       </nav>
     </header>

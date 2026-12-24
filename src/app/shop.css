@@ -10,6 +10,8 @@
   .text-link { display: inline-block; padding: 6px 0; text-decoration: underline; text-underline-offset: 5px; }
   .text-link:hover, .site-nav a:hover { color: #fff; }
 
+  .btn, .btn-line, .chip { transition: translate .09s ease-out, box-shadow .09s ease-out; }
+  .btn:active:not(:disabled), .btn-line:active, .chip:active { translate: 0 3px; box-shadow: inset 0 3px 5px rgba(20, 0, 6, .45); }
   .btn, .btn-line { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 4px; cursor: pointer; text-align: center; }
   .btn { background: var(--foreground); color: #2a0710; font-weight: 700; padding: 0 24px; }
   .btn:hover { background: #fff; }
@@ -30,6 +32,7 @@
   .site-nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.2vw, 32px); font-size: 16px; }
   .site-nav a { padding: 12px 0; }
   .site-head .site-nav a[aria-current="page"] { box-shadow: inset 0 -9px 0 -8px var(--foreground); }
+  .site-nav a[data-added="true"] { animation: added .48s ease-out; }
   .site-foot { background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .2); padding-top: 34px; padding-bottom: 40px; font-size: 16px; line-height: 1.55; }
   .site-foot .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 48px; }
 
@@ -83,7 +86,12 @@
   .standing .front { position: relative; display: block; width: 100%; height: 100%; }
   .standing .edge { position: absolute; top: 0; left: 100%; width: 66px; height: 100%; transform-origin: left; transform: rotateY(90deg); overflow: hidden; background: #0c0206; }
   .standing .edge img { position: absolute; right: 0; top: 0; height: 100%; width: 220px; max-width: none; opacity: .42; }
-  .standing:hover, .standing:focus-visible { transform: translateZ(80px) rotateY(0deg); }
+  .glow { opacity: 0; transition: opacity .3s ease-out; }
+  .cell { transition: opacity .3s ease-out; }
+  .cabinet[data-dark="true"] .cell:not([data-chosen="true"]) { opacity: .22; }
+  .cell[data-chosen="true"] .glow, .cell:focus-within .glow, .cell:active .glow { opacity: .8; }
+  @media (hover: hover) { .cell:hover .glow { opacity: .8; } }
+  .cell[data-chosen="true"] .standing, .cell:active .standing, .standing:hover, .standing:focus-visible { transform: translateZ(80px) rotateY(0deg); }
   .standing-photo { display: block; height: 236px; aspect-ratio: 3 / 4; border: 7px solid var(--foreground); border-bottom-width: 20px; box-shadow: 0 0 30px rgba(20, 0, 6, .5); }
   .standing-photo img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -95,9 +103,10 @@
   .disc::before, .disc::after { content: ""; position: absolute; left: -250px; width: 500px; height: 92px; border-radius: 50%; }
   .disc::before { top: 136px; background: #050102; }
   .disc::after { top: 122px; background: radial-gradient(closest-side, #0c0406 55%, #38262a 96%, #7d6468); }
-  .turntable { position: absolute; inset: 0; perspective: 1500px; cursor: grab; touch-action: pan-y; user-select: none; }
+  .turntable { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; user-select: none; }
   .turntable:active { cursor: grabbing; }
-  .spin { position: absolute; left: 50%; top: 63%; width: 0; height: 0; transform-style: preserve-3d; }
+  .box-frame { position: absolute; left: 50%; top: 63%; perspective: 1500px; perspective-origin: 50% calc(50% - 75px); }
+  .spin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
   .face { position: absolute; left: 50%; top: 50%; overflow: hidden; backface-visibility: hidden; background: #b9b4b6; }
   .face img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
   .face span { position: absolute; inset: 0; background: #14020a; }
@@ -111,8 +120,38 @@
   .facts dd { margin-top: 2px; font-size: 27px; line-height: 1.05; overflow-wrap: break-word; }
   @media (max-width: 760px) { .spin, .disc { scale: .8; } }
 
+  /* The house lights are down when her page opens, then her spotlight warms up */
+  .stage::before { content: ""; position: absolute; inset: 0; background: #0c0206; opacity: 0; animation: lights .8s ease-out; }
+  .stage-beam { animation: warm .8s ease-out both; }
+  .stage h1 { animation: warm .5s ease-out .3s both; }
+  .stage[data-leaving="true"] .stage-photo, .stage[data-leaving="true"] .box-frame { transform: translateY(-760px); transition: transform .48s cubic-bezier(.5, 0, .8, .5); }
+
   /* Checkout */
   .cart-shelf { height: 290px; display: flex; align-items: flex-end; overflow: clip; overflow-clip-margin: 20px; }
   .cart-shelf > div { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
   .cart-shelf img { position: relative; max-height: 208px; max-width: 88%; width: auto; height: auto; box-shadow: 0 0 44px rgba(20, 0, 6, .55); }
+}
+
+@keyframes lights { from { opacity: .85; } }
+@keyframes warm { from { opacity: 0; } }
+@keyframes added { 40% { translate: 0 -5px; color: #fff; } }
+
+/* Her box travels between the cabinet and her page while everything else goes dark.
+   Clicks still work while it moves. */
+::view-transition { background: #14020a; pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: house-down .22s ease-out both; }
+::view-transition-new(root) { animation: warm .3s ease-out .12s both; }
+::view-transition-group(.box) { animation-duration: .46s; animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
+::view-transition-old(.box), ::view-transition-new(.box) { animation-duration: .3s; animation-delay: .08s; height: 100%; object-fit: contain; }
+/* In our photos the box fills about three quarters of the height, so the two line up as one fades into the other */
+::view-transition-old(.opening), ::view-transition-new(.opening), ::view-transition-old(.closing), ::view-transition-new(.closing) { mix-blend-mode: normal; }
+::view-transition-new(.opening) { animation: warm .3s ease-out .1s both; }
+::view-transition-old(.closing) { animation: house-down .2s ease-out .1s both; }
+::view-transition-old(.opening) { animation: fit .46s cubic-bezier(.3, .8, .3, 1) both; }
+::view-transition-new(.closing) { animation: warm .2s ease-out both, fit .46s cubic-bezier(.3, .8, .3, 1) reverse both; }
+@keyframes fit { to { scale: .72; translate: 0 4%; } }
+@keyframes house-down { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

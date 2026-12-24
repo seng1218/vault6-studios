@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCart } from "@/components/cart-provider";
+import { LIFT, calm, useCart } from "@/components/cart-provider";
 import { useCurrency } from "@/components/currency-provider";
 import { shelfHeight, type Figure } from "@/lib/figures";
 
-type Phase = "idle" | "down" | "grip" | "up" | "won";
+type Phase = "idle" | "down" | "grip" | "up" | "won" | "gone";
 
 const STAGE = 680; // matches .claw-stage
 const REST = 36; // cable length when the claw waits at the top
-
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function ClawMachine({ figures }: { figures: Figure[] }) {
   const router = useRouter();
@@ -63,11 +61,12 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
   const x = (k: number) => inner * (0.5 + (k - (count - 1) / 2) * gap);
   const floor = (k: number) => (k % 2 ? 134 : 96);
   const low = phase === "down" || phase === "grip";
-  const held = phase === "up" || phase === "won";
+  const gone = phase === "gone";
+  const held = phase === "up" || phase === "won" || gone;
   const reach = STAGE - floor(pick) - size(chosen).h - 110;
   const carry = held && !phone ? inner * 0.74 : x(pick);
   const pan = Math.min(0, Math.max(width - inner, width / 2 - carry));
-  const cable = low ? reach : REST;
+  const cable = low ? reach : gone ? 0 : REST;
   const open = phase === "idle" ? 12 : phase === "down" ? 16 : -4;
 
   const play = (k: number) => {
@@ -87,11 +86,15 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
     if (phase === "idle") setPick(Math.max(0, Math.min(count - 1, pick + by)));
   };
   const take = () => {
+    if (phase !== "won") return;
     takeHome({ id: chosen.id, deploymentId: chosen.code, name: chosen.name, price: chosen.price });
-    router.push("/checkout");
+    if (calm()) return router.push("/checkout");
+    // The claw carries her out of the machine before the cart opens
+    setPhase("gone");
+    timers.current.push(setTimeout(() => router.push("/checkout"), LIFT));
   };
 
-  const vars = { "--move": held ? ".95s" : ".4s", "--drop": held ? ".95s" : ".8s" } as React.CSSProperties;
+  const vars = { "--move": held ? ".95s" : ".4s", "--drop": gone ? `${LIFT}ms` : held ? ".95s" : ".8s" } as React.CSSProperties;
 
   return (
     <>
@@ -117,13 +120,14 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
                   onClick={() => play(k)}
                   style={{
                     bottom: floor(k), left: x(k) - w / 2, width: w, height: h, zIndex: lifted ? 6 : k % 2 ? 1 : 3,
-                    transform: lifted ? `translate(${carry - x(k)}px, ${REST - reach}px)` : undefined,
+                    transform: lifted ? `translate(${carry - x(k)}px, ${REST - reach - (gone ? STAGE : 0)}px)` : undefined,
+                    transition: gone ? `transform ${LIFT}ms ease-in` : undefined,
                   }}
                 >
                   {/* eslint-disable @next/next/no-img-element */}
                   <span className="mirror" style={{ opacity: lifted ? 0 : 0.2 }}><img src={f.box!.src} alt="" style={{ height: h }} /></span>
                   <span className="edge"><img src={f.box!.src} alt="" /></span>
-                  <img className="front" src={f.box!.src} alt="" />
+                  <ViewTransition name={`box-${f.id}`} share="box" default="none"><img className="front" src={f.box!.src} alt="" /></ViewTransition>
                   <span className="dark" style={{ opacity: k === pick ? 0 : 0.4 }} />
                   {/* eslint-enable @next/next/no-img-element */}
                 </button>
@@ -132,10 +136,10 @@ export function ClawMachine({ figures }: { figures: Figure[] }) {
             <div className="claw-arm" style={{ left: carry }} aria-hidden="true">
               <div className="cart" />
               <div className="cable" style={{ height: cable }} />
-              <div className="hand" style={{ transform: `translateY(${cable}px)` }}><ClawHand open={open} /></div>
+              <div className="hand" style={{ transform: `translateY(${gone ? REST - STAGE : cable}px)`, transition: gone ? `transform ${LIFT}ms ease-in` : undefined }}><ClawHand open={open} /></div>
             </div>
           </div>
-          {phase === "won" && (
+          {(phase === "won" || gone) && (
             <div className="claw-card" role="status" tabIndex={-1} ref={card}>
               <p className="display" style={{ fontSize: "clamp(40px,4.6vw,58px)", lineHeight: 0.95 }}>{chosen.name}</p>
               <p style={{ margin: "4px 0 14px" }}>{chosen.series}</p>

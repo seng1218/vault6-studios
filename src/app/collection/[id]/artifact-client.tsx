@@ -1,13 +1,14 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { useCart } from "@/components/cart-provider";
+import { LIFT, calm, useCart } from "@/components/cart-provider";
 import { useCurrency } from "@/components/currency-provider";
+import { useWayBack } from "@/lib/cabinet-view";
 import { askLink, BOX_SIDES, conditionText, type Figure } from "@/lib/figures";
 import { BoxStage, nameSize } from "./box-stage";
 
@@ -25,9 +26,18 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
   const her = f.version === "set of two" ? "them" : "her";
   const sealed = f.condition === "MISB", opened = f.condition === "BIB";
 
+  const cameFromCabinet = useWayBack();
+  const [leaving, setLeaving] = useState(false);
+
   const take = () => {
+    if (leaving) return;
+    const lift = !inCart && !calm();
     takeHome({ id: f.id, deploymentId: f.code, name: f.name, price: f.price });
-    router.push("/checkout");
+    if (!lift) return router.push("/checkout");
+    // Her box leaves the light before the cart opens
+    setLeaving(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => router.push("/checkout"), LIFT);
   };
 
   const facts = [
@@ -42,7 +52,7 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
   return (
     <main className="shop">
       <Header />
-      {BOX_SIDES[f.code] && f.box ? <BoxStage figure={f} /> : <PhotoStage figure={f} />}
+      {BOX_SIDES[f.code] && f.box ? <BoxStage figure={f} leaving={leaving} /> : <PhotoStage figure={f} leaving={leaving} />}
 
       <section className="gutter" style={{ background: "var(--v6-wine)", paddingTop: 34, paddingBottom: 42, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "24px 56px" }}>
         {f.note && <p className="note" style={{ fontSize: 25, lineHeight: 1.45, flex: "1.2 1 300px", maxWidth: "17em" }}>{f.note}</p>}
@@ -59,7 +69,7 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
           ) : (
             <>
               <p className="price" style={{ fontSize: 60, lineHeight: 1 }}>{formatPrice(f.price)}</p>
-              <button type="button" className="btn btn-big" onClick={take}>{inCart ? "Go to your cart" : `Take ${her} home`}</button>
+              <button type="button" className="btn btn-big" onClick={take}>{inCart && !leaving ? "Go to your cart" : `Take ${her} home`}</button>
             </>
           )}
         </div>
@@ -77,7 +87,7 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
         <p style={{ marginTop: 26, maxWidth: "42em" }}>
           {sealed && "Factory sealed means the box has never been opened. Look it over to check the corners and edges before you buy. "}
           {opened && "The box has been opened and the figure put back inside. Look through the photos to check her before you buy. "}
-          <Link prefetch={false} href="/collection" className="text-link">Back to the cabinet</Link>
+          <Link prefetch={false} href="/collection" scroll={!cameFromCabinet} className="text-link">Back to the cabinet</Link>
         </p>
       </section>
       <Footer />
@@ -85,18 +95,20 @@ export default function ArtifactClient({ figure: f }: { figure: Figure }) {
   );
 }
 
-function PhotoStage({ figure: f }: { figure: Figure }) {
+function PhotoStage({ figure: f, leaving }: { figure: Figure; leaving: boolean }) {
   const [shown, setShown] = useState(0);
   const photo = f.photos[shown];
   return (
     <>
-      <section className="stage">
+      <section className="stage" data-leaving={leaving}>
         <h1 className="display" style={{ fontSize: nameSize(f.name, 215) }}>{f.name}</h1>
         <div className="stage-beam" />
         {photo && (
           <div className="stage-photo">
             <a href={photo} target="_blank" rel="noopener noreferrer" aria-label="Open this photo full size" style={{ height: "100%" }}>
-              <img src={photo} alt={`${f.name}, photo ${shown + 1} of ${f.photos.length}`} />
+              <ViewTransition name={`box-${f.id}`} share={f.box ? "box opening" : "box"} default="none">
+                <img data-box={f.id} src={photo} alt={`${f.name}, photo ${shown + 1} of ${f.photos.length}`} />
+              </ViewTransition>
             </a>
           </div>
         )}

@@ -1,6 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import "@/lib/cabinet-view"; // listens for the back button
+
+/** How long her box takes to leave the light, in milliseconds. Matches the lift in shop.css. */
+export const LIFT = 480;
+export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type CartItem = {
   id: string;
@@ -14,6 +19,8 @@ type CartContextType = {
   cart: CartItem[];
   /** False until the saved cart has been read */
   loaded: boolean;
+  /** True for a moment after someone is added, so the count in the header can react */
+  justAdded: boolean;
   /** Adds one, or leaves the cart as it is when she is already there */
   takeHome: (item: Omit<CartItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
@@ -28,6 +35,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
   const initialized = React.useRef(false);
 
   // Load cart from localStorage on mount
@@ -53,6 +61,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [cart]);
 
   const takeHome = (item: Omit<CartItem, "quantity">) => {
+    if (!cart.some((i) => i.id === item.id)) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), LIFT);
+    }
     setCart((prev) => (prev.some((i) => i.id === item.id) ? prev : [...prev, { ...item, quantity: 1 }]));
   };
 
@@ -87,7 +99,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, 0);
 
   return (
-    <CartContext.Provider value={{ cart, loaded, takeHome, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
+    <CartContext.Provider value={{ cart, loaded, justAdded, takeHome, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
       {children}
     </CartContext.Provider>
   );

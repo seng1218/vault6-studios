@@ -1,18 +1,27 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { useCurrency } from "@/components/currency-provider";
-import { askLink, searchFigures, shelfHeight, type Figure, type Filters } from "@/lib/figures";
+import { rememberCabinet, useRememberedCabinet } from "@/lib/cabinet-view";
+import { askLink, BOX_SIDES, searchFigures, shelfHeight, type Figure, type Filters } from "@/lib/figures";
 
 const FIRST = 15;
 
 export function CollectionClient({ figures, initialQuery }: { figures: Figure[]; initialQuery: string }) {
-  const [filters, setFilters] = useState<Filters>({ q: initialQuery, series: "", line: "", sort: "new" });
-  const [showAll, setShowAll] = useState(false);
+  const before = useRememberedCabinet();
+  const [filters, setFilters] = useState<Filters>(before?.filters ?? { q: initialQuery, series: "", line: "", sort: "new" });
+  const [showAll, setShowAll] = useState(before?.showAll ?? false);
+  const [chosen, setChosen] = useState<string | null>(null);
+
+  const open = (f: Figure) => {
+    rememberCabinet({ filters, showAll });
+    setChosen(f.id);
+    if (f.photos[0]) new Image().src = f.photos[0]; // have her photo ready when the page opens
+  };
   const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
 
   const found = searchFigures(figures, filters);
@@ -77,8 +86,8 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
             </div>
           </div>
         ) : (
-          <div className="cabinet">
-            {shown.map((f) => <Cell key={f.id} figure={f} />)}
+          <div className="cabinet" data-dark={chosen !== null}>
+            {shown.map((f) => <Cell key={f.id} figure={f} chosen={f.id === chosen} onOpen={() => open(f)} />)}
             {!more && (
               <div className="cell">
                 <div className="cell-top lit"><p className="note" style={{ marginBottom: 130, fontSize: 25, lineHeight: 1.45, textAlign: "center", maxWidth: "7em" }}>Who should stand here?</p></div>
@@ -104,28 +113,29 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
   );
 }
 
-function Cell({ figure: f }: { figure: Figure }) {
+function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: boolean; onOpen: () => void }) {
   const { formatPrice } = useCurrency();
   const href = `/collection/${f.id}`;
   const h = f.box ? shelfHeight(f.box) : 0;
   return (
-    <div className="cell">
+    <div className="cell" data-chosen={chosen}>
       <div className="cell-top lit">
+        {!f.sold && <div className="beam glow" />}
         {f.sold ? <div className="beam" /> : f.box ? (
-          <Link prefetch={false} className="standing" href={href} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
+          <Link prefetch={false} className="standing" href={href} onNavigate={onOpen} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
             <span className="edge"><img src={f.box.src} alt="" loading="lazy" /></span>
-            <img className="front" src={f.box.src} alt="" loading="lazy" />
+            <ViewTransition name={`box-${f.id}`} share={BOX_SIDES[f.code] ? "box" : "box closing"} default="none"><img className="front" data-box={f.id} src={f.box.src} alt="" loading="lazy" /></ViewTransition>
           </Link>
         ) : (
-          <Link prefetch={false} className="standing-photo" href={href} aria-label={`Look at ${f.name}`}>
-            {f.photos[0] && <img src={f.photos[0]} alt="" loading="lazy" />}
+          <Link prefetch={false} className="standing-photo" href={href} onNavigate={onOpen} aria-label={`Look at ${f.name}`}>
+            {f.photos[0] && <ViewTransition name={`box-${f.id}`} share="box" default="none"><img data-box={f.id} src={f.photos[0]} alt="" loading="lazy" /></ViewTransition>}
           </Link>
         )}
       </div>
       <div className="shelf-edge" />
       <div className="cell-info">
         <p className={`${f.sold ? "display" : "price"} cell-price`}>{f.sold ? "Sold" : formatPrice(f.price)}</p>
-        <h2 className="display"><Link prefetch={false} href={href}>{f.name}</Link></h2>
+        <h2 className="display"><Link prefetch={false} href={href} onNavigate={onOpen}>{f.name}</Link></h2>
         <p style={{ marginTop: 4, fontSize: 15, lineHeight: 1.4 }}>{f.series}{f.version && `, ${f.version}`}{f.preorder && ". Pre-order"}</p>
         {f.note && <p className="note" style={{ marginTop: 10, lineHeight: 1.5 }}>{f.note}</p>}
         {f.sold && <a className="text-link" href={askLink(f.name)} target="_blank" rel="noopener noreferrer">Ask us to find one</a>}
