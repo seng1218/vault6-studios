@@ -5,6 +5,14 @@ import { MYR_TO_SGD } from "@/lib/pricing";
 
 // Orders outside Malaysia: Stripe Checkout, charged in SGD for Singapore and MYR elsewhere
 export async function POST(req: NextRequest) {
+  // Switched on in wrangler.jsonc. The webhook stays open for payments already made.
+  if (process.env.STRIPE_PAUSED === "true") {
+    return NextResponse.json(
+      { error: "Orders outside Malaysia are paused for now. You have not been charged. Please check back soon." },
+      { status: 503 }
+    );
+  }
+
   const secretKey = process.env.STRIPE_SECRET_KEY ?? "";
   if (!secretKey) {
     return NextResponse.json({ error: "Payment gateway not configured." }, { status: 503 });
