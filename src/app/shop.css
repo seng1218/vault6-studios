@@ -109,6 +109,7 @@
   .gasha-dot { width: 8px; height: 8px; border-radius: 2px; background: rgba(247, 235, 223, .55); flex: none; transition: background-color .25s ease, box-shadow .25s ease; }
   .gasha-dot[data-active="true"] { background: var(--foreground); box-shadow: 0 0 12px rgba(247, 235, 223, .7); }
   .gasha-keys { display: none; font-size: 14px; opacity: .68; }
+  .gasha-turn { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   @media (max-width: 759px) {
     .gasha-stage { min-height: 0; justify-content: flex-end; padding-top: 22px; }
     .gasha-counter { height: 92px; }
@@ -116,6 +117,13 @@
     .gasha-stage:has(.gasha-card) { justify-content: space-between; }
     .gasha-stage:has(.gasha-card) .gasha-unit-wrap { display: none; }
     .gasha-spotlight { position: relative; left: auto; top: auto; transform: none; padding: 24px 0 20px; }
+    /* The button stays at the foot of the screen until a figure is out, when her own buttons take over */
+    .bar { display: contents; }
+    .gasha-about { position: relative; z-index: 10; max-width: none !important; padding: 18px 18px 14px; background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .2); }
+    .gasha-about a { scroll-margin-bottom: 90px; }
+    .gasha-turn { position: sticky; bottom: 0; z-index: 11; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .2); }
+    .gasha-turn .btn { flex: 1; }
+    .gasha-turn[data-open="true"] { position: relative; border-top: 0; }
   }
   @media (min-width: 760px) {
     .gasha-season { position: absolute; z-index: 4; left: 0; top: 34px; padding-top: 0; transition: opacity .3s ease; pointer-events: none; }

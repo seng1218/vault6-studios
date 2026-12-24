@@ -140,6 +140,7 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
   const lastPickRef = useRef<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const cardRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -162,6 +163,13 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
     deckRef.current = [];
     lastPickRef.current = null;
   }, [ready.length]);
+
+  // On a phone the machine can be off screen when the button is tapped, so bring it back into view.
+  useEffect(() => {
+    if (phase !== "turning" && phase !== "sealed" && phase !== "revealed") return;
+    if (!window.matchMedia("(max-width: 759px)").matches) return;
+    stageRef.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+  }, [phase]);
 
   useEffect(() => {
     if (phase === "sealed" || phase === "revealed") {
@@ -302,6 +310,7 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
 
         <div
           className="gasha-stage"
+          ref={stageRef}
           tabIndex={0}
           aria-label="Interactive mystery gashapon machine. Press Space or click the dial to draw a ready-stock figure."
         >
@@ -425,7 +434,7 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
       </section>
 
       <section className="bar gutter">
-        <div style={{ maxWidth: "36em", flex: "1 1 280px" }}>
+        <div className="gasha-about" style={{ maxWidth: "36em", flex: "1 1 280px" }}>
           <p className="gasha-status" aria-live="polite">
             <span className="gasha-dot" data-active={phase !== "idle"} aria-hidden="true" />
             <strong>{statusText}</strong>
@@ -435,7 +444,7 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
             <Link prefetch={false} href="/collection" className="text-link">Or browse the whole cabinet</Link>
           </p>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+        <div className="gasha-turn" data-open={phase === "revealed" || phase === "gone"}>
           <span className="gasha-keys" aria-hidden="true">
             {phase === "sealed" ? "Space to open" : "Space to turn"}
           </span>
