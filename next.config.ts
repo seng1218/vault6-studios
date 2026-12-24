@@ -1,11 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    resolveAlias: {
-      "@prisma/client": "./node_modules/.prisma/client/wasm.js",
-    },
-  },
+  // Lets OpenNext bundle the Cloudflare Workers build of Prisma. Without this the
+  // site deploys, but every database call fails.
+  serverExternalPackages: ["@prisma/client", ".prisma/client"],
 };
 
 export default nextConfig;
