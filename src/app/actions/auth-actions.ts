@@ -1,17 +1,13 @@
 "use server";
 
-import { createHmac } from "node:crypto";
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
+import { ADMIN_SESSION_SECONDS, isAdminToken, makeAdminToken, sameSecret } from "@/lib/admin-session";
+import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
 import { verifyTOTP, generateTOTPSecret, getOtpAuthUri } from "@/lib/totp";
 
 const ADMIN_KEY = process.env.ADMIN_OMNI_KEY ?? "";
-const SESSION_SALT = "v6-admin-session-2026";
-
-function makeToken(): string {
-  return createHmac("sha256", ADMIN_KEY).update(SESSION_SALT).digest("hex");
-}
 
 async function readTOTPSecret(): Promise<string | null> {
   try {
@@ -56,7 +52,8 @@ export async function verifyOmniKey(key: string, totpCode?: string) {
   if (!ADMIN_KEY) {
     return { success: false, error: "ADMIN_OMNI_KEY not configured on server." };
   }
-  if (key !== ADMIN_KEY) {
+  if (await tooManyTries("admin")) return { success: false, error: TOO_MANY_TRIES };
+  if (typeof key !== "string" || !(await sameSecret(key, ADMIN_KEY))) {
     return { success: false, error: "ACCESS DENIED: INVALID OMNI-KEY" };
   }
 
@@ -72,22 +69,18 @@ export async function verifyOmniKey(key: string, totpCode?: string) {
   }
 
   const cookieStore = await cookies();
-  cookieStore.set("v6_admin_session", makeToken(), {
+  cookieStore.set("v6_admin_session", await makeAdminToken(ADMIN_KEY), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    maxAge: 60 * 60 * 2,
+    maxAge: ADMIN_SESSION_SECONDS,
     path: "/",
   });
   return { success: true };
 }
 
 export async function checkAdminAuth() {
-  if (!ADMIN_KEY) return false;
-  const cookieStore = await cookies();
-  const session = cookieStore.get("v6_admin_session");
-  if (!session?.value) return false;
-  return session.value === makeToken();
+  return isAdminToken(ADMIN_KEY, (await cookies()).get("v6_admin_session")?.value);
 }
 
 export async function logoutAdmin() {

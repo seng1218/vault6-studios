@@ -38,35 +38,21 @@ export function useWayBack() {
   return cameFromCabinet;
 }
 
-// React skips animations when the browser's back button is used, so the trip back to the shelf is
-// played here. This has to be listening before Next.js is, which is why the root layout loads this
-// file (through the cart provider).
+// React skips animations while the browser is reporting its back button. Passing the same news on a
+// moment later lets React carry the box back to her shelf. This has to be listening before Next.js
+// is, which is why the root layout loads this file (through the cart provider).
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", (e) => {
     // A swipe already has the browser's own animation
     const swiped = (e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
     if (passing || swiped || !last || !onFigurePage || location.pathname !== "/collection") return;
-    const from = document.querySelector<HTMLElement>("[data-box]");
-    if (!from || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     e.stopImmediatePropagation();
-    const name = (el: HTMLElement, value: string, kind = "") => {
-      el.style.setProperty("view-transition-name", value);
-      el.style.setProperty("view-transition-class", kind);
-    };
-    let to: HTMLElement | null = null;
-    name(from, "going-back", "box");
-    const trip = document.startViewTransition(async () => {
+    setTimeout(() => {
       passing = true;
       window.dispatchEvent(new PopStateEvent("popstate", { state: e.state }));
       passing = false;
-      // The cabinet is normally there straight away; if it is slow, carry on without the animation
-      for (let i = 0; i < 20 && onFigurePage; i++) await new Promise((done) => setTimeout(done, 15));
-      name(from, "");
-      to = document.querySelector<HTMLElement>(`[data-box="${from.dataset.box}"]`);
-      if (to) name(to, "going-back", from.tagName === "IMG" && to.classList.contains("front") ? "box closing" : "box");
     });
-    trip.ready.catch(() => {});
-    trip.finished.finally(() => { if (to) name(to, ""); });
   }, true);
 }

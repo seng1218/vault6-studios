@@ -1,21 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { getAllPosts } from "@/lib/blog";
 import { ClusterFilter } from "./cluster-filter";
 
-export const metadata: Metadata = {
-  title: "Anime Figure Blog | Vault 6 Studios",
+export const metadata = pageMetadata({
+  path: "/blog",
+  title: "Anime Figure Blog",
   description:
     "Collector guides, condition grading intel, and buying resources for anime figure collectors in Malaysia and Southeast Asia.",
-  openGraph: {
-    title: "Anime Figure Blog | Vault 6 Studios Malaysia",
-    description:
-      "Collector guides, condition grading intel, and buying resources for anime figure collectors in Malaysia.",
-  },
-  // The live page wrongly inherited the homepage canonical, which tells search engines to skip /blog
-  alternates: { canonical: "https://www.vault6studios.com/blog" },
-};
+});
 
 export default function BlogPage() {
   return (

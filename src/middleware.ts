@@ -1,30 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const ADMIN_SALT = "v6-admin-session-2026";
-
-function hexToArrayBuffer(hex: string): ArrayBuffer {
-  const buf = new ArrayBuffer(hex.length / 2);
-  const bytes = new Uint8Array(buf);
-  for (let i = 0; i < hex.length; i += 2) bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
-  return buf;
-}
-
-async function isValidAdminToken(adminKey: string, token: string): Promise<boolean> {
-  if (token.length !== 64) return false;
-  const encoder = new TextEncoder();
-  try {
-    const key = await crypto.subtle.importKey(
-      "raw", encoder.encode(adminKey),
-      { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
-    );
-    return await crypto.subtle.verify("HMAC", key, hexToArrayBuffer(token), encoder.encode(ADMIN_SALT));
-  } catch {
-    return false;
-  }
-}
+import { isAdminToken } from "@/lib/admin-session";
 
 // Lightweight member token check — structural + expiry only.
-// Full HMAC verification happens in getMemberSession() server action.
+// Full HMAC verification happens in getMemberId() (lib/member-session.ts).
 function isMemberTokenStructurallyValid(token: string): boolean {
   try {
     const parts = token.split(":");
@@ -50,7 +28,7 @@ export async function middleware(request: NextRequest) {
     const session = request.cookies.get("v6_admin_session");
     if (!session?.value) return NextResponse.next();
 
-    const valid = await isValidAdminToken(adminKey, session.value);
+    const valid = await isAdminToken(adminKey, session.value);
     if (!valid) {
       const res = NextResponse.redirect(new URL("/admin", request.url));
       res.cookies.delete("v6_admin_session");

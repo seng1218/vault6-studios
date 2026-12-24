@@ -1,20 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import React from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/alternatives/toypanic-alternatives",
   title: "5 Best ToyPanic Alternatives in Malaysia (2026) | Anime & Waifu Figures",
   description:
     "Looking for ToyPanic alternatives in Malaysia? Here are the 5 best options for anime and waifu figure collectors — with honest comparisons on pricing, shipping, and specialisation.",
-  openGraph: {
-    title: "5 Best ToyPanic Alternatives in Malaysia 2026",
-    description:
-      "Vault 6, Shirotoys, FigFind, Oh! Gatcha, HobbyDigi — here is how the top Malaysian anime figure stores compare to ToyPanic.",
-  },
-};
+});
 
 const stores = [
   {

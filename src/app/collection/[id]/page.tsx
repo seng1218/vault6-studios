@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchArtifactById } from "@/app/actions/artifact-actions";
 import { toFigure } from "@/lib/figures";
+import { figureDescription, figureSchema, figureTitle, HIDDEN, jsonLd, pageMetadata } from "@/lib/seo";
 import ArtifactClient from "./artifact-client";
 
 export const dynamic = "force-dynamic";
@@ -17,26 +18,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!res.success || !res.data) {
     return {
       title: "Figure not found | Vault 6 Studios",
+      robots: HIDDEN,
     };
   }
 
-  const artifact = toFigure(res.data);
-  const description = `${artifact.series} Series. Made by ${artifact.maker}. Authenticated Japanese physical figurine - curated for serious collectors in Malaysia.`;
-
-  return {
-    title: `${artifact.name} | ${artifact.series} | Vault 6 Studios`,
-    description,
-    openGraph: {
-      title: `${artifact.name} | Vault 6 Studios Malaysia`,
-      description,
-      images: [artifact.photos[0] ?? "/logo.png"],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${artifact.name} | Vault 6 Studios Malaysia`,
-      description,
-    },
-  };
+  const figure = toFigure(res.data);
+  return pageMetadata({
+    path: `/collection/${figure.id}`,
+    title: figureTitle(figure),
+    description: figureDescription(figure),
+    image: figure.photos[0],
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -47,5 +39,11 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
 
-  return <ArtifactClient figure={toFigure(res.data)} />;
+  const figure = toFigure(res.data);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(figureSchema(figure))} />
+      <ArtifactClient figure={figure} />
+    </>
+  );
 }

@@ -4,40 +4,18 @@ import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { User, Star, Package, ArrowRight } from "lucide-react";
-
-interface Member {
-  id: string;
-  name: string;
-  operativeName?: string | null;
-  createdAt: Date;
-  orders: any[];
-}
+import { TIER_NAMES, type PublicMember } from "@/lib/member-profile";
 
 interface Props {
-  members: Member[];
+  members: PublicMember[];
 }
-
-function computeTier(orders: any[]) {
-  const completed = orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status));
-  const spend = completed.reduce((s, o) => s + (o.total || 0), 0);
-  const count = completed.length;
-  if (count >= 10 || spend >= 800) return "DIRECTOR";
-  if (count >= 3 || spend >= 150) return "OPERATIVE";
-  if (count >= 1) return "AGENT";
-  return "RECRUIT";
-}
-
-// How the stored tiers are shown
-const TIER_NAMES: Record<string, string> = { RECRUIT: "New", AGENT: "Regular", OPERATIVE: "Collector", DIRECTOR: "Curator" };
 
 export function MembersList({ members }: Props) {
   if (members.length === 0) return <p className="text-center">Nobody has shared their shelf yet.</p>;
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {members.map((member, i) => {
-        const tier = computeTier(member.orders);
         const memberId = `V6-M-${member.id.replace(/-/g, "").substring(0, 8).toUpperCase()}`;
-        const deploymentCount = member.orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status)).length;
 
         return (
           <motion.div
@@ -56,13 +34,13 @@ export function MembersList({ members }: Props) {
                       <User size={20} className="opacity-85 group-hover:opacity-100 group-hover:text-v6-accent transition-all" />
                     </div>
                     <span className={`text-sm font-bold px-3 py-1 rounded border border-foreground/30`}>
-                      {TIER_NAMES[tier]}
+                      {TIER_NAMES[member.tier]}
                     </span>
                   </div>
 
                   <div className="space-y-1">
                     <h3 className="text-2xl md:text-3xl leading-tight group-hover:text-v6-accent transition-colors">
-                      {member.operativeName || member.name}
+                      {member.name}
                     </h3>
                     <p className="text-sm opacity-85">{memberId}</p>
                   </div>
@@ -72,7 +50,7 @@ export function MembersList({ members }: Props) {
                       <span className="text-sm font-bold opacity-85 block">Orders</span>
                       <div className="flex items-center gap-2">
                         <Package size={10} className="opacity-85" />
-                        <span className="text-sm font-bold">{deploymentCount}</span>
+                        <span className="text-sm font-bold">{member.orderCount}</span>
                       </div>
                     </div>
                     <div className="space-y-0.5">

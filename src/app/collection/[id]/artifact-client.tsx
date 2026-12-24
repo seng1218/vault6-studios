@@ -107,7 +107,7 @@ function PhotoStage({ figure: f, leaving }: { figure: Figure; leaving: boolean }
           <div className="stage-photo">
             <a href={photo} target="_blank" rel="noopener noreferrer" aria-label="Open this photo full size" style={{ height: "100%" }}>
               <ViewTransition name={`box-${f.id}`} share={f.box ? "box opening" : "box"} default="none">
-                <img data-box={f.id} src={photo} alt={`${f.name}, photo ${shown + 1} of ${f.photos.length}`} />
+                <img src={photo} alt={`${f.name}, photo ${shown + 1} of ${f.photos.length}`} />
               </ViewTransition>
             </a>
           </div>

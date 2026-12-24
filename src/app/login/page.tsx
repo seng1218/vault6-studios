@@ -10,7 +10,9 @@ import { loginMember } from "@/app/actions/member-actions";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/member";
+  // Only ever go to a page of this shop
+  const wanted = searchParams.get("next") ?? "";
+  const next = /^\/(?![/\\])/.test(wanted) ? wanted : "/member";
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");

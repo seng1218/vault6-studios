@@ -1,8 +1,13 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPageTemplate } from "@/components/info-page-template";
+
+export const metadata = pageMetadata({
+  path: "/return-policy",
+  title: "Returns",
+  description: "When you can return an anime figure to Vault 6 Studios, how to ask, and how refunds work.",
+});
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">

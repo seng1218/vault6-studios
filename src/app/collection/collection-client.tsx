@@ -124,11 +124,11 @@ function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: boolean; 
         {f.sold ? <div className="beam" /> : f.box ? (
           <Link prefetch={false} className="standing" href={href} onNavigate={onOpen} aria-label={`Look at ${f.name}`} style={{ height: h, width: Math.round((h * f.box.w) / f.box.h) }}>
             <span className="edge"><img src={f.box.src} alt="" loading="lazy" /></span>
-            <ViewTransition name={`box-${f.id}`} share={BOX_SIDES[f.code] ? "box" : "box closing"} default="none"><img className="front" data-box={f.id} src={f.box.src} alt="" loading="lazy" /></ViewTransition>
+            <ViewTransition name={`box-${f.id}`} share={BOX_SIDES[f.code] ? "box" : "box closing"} default="none"><img className="front" src={f.box.src} alt="" loading="lazy" /></ViewTransition>
           </Link>
         ) : (
           <Link prefetch={false} className="standing-photo" href={href} onNavigate={onOpen} aria-label={`Look at ${f.name}`}>
-            {f.photos[0] && <ViewTransition name={`box-${f.id}`} share="box" default="none"><img data-box={f.id} src={f.photos[0]} alt="" loading="lazy" /></ViewTransition>}
+            {f.photos[0] && <ViewTransition name={`box-${f.id}`} share="box" default="none"><img src={f.photos[0]} alt="" loading="lazy" /></ViewTransition>}
           </Link>
         )}
       </div>

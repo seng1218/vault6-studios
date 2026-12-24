@@ -19,8 +19,8 @@ Every piece in our catalogue is physically inspected before it is listed — we 
 - Location: Malaysia (ships nationwide)
 - Specialisation: Waifu and anime figures only
 - Free shipping: Orders RM100 and above (Peninsula Malaysia)
-- Payment: FPX, credit/debit card, e-wallets (via Fiuu)
-- Loyalty programme: Tiered membership (RECRUIT → AGENT → OPERATIVE → DIRECTOR)
+- Payment: FPX, credit/debit card, e-wallets (via Razorpay Curlec)
+- Loyalty programme: Free membership with four levels (New, Regular, Collector, Curator)
 - Authenticity: Every figure hand-inspected before listing
 
 ## Key Pages

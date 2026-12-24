@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getPrisma } from "@/lib/prisma";
+import { getMemberId } from "@/lib/member-session";
 import { findRegion, parsePrice, shippingFor, type Region } from "@/lib/pricing";
 
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
@@ -95,6 +96,10 @@ export async function createPendingOrder(
     throw new CheckoutError("A price in your cart has changed. Please remove the item and add it again.", 409);
   }
 
+  // A signed-in shopper sees the order in their account
+  const memberId = await getMemberId();
+  const member = memberId ? await db.user.findUnique({ where: { id: memberId }, select: { id: true } }) : null;
+
   const orderNumber = `V6-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
   const order = await db.order.create({
     data: {
@@ -102,6 +107,7 @@ export async function createPendingOrder(
       state: region.label,
       country: region.country,
       subtotal, shipping, total,
+      userId: member?.id ?? null,
       status: "PENDING",
       items: { create: items },
     },

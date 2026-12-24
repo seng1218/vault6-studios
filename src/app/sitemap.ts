@@ -4,6 +4,9 @@ import { getAllPosts } from "@/lib/blog";
 
 const BASE = "https://www.vault6studios.com";
 
+// Read on each visit: at build time there is no database to list the figures from
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 

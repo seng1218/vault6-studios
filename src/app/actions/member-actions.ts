@@ -3,9 +3,10 @@
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-
-const SESSION_SECRET = process.env.MEMBER_JWT_SECRET ?? "v6-member-fallback-secret-change-in-prod";
-const SESSION_TTL = 60 * 60 * 24 * 7; // 7 days
+import { getMemberId, makeMemberToken, MEMBER_SESSION_SECONDS } from "@/lib/member-session";
+import { profileChange, publicMember, type ProfileChange } from "@/lib/member-profile";
+import { sameSecret } from "@/lib/admin-session";
+import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
 
 // ─── Password hashing — PBKDF2 via Web Crypto (edge-compatible) ───────────────
 
@@ -34,46 +35,9 @@ async function verifyPassword(password: string, stored: string): Promise<boolean
       key, 256
     );
     const newHash = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
-    return newHash === _hashHex;
+    return sameSecret(newHash, _hashHex);
   } catch {
     return false;
-  }
-}
-
-// ─── Session token — HMAC-SHA256 signed, constant-time verify ────────────────
-// Format: `${userId}:${exp}:${hmacHex}`
-
-async function makeToken(userId: string): Promise<string> {
-  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL;
-  const payload = `${userId}:${exp}`;
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(SESSION_SECRET),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
-  const sigHex = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
-  return `${payload}:${sigHex}`;
-}
-
-async function parseToken(token: string): Promise<{ userId: string } | null> {
-  try {
-    const parts = token.split(":");
-    if (parts.length !== 3) return null;
-    const [userId, expStr, sigHex] = parts;
-    const exp = parseInt(expStr);
-    if (isNaN(exp) || Date.now() / 1000 > exp) return null;
-
-    const key = await crypto.subtle.importKey(
-      "raw", new TextEncoder().encode(SESSION_SECRET),
-      { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
-    );
-    const sigBytes = new Uint8Array((sigHex.match(/.{2}/g) ?? []).map(b => parseInt(b, 16)));
-    const valid = await crypto.subtle.verify(
-      "HMAC", key, sigBytes, new TextEncoder().encode(`${userId}:${exp}`)
-    );
-    return valid ? { userId } : null;
-  } catch {
-    return null;
   }
 }
 
@@ -82,7 +46,7 @@ function setCookies(cookieStore: Awaited<ReturnType<typeof cookies>>, token: str
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict" as const,
-    maxAge: SESSION_TTL,
+    maxAge: MEMBER_SESSION_SECONDS,
     path: "/",
   };
   cookieStore.set("v6_member_session", token, opts);
@@ -97,8 +61,9 @@ function setCookies(cookieStore: Awaited<ReturnType<typeof cookies>>, token: str
 
 export async function registerMember(data: { name: string; email: string; password: string }) {
   try {
-    if (!data.name.trim() || !data.email.trim() || data.password.length < 6) {
-      return { success: false, error: "All fields required. Password min 6 chars." };
+    if (await tooManyTries("join")) return { success: false, error: TOO_MANY_TRIES };
+    if (!data.name.trim() || !data.email.trim() || data.password.length < 8) {
+      return { success: false, error: "Please fill in every field. The password needs at least 8 characters." };
     }
     const db = await getPrisma();
     const existing = await db.user.findUnique({ where: { email: data.email.toLowerCase().trim() } });
@@ -110,7 +75,7 @@ export async function registerMember(data: { name: string; email: string; passwo
     });
 
     const cookieStore = await cookies();
-    setCookies(cookieStore, await makeToken(user.id), user.name);
+    setCookies(cookieStore, await makeMemberToken(user.id), user.name);
     return { success: true };
   } catch (err) {
     console.error("Register error:", err);
@@ -120,15 +85,17 @@ export async function registerMember(data: { name: string; email: string; passwo
 
 export async function loginMember(data: { email: string; password: string }) {
   try {
+    const email = data.email.toLowerCase().trim();
+    if (await tooManyTries("login", email)) return { success: false, error: TOO_MANY_TRIES };
     const db = await getPrisma();
-    const user = await db.user.findUnique({ where: { email: data.email.toLowerCase().trim() } });
+    const user = await db.user.findUnique({ where: { email } });
     if (!user) return { success: false, error: "Invalid email or password." };
 
     const valid = await verifyPassword(data.password, user.passwordHash);
     if (!valid) return { success: false, error: "Invalid email or password." };
 
     const cookieStore = await cookies();
-    setCookies(cookieStore, await makeToken(user.id), user.name);
+    setCookies(cookieStore, await makeMemberToken(user.id), user.name);
     return { success: true };
   } catch (err) {
     console.error("Login error:", err);
@@ -144,16 +111,12 @@ export async function logoutMember() {
 
 export async function getMemberSession() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("v6_member_session")?.value;
-    if (!token) return null;
-
-    const parsed = await parseToken(token);
-    if (!parsed) return null;
+    const userId = await getMemberId();
+    if (!userId) return null;
 
     const db = await getPrisma();
     return db.user.findUnique({
-      where: { id: parsed.userId },
+      where: { id: userId },
       select: { 
         id: true, email: true, name: true, phone: true, address: true, 
         city: true, state: true, zip: true, country: true, 
@@ -168,26 +131,20 @@ export async function getMemberSession() {
 
 // ─── Member data actions ──────────────────────────────────────────────────────
 
-async function getAuthUserId(): Promise<string | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("v6_member_session")?.value;
-  if (!token) return null;
-  const parsed = await parseToken(token);
-  return parsed?.userId ?? null;
-}
-
 export async function getMemberOrders() {
   try {
-    const userId = await getAuthUserId();
+    const userId = await getMemberId();
     if (!userId) return { success: false, error: "Not authenticated." };
 
     const db = await getPrisma();
-    const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
-    if (!user) return { success: false, error: "User not found." };
-
+    // Only orders placed while signed in. Never match by email address: nobody checks that a
+    // new member owns theirs, so anyone could sign up with a buyer's and read that buyer's orders.
     const orders = await db.order.findMany({
-      where: { OR: [{ userId }, { customerEmail: user.email }] },
-      include: { items: true },
+      where: { userId },
+      select: {
+        id: true, orderNumber: true, subtotal: true, shipping: true, total: true, status: true, createdAt: true,
+        items: { select: { id: true, artifactId: true, artifactName: true, price: true, quantity: true } },
+      },
       orderBy: { createdAt: "desc" },
     });
     return { success: true, data: orders };
@@ -199,7 +156,7 @@ export async function getMemberOrders() {
 
 export async function getMemberWishlist() {
   try {
-    const userId = await getAuthUserId();
+    const userId = await getMemberId();
     if (!userId) return { success: false, error: "Not authenticated." };
 
     const db = await getPrisma();
@@ -217,7 +174,7 @@ export async function getMemberWishlist() {
 
 export async function toggleWishlist(artifactId: string) {
   try {
-    const userId = await getAuthUserId();
+    const userId = await getMemberId();
     if (!userId) return { success: false, error: "Not authenticated." };
 
     const db = await getPrisma();
@@ -237,16 +194,13 @@ export async function toggleWishlist(artifactId: string) {
   }
 }
 
-export async function updateMemberProfile(data: {
-  phone?: string; address?: string; city?: string; state?: string; zip?: string; country?: string;
-  isPublicProfile?: boolean; operativeName?: string;
-}) {
+export async function updateMemberProfile(data: ProfileChange) {
   try {
-    const userId = await getAuthUserId();
+    const userId = await getMemberId();
     if (!userId) return { success: false, error: "Not authenticated." };
 
     const db = await getPrisma();
-    await db.user.update({ where: { id: userId }, data });
+    await db.user.update({ where: { id: userId }, data: profileChange(data) });
     revalidatePath("/member");
     revalidatePath("/members");
     return { success: true };
@@ -256,52 +210,34 @@ export async function updateMemberProfile(data: {
   }
 }
 
+const PUBLIC_MEMBER = {
+  id: true, name: true, operativeName: true, createdAt: true,
+  orders: {
+    where: { status: { in: ["PAID", "SHIPPED", "COMPLETED"] } },
+    select: { total: true, createdAt: true, items: { select: { artifactName: true } } },
+    orderBy: { createdAt: "desc" as const },
+  },
+};
+
 export async function fetchAllMembers() {
   try {
     const db = await getPrisma();
-    const users = await db.user.findMany({
-      where: { isPublicProfile: true },
-      select: {
-        id: true,
-        email: false, // PDPA: Do not leak emails
-        name: true,
-        operativeName: true,
-        createdAt: true,
-        orders: {
-          where: { status: { in: ["PAID", "SHIPPED", "COMPLETED"] } },
-          include: { items: true }
-        }
-      },
-      orderBy: { createdAt: "desc" }
-    });
-    return { success: true, data: users };
+    const users = await db.user.findMany({ where: { isPublicProfile: true }, select: PUBLIC_MEMBER, orderBy: { createdAt: "desc" } });
+    return { success: true, data: users.map(publicMember) };
   } catch (err) {
     console.error("fetchAllMembers error:", err);
-    return { success: false, error: "Failed to fetch operatives." };
+    return { success: false, error: "Failed to fetch members." };
   }
 }
 
 export async function fetchMemberById(id: string) {
   try {
     const db = await getPrisma();
-    const user = await db.user.findUnique({
-      where: { id, isPublicProfile: true },
-      select: {
-        id: true,
-        name: true,
-        operativeName: true,
-        createdAt: true,
-        orders: {
-          where: { status: { in: ["PAID", "SHIPPED", "COMPLETED"] } },
-          include: { items: true }
-        }
-      }
-    });
-    if (!user) return { success: false, error: "Operative dossier is restricted or not found." };
-    return { success: true, data: user };
+    const user = await db.user.findUnique({ where: { id, isPublicProfile: true }, select: PUBLIC_MEMBER });
+    if (!user) return { success: false, error: "Member not found." };
+    return { success: true, data: publicMember(user) };
   } catch (err) {
     console.error("fetchMemberById error:", err);
-    return { success: false, error: "Failed to fetch operative dossier." };
+    return { success: false, error: "Failed to fetch member." };
   }
 }
-

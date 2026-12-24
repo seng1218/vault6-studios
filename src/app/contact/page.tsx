@@ -1,9 +1,14 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Mail, MapPin, Clock } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPageTemplate } from "@/components/info-page-template";
+
+export const metadata = pageMetadata({
+  path: "/contact",
+  title: "Contact us",
+  description: "Ask Vault 6 Studios about a figure, an order or a return, on WhatsApp or by email.",
+});
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">

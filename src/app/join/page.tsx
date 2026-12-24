@@ -53,8 +53,8 @@ export default function JoinPage() {
               <input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
             </label>
             <label className="field">
-              <span>Password, at least 6 characters</span>
-              <input type="password" required minLength={6} autoComplete="new-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
+              <span>Password, at least 8 characters</span>
+              <input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
             </label>
             <button type="submit" className="btn btn-big" disabled={loading}>{loading ? "Making your account…" : "Make my account"}</button>
             <p>Already have one? <Link href="/login" className="text-link">Log in</Link></p>

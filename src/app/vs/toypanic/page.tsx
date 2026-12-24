@@ -1,20 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import React from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { CheckCircle2, XCircle, ArrowRight, Minus } from "lucide-react";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/vs/toypanic",
   title: "Vault 6 vs ToyPanic | Which is Better for Waifu Figures in Malaysia?",
   description:
     "Vault 6 Studios vs ToyPanic — a side-by-side comparison for anime and waifu figure collectors in Malaysia. See differences in curation, shipping, pricing, and what each store does best.",
-  openGraph: {
-    title: "Vault 6 vs ToyPanic | Waifu Figure Store Comparison Malaysia",
-    description:
-      "Vault 6 specialises in waifu and anime figures. ToyPanic is a general toy marketplace. Here's how they compare.",
-  },
-};
+});
 
 const CHECK = <CheckCircle2 size={18} className="text-green-400 shrink-0" />;
 const CROSS = <XCircle size={18} className="text-red-400 shrink-0" />;

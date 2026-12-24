@@ -1,37 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Klee_One, Sofia_Sans_Extra_Condensed, Zen_Kaku_Gothic_New } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./shop.css";
 import { SettingsProvider } from "@/components/settings-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
+import { SITE } from "@/lib/seo";
 import { getSettings } from "@/app/actions/settings-actions";
 
-const display = Sofia_Sans_Extra_Condensed({ variable: "--font-sofia", subsets: ["latin"], weight: "600" });
-const body = Zen_Kaku_Gothic_New({ variable: "--font-zen", subsets: ["latin"], weight: ["500", "700"] });
-const note = Klee_One({ variable: "--font-klee", subsets: ["latin"], weight: "600" });
+const display = localFont({ variable: "--font-sofia", src: "./fonts/sofia-sans-extra-condensed-600.woff2", weight: "600" });
+const body = localFont({
+  variable: "--font-zen",
+  src: [{ path: "./fonts/zen-kaku-gothic-new-500.woff2", weight: "500" }, { path: "./fonts/zen-kaku-gothic-new-700.woff2", weight: "700" }],
+});
+const note = localFont({ variable: "--font-klee", src: "./fonts/klee-one-600.woff2", weight: "600" });
 
 export const viewport: Viewport = { themeColor: "#22040b", colorScheme: "dark" };
 
 export const metadata: Metadata = {
-  title: "Vault 6 Studios | Authenticated Anime Figures Malaysia & Singapore",
-  description: "Specialized anime figure boutique serving Malaysia and Singapore. Every artifact is hand-inspected for authenticity and condition transparency before deployment.",
-  keywords: ["waifu figures Malaysia", "anime figures Malaysia", "anime figures Singapore", "buy anime figures SG", "authenticated anime figures", "MISB anime figures", "BIB anime figures Malaysia"],
-  openGraph: {
-    title: "Vault 6 Studios | Authenticated Anime Figures Malaysia & Singapore",
-    description: "Hand-inspected anime figures. Professional condition grading and authenticity verification. Secure regional deployment.",
-    type: "website",
-    siteName: "Vault 6 Studios",
-    locale: "en_MY",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Vault 6 Studios | Waifu & Anime Figures Malaysia",
-    description: "Hand-inspected waifu and anime figures. Free shipping from RM100.",
-  },
-  alternates: {
-    canonical: "https://www.vault6studios.com",
-  },
+  metadataBase: new URL(SITE),
+  // No canonical here: every page would inherit it and tell search engines to skip it
+  title: "Vault 6 Studios | Anime figures in Malaysia",
+  description: "Genuine anime figures from Hololive, Re:Zero, Nikke and more, checked by hand in Malaysia. Free delivery in Malaysia from RM 100.",
 };
 
 export default async function RootLayout({

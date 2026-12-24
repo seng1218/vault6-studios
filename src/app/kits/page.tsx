@@ -1,11 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 
-export const metadata: Metadata = {
-  title: "3D printed kits, coming soon | Vault 6 Studios",
-  description: "Custom head sculpts, kitbash parts and print-ready 3D files from Vault 6 Studios. Coming soon.",
-};
+export const metadata = pageMetadata({
+  path: "/kits",
+  title: "3D printed kits, coming soon",
+  description:
+    "Custom head sculpts, kitbash parts and print-ready 3D files from Vault 6 Studios. Coming soon.",
+});
 
 const ASK = `https://wa.me/60103581396?text=${encodeURIComponent("Hi Vault 6, please tell me when the 3D kits are ready.")}`;
 

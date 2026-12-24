@@ -26,24 +26,25 @@ All prices in Malaysian Ringgit (MYR / RM).
 | Region | Threshold | Rate |
 |--------|-----------|------|
 | Peninsula Malaysia | RM100+ | Free |
-| Peninsula Malaysia | Under RM100 | Calculated at checkout |
-| Sabah & Sarawak | All orders | Calculated at checkout |
+| Peninsula Malaysia | Under RM100 | RM10 |
+| Sabah & Sarawak | RM100+ | Free |
+| Sabah & Sarawak | Under RM100 | RM15 |
 
 ## Membership
 
 | Tier | Cost | How to Reach |
 |------|------|-------------|
-| RECRUIT | Free | Sign up |
-| AGENT | Free | 1 completed order |
-| OPERATIVE | Free | 3 completed orders or RM150 spend |
-| DIRECTOR | Free | 10 completed orders or RM800 spend |
+| New | Free | Sign up |
+| Regular | Free | 1 completed order |
+| Collector | Free | 3 completed orders or RM150 spend |
+| Curator | Free | 10 completed orders or RM800 spend |
 
 ## Payment Methods
 
 - FPX (online banking — all Malaysian banks)
 - Credit & debit card (Visa, Mastercard)
 - E-wallets
-- Processed via Fiuu (formerly Molpay / Razer Merchant Services)
+- Processed via Razorpay Curlec
 
 ## No Hidden Fees
 

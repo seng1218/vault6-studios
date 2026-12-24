@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { CLUSTER_LABELS, getAllPosts, getPost, getRelatedPosts } from "@/lib/blog";
@@ -20,20 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug);
   if (!post) return {};
 
-  const title = `${post.title} | Vault 6 Studios`;
-  return {
-    title,
-    description: post.description,
-    openGraph: {
-      title: `${title} Malaysia`,
-      description: post.description,
-      type: "article",
-      publishedTime: post.publishedAt,
-      tags: post.tags,
-    },
-    twitter: { card: "summary_large_image", title, description: post.description },
-    alternates: { canonical: `https://www.vault6studios.com/blog/${post.slug}` },
-  };
+  const page = pageMetadata({ path: `/blog/${post.slug}`, title: post.title, description: post.description });
+  return { ...page, openGraph: { ...page.openGraph, type: "article", publishedTime: post.publishedAt, tags: post.tags } };
 }
 
 export default async function BlogPostPage({ params }: Props) {

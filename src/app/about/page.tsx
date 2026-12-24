@@ -1,8 +1,13 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPageTemplate } from "@/components/info-page-template";
+
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "About us",
+  description: "Who we are: a small anime figure shop in Malaysia. How we choose, check and grade every figure we sell.",
+});
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">

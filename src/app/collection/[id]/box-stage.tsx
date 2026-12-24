@@ -59,7 +59,7 @@ export function BoxStage({ figure: f, leaving }: { figure: Figure; leaving: bool
           onPointerCancel={drop}
         >
           <ViewTransition name={`box-${f.id}`} share="box" default="none">
-          <div className="box-frame" data-box={f.id} style={{ width: W, height: H, marginLeft: -W / 2, marginTop: -H / 2 }}>
+          <div className="box-frame" style={{ width: W, height: H, marginLeft: -W / 2, marginTop: -H / 2 }}>
           <div className="spin" style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)`, transition: dragging ? "none" : "transform .8s cubic-bezier(.3,.9,.3,1)" }}>
             {faces.map((face) => (
               <div key={face.alt} className="face" role="img" aria-label={face.alt} style={{ width: face.w, height: face.h, marginLeft: -face.w / 2, marginTop: -face.h / 2, transform: `${face.turn} translateZ(${face.out}px)` }}>

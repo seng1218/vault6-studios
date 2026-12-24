@@ -2,10 +2,20 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ClawMachine } from "@/components/claw-machine";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
+import { jsonLd, pageMetadata } from "@/lib/seo";
 import { clawLineup, toFigure } from "@/lib/figures";
 
 // The machine only holds figures in stock, so it is built on every visit
 export const dynamic = "force-dynamic";
+
+export const metadata = {
+  ...pageMetadata({
+    path: "/",
+    title: "Anime figures in Malaysia",
+    description: "Genuine anime figures from Hololive, Re:Zero, Nikke and more, checked by hand in Malaysia. Free delivery in Malaysia from RM 100.",
+  }),
+  title: "Vault 6 Studios | Genuine anime figures in Malaysia",
+};
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -16,7 +26,7 @@ const faqSchema = {
       "name": "What does Vault 6 Studios sell?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Vault 6 Studios specialises in authenticated anime figures for collectors in Malaysia and Singapore. We stock scale figures, prize figures, and curated artifacts. Every item is hand-inspected for authenticity and condition grading before deployment."
+        "text": "Genuine anime figures for collectors in Malaysia: scale figures and prize figures from Japanese makers such as Banpresto, FuRyu and Taito. We check every figure by hand before we list it."
       }
     },
     {
@@ -24,7 +34,7 @@ const faqSchema = {
       "name": "Does Vault 6 Studios offer free shipping?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. We offer free shipping on Malaysian orders RM100 and above, and Singaporean orders RM400 and above. We utilize a secure logistics corridor to ensure safe regional deployment."
+        "text": "Yes. We offer free shipping on Malaysian orders RM100 and above, and Singaporean orders RM400 and above."
       }
     },
     {
@@ -32,7 +42,7 @@ const faqSchema = {
       "name": "Are the figures genuine?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Correct. Every figure is physically verified via manufacturer holographic seals and registration markers. We provide transparent condition reporting (MISB or BIB) for every artifact in our vault."
+        "text": "Yes. We check each figure for the maker’s seals and markings, and tell you the condition of the box (MISB or BIB) on her page."
       }
     },
     {
@@ -40,7 +50,7 @@ const faqSchema = {
       "name": "What does BIB and MISB mean?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "MISB stands for Mint in Sealed Box (factory sealed). BIB stands for Back in Box (previously opened for inspection or display). We provide accurate condition assessments so collectors know exactly what they are acquiring."
+        "text": "MISB stands for Mint in Sealed Box (factory sealed). BIB stands for Back in Box (previously opened for inspection or display)."
       }
     },
     {
@@ -58,7 +68,7 @@ export default async function Home() {
   const res = await fetchArtifacts();
   return (
     <main className="shop">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
       <Header />
       <ClawMachine figures={clawLineup((res.data ?? []).map(toFigure))} />
       <Footer />

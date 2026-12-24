@@ -1,20 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import React from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Package, Truck, Star, Shield } from "lucide-react";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/alternatives/toypanic",
   title: "Best ToyPanic Alternative in Malaysia for Waifu & Anime Figures",
   description:
     "Looking for a ToyPanic alternative? Vault 6 Studios specialises in waifu and anime figures with free shipping from RM100, hand-inspected stock, and a member loyalty programme.",
-  openGraph: {
-    title: "Best ToyPanic Alternative for Anime Figures in Malaysia",
-    description:
-      "Vault 6 is Malaysia's dedicated waifu figure store — free shipping from RM100, curated stock, and a loyalty programme built for collectors.",
-  },
-};
+});
 
 export default function ToypancAlternative() {
   return (

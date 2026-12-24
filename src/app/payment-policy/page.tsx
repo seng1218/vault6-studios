@@ -1,8 +1,13 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPageTemplate } from "@/components/info-page-template";
+
+export const metadata = pageMetadata({
+  path: "/payment-policy",
+  title: "Payment",
+  description: "How to pay at Vault 6 Studios, when you are charged, and how refunds are paid back.",
+});
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10">

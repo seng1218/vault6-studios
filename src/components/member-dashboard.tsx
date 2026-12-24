@@ -8,6 +8,7 @@ import {
   ShoppingBag, LogOut, ChevronDown, Settings2, Star,
   Package, Heart, User, Shield, Loader2, CheckCircle2, MapPin
 } from "lucide-react";
+import { computeTier, TIER_NAMES } from "@/lib/member-profile";
 import { logoutMember, toggleWishlist, updateMemberProfile } from "@/app/actions/member-actions";
 import { useCart } from "@/components/cart-provider";
 
@@ -73,19 +74,6 @@ interface Props {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function computeTier(orders: OrderData[]) {
-  const completed = orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status));
-  const spend = completed.reduce((s, o) => s + o.total, 0);
-  const count = completed.length;
-  if (count >= 10 || spend >= 800) return "DIRECTOR";
-  if (count >= 3 || spend >= 150) return "OPERATIVE";
-  if (count >= 1) return "AGENT";
-  return "RECRUIT";
-}
-
-// How the stored tiers are shown
-const TIER_NAMES: Record<string, string> = { RECRUIT: "New", AGENT: "Regular", OPERATIVE: "Collector", DIRECTOR: "Curator" };
-
 const STATUS_NAMES: Record<string, string> = {
   PENDING: "Waiting for payment", PAID: "Paid", SHIPPED: "On its way", COMPLETED: "Delivered", FAILED: "Payment failed", CANCELLED: "Cancelled",
   AVAILABLE: "In stock", LIMITED: "In stock", "PRE-ORDER": "Pre-order", "SOLD OUT": "Sold",
@@ -125,7 +113,7 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist }: Pro
     operativeName: user.operativeName ?? "",
   });
 
-  const tier = computeTier(orders);
+  const tier = computeTier(orders.filter(o => ["PAID", "SHIPPED", "COMPLETED"].includes(o.status)));
   const memberId = `V6-M-${user.id.replace(/-/g, "").substring(0, 8).toUpperCase()}`;
 
   const nextTierData = React.useMemo(() => {
@@ -445,7 +433,7 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist }: Pro
               {orders.length === 0 ? (
                 <div className="text-center py-32 bg-foreground/[0.01] border border-dashed border-foreground/10 rounded space-y-4">
                   <Package size={40} className="mx-auto opacity-85" />
-                  <p className="text-sm opacity-85">No orders yet</p>
+                  <p className="text-sm opacity-85">No orders yet. Orders you place while signed in show up here.</p>
                   <Link href="/collection" className="inline-block px-8 py-3 bg-v6-accent/10 border border-v6-accent/20 rounded text-sm font-bold text-v6-accent hover:bg-v6-accent hover:text-background transition-all mt-4">
                     Visit the cabinet
                   </Link>

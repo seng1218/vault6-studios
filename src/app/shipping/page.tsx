@@ -1,5 +1,12 @@
 import React from "react";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPageTemplate } from "@/components/info-page-template";
+
+export const metadata = pageMetadata({
+  path: "/shipping",
+  title: "Delivery",
+  description: "Where we deliver, what it costs, how we pack each figure, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
+});
 
 const Section = ({ title, id, children }: { title: string, id?: string, children: React.ReactNode }) => (
   <div className="border-b border-foreground/10 pb-10 mb-10" id={id}>

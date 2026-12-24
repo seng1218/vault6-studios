@@ -2,9 +2,10 @@ import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { getMemberSession, getMemberOrders, getMemberWishlist } from "@/app/actions/member-actions";
+import { HIDDEN } from "@/lib/seo";
 import { MemberDashboard } from "@/components/member-dashboard";
 
-export const metadata = { title: "My Vault | Vault 6 Studios" };
+export const metadata = { title: "My Vault | Vault 6 Studios", robots: HIDDEN };
 
 export default async function MemberPage() {
   const user = await getMemberSession();

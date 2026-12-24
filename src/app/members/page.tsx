@@ -1,9 +1,10 @@
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { fetchAllMembers } from "@/app/actions/member-actions";
+import { pageMetadata } from "@/lib/seo";
 import { MembersList } from "@/components/members-list";
 
-export const metadata = { title: "Members | Vault 6 Studios" };
+export const metadata = pageMetadata({ path: "/members", title: "Members", description: "Vault 6 members who’ve chosen to share their anime figure collection." });
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function MembersPage() {
           </div>
 
           <div className="pt-12 border-t border-foreground/5">
-            <MembersList members={members as any} />
+            <MembersList members={members} />
           </div>
 
         </div>
