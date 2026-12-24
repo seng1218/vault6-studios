@@ -5,6 +5,7 @@ import "./globals.css";
 import "./shop.css";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
+import { Snowfall } from "@/components/snowfall";
 import { SITE } from "@/lib/seo";
 
 const display = localFont({ variable: "--font-sofia", src: "./fonts/sofia-sans-extra-condensed-600.woff2", weight: "600" });
@@ -78,6 +79,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <Snowfall />
         <CurrencyProvider>
           <CartProvider>
             <ViewTransition>{children}</ViewTransition>

@@ -31,7 +31,9 @@
   .field input:focus, .field select:focus { border-color: var(--foreground); background: #3a0712; }
   .field input::placeholder { color: #d3b3ab; opacity: 1; }
 
-  .site-head { position: relative; z-index: 20; view-transition-name: site-head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 10px; padding-bottom: 10px; background: var(--v6-ink); border-bottom: 1px solid rgba(247, 235, 223, .12); }
+  .site-head { position: relative; z-index: 20; view-transition-name: site-head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 10px; padding-bottom: 10px; background: var(--v6-ink); border-bottom: 1px solid rgba(247, 235, 223, .14); }
+  /* Delicate holiday fairy-light shimmer along the header hairline */
+  .site-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; pointer-events: none; background-image: radial-gradient(circle at 28px 2px, rgba(255, 238, 214, .88) 0 1.4px, transparent 3px), radial-gradient(circle at 96px 2px, rgba(64, 140, 106, .75) 0 1.3px, transparent 3px), radial-gradient(circle at 164px 2px, rgba(255, 226, 196, .85) 0 1.4px, transparent 3px), radial-gradient(circle at 232px 2px, rgba(210, 74, 98, .75) 0 1.3px, transparent 3px); background-size: 272px 4px; animation: holiday-twinkle 4.4s ease-in-out infinite; }
   .site-head .display { font-size: 32px; line-height: 1; padding: 8px 0; }
   .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(14px, 2.2vw, 32px); font-size: 16px; }
   .site-nav a { padding: 12px 0; display: inline-flex; align-items: center; gap: 7px; }
@@ -51,6 +53,8 @@
 
   /* Gashapon machine */
   .gasha { position: relative; }
+  .gasha-season { display: flex; align-items: center; gap: 8px; padding-top: 10px; font-size: 14px; color: rgba(247, 235, 223, .82); letter-spacing: .03em; }
+  .gasha-season svg { color: #f7ebdf; opacity: .9; flex: none; }
   .gasha h1 { padding-top: 6px; padding-bottom: 10px; font-size: 58px; line-height: .94; }
   .gasha h1 span { display: block; }
   .gasha-lead { font-size: 16px; opacity: .8; max-width: 26em; padding-bottom: 16px; }
@@ -114,9 +118,10 @@
     .gasha-spotlight { position: relative; left: auto; top: auto; transform: none; padding: 24px 0 20px; }
   }
   @media (min-width: 760px) {
-    .gasha h1 { position: absolute; z-index: 4; left: 0; top: 52px; padding-top: 0; padding-bottom: 0; font-size: clamp(72px, 7.8vw, 104px); transition: opacity .3s ease; pointer-events: none; text-shadow: 0 8px 36px rgba(18, 2, 7, .55); }
-    .gasha h1[data-away="true"], .gasha-lead[data-away="true"] { opacity: 0; pointer-events: none; }
-    .gasha-lead { position: absolute; z-index: 4; left: 0; top: clamp(216px, 24vw, 272px); padding-bottom: 0; transition: opacity .3s ease; pointer-events: none; }
+    .gasha-season { position: absolute; z-index: 4; left: 0; top: 34px; padding-top: 0; transition: opacity .3s ease; pointer-events: none; }
+    .gasha h1 { position: absolute; z-index: 4; left: 0; top: 64px; padding-top: 0; padding-bottom: 0; font-size: clamp(72px, 7.8vw, 104px); transition: opacity .3s ease; pointer-events: none; text-shadow: 0 8px 36px rgba(18, 2, 7, .55); }
+    .gasha-season[data-away="true"], .gasha h1[data-away="true"], .gasha-lead[data-away="true"] { opacity: 0; pointer-events: none; }
+    .gasha-lead { position: absolute; z-index: 4; left: 0; top: clamp(228px, 25vw, 286px); padding-bottom: 0; transition: opacity .3s ease; pointer-events: none; }
     .gasha-stage { height: clamp(540px, 68svh, 640px); display: block; }
     .gasha-beam { left: 64%; }
     .gasha-beam[data-spotlight="true"] { left: 68%; }
@@ -247,8 +252,23 @@
   .page-enter { animation: page-warm .28s cubic-bezier(.22, .85, .32, 1) both; }
 }
 
+/* Seasonal winter snowfall overlay */
+.snowfall { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+.snowflake { position: absolute; top: -12px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 250, 245, .95) 0%, rgba(247, 235, 223, .65) 60%, transparent 100%); will-change: transform; animation: snow-fall linear infinite; }
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -16px, 0); }
+  50% { transform: translate3d(var(--drift, 24px), 52vh, 0); }
+  100% { transform: translate3d(calc(var(--drift, 24px) * -.45), 106vh, 0); }
+}
+@keyframes holiday-twinkle {
+  0%, 100% { opacity: .68; }
+  50% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .page-enter { animation: none !important; }
   .gasha-big-cap .cap-seam, .gasha-big-cap .cap-bloom { animation: none !important; }
+  .site-head::after { animation: none !important; }
+  .snowfall { display: none; }
 }

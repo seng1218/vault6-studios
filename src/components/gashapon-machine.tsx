@@ -46,36 +46,36 @@ const CHAMBER_CAPSULES: ChamberCapsule[] = [
 
 const SHELL_PALETTES: [top: string, bottom: string][] = [
   ["#7f2b3e", "#240710"],
-  ["#692233", "#1c050c"],
+  ["#295946", "#10241c"],
   ["#8c3d4d", "#290a13"],
   ["#5a1d2c", "#19040a"],
   ["#964857", "#2c0b15"],
-  ["#4d1927", "#16040a"],
+  ["#234d3d", "#0e1f18"],
 ];
 
 const LAYER_SHADES: [top: string, bottom: string][][] = [
   // Back layer (deepest shadow inside the smoked dome)
   [
     ["#3b101d", "#17050a"],
+    ["#1c3f32", "#0c1d17"],
     ["#4c1a27", "#210910"],
     ["#34121b", "#16050a"],
     ["#521b2a", "#1e070e"],
-    ["#411622", "#1c060c"],
   ],
   // Middle layer
   [
     ["#531c2b", "#1e070e"],
+    ["#255342", "#10261e"],
     ["#6f2538", "#280912"],
     ["#7a3040", "#2b0b14"],
     ["#602031", "#22070f"],
-    ["#481825", "#1b060c"],
   ],
   // Foreground layer (catches the warm downlight)
   [
     ["#823848", "#2b0a14"],
+    ["#2f6651", "#142d23"],
     ["#a15866", "#350d18"],
     ["#8a3c4d", "#2d0b15"],
-    ["#6b2636", "#240810"],
     ["#964b5a", "#300c16"],
   ],
 ];
@@ -286,6 +286,12 @@ export function GashaponMachine({ figures }: { figures: Figure[] }) {
   return (
     <>
       <section className="gasha" aria-label="Mystery gashapon machine" onKeyDown={onStageKey}>
+        <p className="gasha-season gutter" data-away={spotlightActive}>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+          </svg>
+          <span>Christmas edition · Ready stock only</span>
+        </p>
         <h1 className="display gutter" data-away={spotlightActive}>
           <span>Can’t choose?</span>
           <span>Turn the dial.</span>
@@ -559,7 +565,7 @@ function GashaponUnit({
             letterSpacing="1.6"
             style={{ fontFamily: "var(--font-display)", fontWeight: 600 }}
           >
-            Vault 6 · No. 06
+            Vault 6 · Winter 06
           </text>
 
           {/* Token slot detail on right */}
@@ -627,6 +633,36 @@ function GashaponUnit({
           <rect x="56" y="44" width="208" height="10" rx="2.5" fill="url(#gasha-gunmetal)" stroke="#cfd7dd" strokeOpacity=".22" strokeWidth=".9" />
           <rect x="142" y="16" width="36" height="12" rx="2.5" fill="url(#gasha-chrome)" stroke="#1b1f23" strokeWidth=".9" />
           <circle cx="160" cy="22" r="2.2" fill="#171a1e" />
+
+          {/* Soft winter frost & snow dusting along the crown */}
+          <path
+            d="M73 27 Q92 22 114 27 Q131 31 142 26 L142 30 Q126 35 108 31 Q88 33 70 31 Z"
+            fill="#f7ebdf"
+            fillOpacity=".84"
+          />
+          <path
+            d="M178 26 Q196 22 218 26 Q234 25 247 28 L250 32 Q232 34 214 31 Q194 35 178 29 Z"
+            fill="#f7ebdf"
+            fillOpacity=".8"
+          />
+          <path d="M58 45 Q74 42 94 45 Q84 48 58 47 Z" fill="#f7ebdf" fillOpacity=".48" />
+          <path d="M214 45 Q236 42 262 45 Q248 48 216 47 Z" fill="#f7ebdf" fillOpacity=".44" />
+
+          {/* Tasteful darkroom pine & winter holly sprig tucked on upper-left crown */}
+          <g transform="translate(86 43) rotate(-10)">
+            <path d="M0 0 C-12 -10, -24 -10, -30 -3 C-21 1, -12 5, 0 2 Z" fill="#1b4d38" stroke="#0d261c" strokeWidth=".7" />
+            <path d="M-2 0 C-10 -5, -18 -5, -26 -2" fill="none" stroke="#3c7d61" strokeOpacity=".65" strokeWidth=".8" />
+            <path d="M2 0 C12 -11, 24 -12, 31 -5 C22 1, 13 5, 2 2 Z" fill="#235e46" stroke="#0d261c" strokeWidth=".7" />
+            <path d="M4 0 C12 -5, 20 -6, 27 -3" fill="none" stroke="#4c9172" strokeOpacity=".65" strokeWidth=".8" />
+            <path d="M1 1 C-4 10, -14 15, -20 12 C-12 6, -6 2, 1 1 Z" fill="#174230" stroke="#0d261c" strokeWidth=".7" />
+            {/* Three winter holly berries */}
+            <circle cx="-4" cy="1" r="3.4" fill="#9a1932" stroke="#2a050c" strokeWidth=".6" />
+            <circle cx="4" cy="2" r="3.4" fill="#b8233f" stroke="#2a050c" strokeWidth=".6" />
+            <circle cx="0" cy="-3.5" r="3.5" fill="#c92b49" stroke="#2a050c" strokeWidth=".6" />
+            <circle cx="-5" cy="-0.2" r="1" fill="#ffe6dc" opacity=".7" />
+            <circle cx="3" cy="0.8" r="1" fill="#ffe6dc" opacity=".7" />
+            <circle cx="-1" cy="-4.7" r="1" fill="#ffe6dc" opacity=".8" />
+          </g>
 
           {/* Recessed rotary crank dial housing */}
           <circle cx="160" cy="306" r="41" fill="#120307" stroke="#f7ebdf" strokeOpacity=".2" strokeWidth="1" />
