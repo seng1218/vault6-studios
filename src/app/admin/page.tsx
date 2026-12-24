@@ -27,6 +27,7 @@ export default function AdminPage() {
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
 
   const handleExportOrders = () => {
@@ -1070,7 +1071,8 @@ export default function AdminPage() {
                         ) : orders.length === 0 ? (
                            <tr><td colSpan={6} className="p-20 text-center opacity-20 text-[10px] font-black uppercase tracking-widest">No deployments detected in the network</td></tr>
                         ) : orders.map((order) => (
-                           <tr key={order.id} className="group hover:bg-foreground/[0.02] transition-colors">
+                           <React.Fragment key={order.id}>
+                           <tr className="group hover:bg-foreground/[0.02] transition-colors">
                               <td className="p-6"><p className="text-[10px] font-black font-mono tracking-widest opacity-50">{order.orderNumber}</p></td>
                               <td className="p-6">
                                 <p className="text-sm font-black uppercase italic">{order.customerName}</p>
@@ -1085,7 +1087,7 @@ export default function AdminPage() {
                                   ))}
                                 </div>
                               </td>
-                              <td className="p-6"><p className="text-sm font-black italic tracking-tighter">${order.total.toFixed(2)}</p></td>
+                              <td className="p-6"><p className="text-sm font-black italic tracking-tighter">RM {order.total.toFixed(2)}</p></td>
                               <td className="p-6">
                                 <span className={`text-[9px] font-black px-2 py-1 rounded tracking-widest ${order.status === 'PAID' ? 'bg-green-500/10 text-green-500' : 'bg-foreground/10 text-foreground'}`}>
                                   {order.status}
@@ -1093,7 +1095,13 @@ export default function AdminPage() {
                               </td>
                               <td className="p-6 text-right">
                                  <div className="flex justify-end gap-2">
-                                   <button className="p-3 text-v6-accent/30 hover:text-v6-accent hover:bg-v6-accent/10 rounded-xl transition-all">
+                                   <button
+                                     onClick={() => setExpandedOrderId(expandedOrderId === order.id ? null : order.id)}
+                                     aria-expanded={expandedOrderId === order.id}
+                                     aria-label={`Delivery details for ${order.orderNumber}`}
+                                     title="Delivery details"
+                                     className="p-3 text-v6-accent/30 hover:text-v6-accent hover:bg-v6-accent/10 rounded-xl transition-all"
+                                   >
                                       <Eye size={16} />
                                    </button>
                                    <button 
@@ -1106,6 +1114,35 @@ export default function AdminPage() {
                                  </div>
                               </td>
                            </tr>
+                           {expandedOrderId === order.id && (
+                             <tr className="bg-foreground/[0.02]">
+                               <td colSpan={6} className="p-6">
+                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm select-text">
+                                   <div className="space-y-1">
+                                     <p className="text-[8px] font-black opacity-40 uppercase tracking-widest mb-2">Deliver To</p>
+                                     <p className="font-bold">{order.customerName}</p>
+                                     <p>{order.address}</p>
+                                     <p>{[order.zip, order.city].filter(Boolean).join(" ")}</p>
+                                     <p>{[order.state, order.country].filter(Boolean).join(", ")}</p>
+                                   </div>
+                                   <div className="space-y-1">
+                                     <p className="text-[8px] font-black opacity-40 uppercase tracking-widest mb-2">Contact</p>
+                                     <p>{order.phone || "No phone recorded"}</p>
+                                     <p className="break-all">{order.customerEmail}</p>
+                                   </div>
+                                   <div className="space-y-1">
+                                     <p className="text-[8px] font-black opacity-40 uppercase tracking-widest mb-2">Payment</p>
+                                     <p>Subtotal: RM {order.subtotal.toFixed(2)}</p>
+                                     <p>Shipping: RM {order.shipping.toFixed(2)}</p>
+                                     <p className="font-bold">Total: RM {order.total.toFixed(2)}</p>
+                                     <p className="break-all">Transaction ID: {order.transactionId || "None recorded"}</p>
+                                     <p>Ordered: {new Date(order.createdAt).toLocaleString("en-MY")}</p>
+                                   </div>
+                                 </div>
+                               </td>
+                             </tr>
+                           )}
+                           </React.Fragment>
                         ))}
                      </tbody>
                   </table>
