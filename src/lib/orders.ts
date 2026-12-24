@@ -1,0 +1,172 @@
+import { NextRequest } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getPrisma } from "@/lib/prisma";
+import { findRegion, parsePrice, shippingFor, type Region } from "@/lib/pricing";
+
+/** How long a payment page stays open. Stripe requires at least 30 minutes. */
+export const PAYMENT_WINDOW_MINUTES = 31;
+/** Unpaid orders hold their stock slightly longer than the payment page stays open. */
+const HOLD_MINUTES = PAYMENT_WINDOW_MINUTES + 4;
+
+const MAX_LINES = 50;
+const MAX_QUANTITY = 20;
+
+/** A problem the shopper can act on. The message is shown on the checkout page. */
+export class CheckoutError extends Error {
+  constructor(message: string, readonly status = 400) {
+    super(message);
+  }
+}
+
+export interface PendingOrder {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  phone: string;
+  region: Region;
+  shipping: number;
+  total: number;
+  items: { artifactId: string; artifactName: string; price: number; quantity: number }[];
+}
+
+function text(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+/** Site address the shopper is using, so they return to the same cart after paying. */
+export function siteOrigin(req: NextRequest): string {
+  const host = req.headers.get("host") ?? req.nextUrl.host;
+  const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
+  return `${local ? "http" : "https"}://${host}`;
+}
+
+/**
+ * Creates a PENDING order. Prices, shipping and stock come from the database:
+ * the browser only says which figures, how many, and where to send them.
+ */
+export async function createPendingOrder(
+  body: Record<string, unknown>,
+  allowed: (region: Region) => boolean
+): Promise<PendingOrder> {
+  const region = findRegion(body?.state);
+  if (!region || !allowed(region)) throw new CheckoutError("Please choose a valid shipping region.");
+
+  const customerName = text(body.customerName, 200);
+  const customerEmail = text(body.customerEmail, 200).toLowerCase();
+  const phone = text(body.customerPhone, 40);
+  const address = text(body.address, 500);
+  const city = text(body.city, 100);
+  const zip = text(body.zip, 20);
+  if (!customerName || !phone || !address || !city || !zip || !/^\S+@\S+\.\S+$/.test(customerEmail)) {
+    throw new CheckoutError("Please fill in every delivery field with valid details.");
+  }
+
+  const lines = Array.isArray(body.items) ? body.items : [];
+  if (lines.length === 0 || lines.length > MAX_LINES) throw new CheckoutError("Your cart is empty or too large.");
+  const wanted = new Map<string, number>();
+  for (const line of lines) {
+    const id = text(line?.artifactId, 100);
+    const quantity = Number(line?.quantity);
+    if (!id || !Number.isInteger(quantity) || quantity < 1) throw new CheckoutError("Your cart has an invalid item.");
+    wanted.set(id, (wanted.get(id) ?? 0) + quantity);
+  }
+
+  const db = await getPrisma();
+  const artifacts = await db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } });
+
+  const items = [...wanted].map(([id, quantity]) => {
+    const artifact = artifacts.find((a) => a.deploymentId === id);
+    if (!artifact) throw new CheckoutError("An item in your cart is no longer available. Please remove it.", 409);
+    if (artifact.status === "SOLD OUT") throw new CheckoutError(`${artifact.name} is sold out.`, 409);
+    // Pre-orders are not limited by the stock on hand
+    const stock = artifact.status === "PRE-ORDER" ? MAX_QUANTITY : artifact.inventory;
+    if (quantity > Math.min(stock, MAX_QUANTITY)) {
+      throw new CheckoutError(stock > 0 ? `Only ${Math.min(stock, MAX_QUANTITY)} of ${artifact.name} available.` : `${artifact.name} is sold out.`, 409);
+    }
+    const price = parsePrice(artifact.price);
+    if (!(price > 0)) throw new CheckoutError(`${artifact.name} cannot be bought online right now. Please contact us.`, 409);
+    return { artifactId: id, artifactName: artifact.name, price, quantity };
+  });
+
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const shipping = shippingFor(region, subtotal);
+  const total = subtotal + shipping;
+  if (Math.abs(total - Number(body.total)) > 0.005) {
+    throw new CheckoutError("A price in your cart has changed. Please remove the item and add it again.", 409);
+  }
+
+  const orderNumber = `V6-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+  const order = await db.order.create({
+    data: {
+      orderNumber, customerName, customerEmail, phone, address, city, zip,
+      state: region.label,
+      country: region.country,
+      subtotal, shipping, total,
+      status: "PENDING",
+      items: { create: items },
+    },
+  });
+
+  // Checked after saving, so two shoppers racing for the last figure always see each other
+  const held = await db.orderItem.findMany({
+    where: {
+      artifactId: { in: [...wanted.keys()] },
+      order: {
+        id: { not: order.id },
+        status: "PENDING",
+        customerEmail: { not: customerEmail }, // a shopper may retry their own checkout
+        createdAt: { gte: new Date(Date.now() - HOLD_MINUTES * 60_000) },
+      },
+    },
+  });
+  for (const item of items) {
+    const artifact = artifacts.find((a) => a.deploymentId === item.artifactId)!;
+    const others = held.filter((h) => h.artifactId === item.artifactId).reduce((sum, h) => sum + h.quantity, 0);
+    if (artifact.status !== "PRE-ORDER" && item.quantity + others > artifact.inventory) {
+      await failOrder(orderNumber);
+      throw new CheckoutError(`Someone else is paying for ${item.artifactName} right now. Please try again in 35 minutes.`, 409);
+    }
+  }
+
+  return { orderNumber, customerName, customerEmail, phone, region, shipping, total, items };
+}
+
+/** Releases the stock held by an order whose payment page never opened. */
+export async function failOrder(orderNumber: string) {
+  const db = await getPrisma();
+  await db.order.updateMany({ where: { orderNumber, status: "PENDING" }, data: { status: "FAILED" } });
+}
+
+/**
+ * Marks an order PAID and takes its figures out of stock, in one transaction.
+ * Gateways repeat webhooks, so a second call for the same order changes nothing.
+ * Returns false when the order does not exist.
+ */
+export async function markOrderPaid(orderNumber: string, transactionId: string | null): Promise<boolean> {
+  const db = await getPrisma();
+  const order = await db.order.findUnique({ where: { orderNumber }, include: { items: true } });
+  if (!order) return false;
+
+  const { env } = await getCloudflareContext({ async: true });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d1 = (env as any).DB;
+  const now = new Date().toISOString().replace("Z", "+00:00"); // same format as Prisma
+  const unpaid = `"orderNumber" = ? AND "status" IN ('PENDING', 'FAILED')`;
+
+  await d1.batch([
+    ...order.items.map((item) =>
+      d1.prepare(
+        `UPDATE "Artifact" SET
+           "inventory" = MAX(0, "inventory" - ?),
+           "status" = CASE WHEN "inventory" - ? <= 0 THEN 'SOLD OUT' ELSE "status" END,
+           "updatedAt" = ?
+         WHERE "deploymentId" = ? AND "status" <> 'PRE-ORDER'
+           AND EXISTS (SELECT 1 FROM "Order" WHERE ${unpaid})`
+      ).bind(item.quantity, item.quantity, now, item.artifactId, orderNumber)
+    ),
+    // Last: the stock updates above only apply while the order is still unpaid
+    d1.prepare(`UPDATE "Order" SET "status" = 'PAID', "transactionId" = ?, "updatedAt" = ? WHERE ${unpaid}`)
+      .bind(transactionId, now, orderNumber),
+  ]);
+  return true;
+}

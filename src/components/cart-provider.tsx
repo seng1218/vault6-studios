@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 
 export type CartItem = {
   id: string;
@@ -75,7 +75,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const clearCart = () => setCart([]);
+  // Stable and idempotent, so the payment return page can call it from an effect.
+  // Storage is cleared too, or the saved cart would load again straight after.
+  const clearCart = useCallback(() => {
+    localStorage.removeItem("v6_cart");
+    setCart((prev) => (prev.length === 0 ? prev : []));
+  }, []);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   

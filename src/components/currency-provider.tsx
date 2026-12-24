@@ -1,11 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { MYR_TO_SGD, parsePrice } from "@/lib/pricing";
 
 type Currency = "MYR" | "SGD";
 
-// Display-only conversion; keep in step with the checkout page
-const MYR_TO_SGD = 0.304;
 const STORAGE_KEY = "v6_currency";
 
 interface CurrencyContextType {
@@ -44,7 +43,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
   const formatPrice = (price: string) => {
     if (!price) return "—";
-    const amount = parseFloat(price.replace(/[^0-9.]/g, ""));
+    const amount = parsePrice(price);
     if (isNaN(amount)) return price.trim() || "—";
     return currency === "SGD" ? `SGD ${(amount * MYR_TO_SGD).toFixed(2)}` : `MYR ${amount.toFixed(2)}`;
   };

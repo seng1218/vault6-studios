@@ -17,16 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { TransmissionOverlay } from "@/components/transmission-overlay";
-
-// Display-only conversion; keep in step with currency-provider
-const MYR_TO_SGD = 0.304;
-
-const REGIONS = [
-  { label: "PENINSULAR MALAYSIA", fee: 10 },
-  { label: "EAST MALAYSIA (SABAH/SARAWAK)", fee: 15 },
-  { label: "SINGAPORE (FLAT-RATE SECURE)", fee: 40 },
-  { label: "INTERNATIONAL", fee: 150 },
-];
+import { findRegion, MYR_TO_SGD, REGIONS, shippingFor } from "@/lib/pricing";
 
 const inputClass =
   "w-full bg-foreground/[0.06] border border-foreground/20 rounded-2xl p-6 text-xs font-black tracking-widest text-foreground placeholder:text-foreground/40 focus:border-v6-accent focus:bg-foreground/10 focus:outline-none focus:ring-2 focus:ring-v6-accent/40 transition-all uppercase cursor-text";
@@ -50,11 +41,8 @@ export default function CheckoutPage() {
   });
 
   const shippingFee = useMemo(() => {
-    const region = REGIONS.find((r) => r.label === form.region);
-    let fee = region ? region.fee : 0;
-    if (form.region.includes("MALAYSIA") && totalPrice >= 100) fee = 0;
-    else if (form.region.includes("SINGAPORE") && totalPrice >= 400) fee = 0;
-    return fee;
+    const region = findRegion(form.region);
+    return region ? shippingFor(region, totalPrice) : 0;
   }, [form.region, totalPrice]);
 
   const grandTotal = totalPrice + shippingFee;
@@ -68,6 +56,7 @@ export default function CheckoutPage() {
 
   const handleProceedToPayment = async () => {
     setIsProcessing(true);
+    setPaymentError(null);
 
     try {
       const isMalaysia = form.region.includes("MALAYSIA");
@@ -82,14 +71,10 @@ export default function CheckoutPage() {
           city: form.city,
           state: form.region,
           zip: form.zip,
-          country: form.region.includes("SINGAPORE") ? "SINGAPORE" : form.region.includes("MALAYSIA") ? "MALAYSIA" : "INTERNATIONAL",
-          subtotal: totalPrice,
-          shipping: shippingFee,
+          // The server works out the price itself; this only lets it spot an outdated cart
           total: grandTotal,
           items: cart.map((item) => ({
             artifactId: item.deploymentId,
-            artifactName: item.name,
-            price: parseFloat(item.price.replace(/[^0-9.]/g, "")),
             quantity: item.quantity,
           })),
         }),
@@ -243,9 +228,7 @@ export default function CheckoutPage() {
                         onChange={(e) => setForm({ ...form, region: e.target.value })}
                         className={inputClass + " appearance-none cursor-pointer"}>
                         {REGIONS.map((region) => {
-                          const isFree =
-                            (region.label.includes("MALAYSIA") && totalPrice >= 100) ||
-                            (region.label.includes("SINGAPORE") && totalPrice >= 400);
+                          const isFree = shippingFor(region, totalPrice) === 0;
                           return (
                             <option key={region.label} value={region.label}>
                               {region.label} {isFree ? "(FREE SHIPPING)" : `(+MYR ${region.fee})`}
