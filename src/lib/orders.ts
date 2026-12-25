@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
+import { orderEmail, type PaidOrder } from "@/lib/order-email";
 import { findRegion, parsePrice, shippingFor, type Region } from "@/lib/pricing";
 
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
@@ -153,13 +154,13 @@ export async function markOrderPaid(orderNumber: string, transactionId: string |
   const order = await db.order.findUnique({ where: { orderNumber }, include: { items: true } });
   if (!order) return false;
 
-  const { env } = await getCloudflareContext({ async: true });
+  const { env, ctx } = await getCloudflareContext({ async: true });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const d1 = (env as any).DB;
   const now = new Date().toISOString().replace("Z", "+00:00"); // same format as Prisma
   const unpaid = `"orderNumber" = ? AND "status" IN ('PENDING', 'FAILED')`;
 
-  await d1.batch([
+  const results = await d1.batch([
     ...order.items.map((item) =>
       d1.prepare(
         `UPDATE "Artifact" SET
@@ -174,5 +175,39 @@ export async function markOrderPaid(orderNumber: string, transactionId: string |
     d1.prepare(`UPDATE "Order" SET "status" = 'PAID', "transactionId" = ?, "updatedAt" = ? WHERE ${unpaid}`)
       .bind(transactionId, now, orderNumber),
   ]);
+  // Only the call that turned the order PAID tells the shop. It finishes after the gateway has its answer.
+  if (results.at(-1).meta.changes > 0) ctx.waitUntil(tellShop(order));
   return true;
+}
+
+type SavedOrder = Omit<PaidOrder, "items"> & { items: { artifactId: string; artifactName: string; price: number; quantity: number }[] };
+
+/** Emails the shop about a paid order. The order is safe in admin whatever happens here, so problems are only logged. */
+async function tellShop(order: SavedOrder) {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mailer = (env as any).EMAIL;
+    const to = process.env.ORDER_ALERT_TO;
+    if (!mailer || !to) {
+      console.error("[order-alert] EMAIL or ORDER_ALERT_TO is not set:", order.orderNumber);
+      return;
+    }
+    const db = await getPrisma();
+    const preorders = await db.artifact.findMany({
+      where: { deploymentId: { in: order.items.map((i) => i.artifactId) }, status: "PRE-ORDER" },
+      select: { deploymentId: true },
+    });
+    const items = order.items.map((i) => ({ ...i, preorder: preorders.some((p) => p.deploymentId === i.artifactId) }));
+    const message = { from: { email: "orders@vault6studios.com", name: "Vault 6 orders" }, to, ...orderEmail({ ...order, items }, new Date()) };
+    try {
+      await mailer.send(message);
+    } catch (error) {
+      console.error("[order-alert] first try failed:", order.orderNumber, error);
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await mailer.send(message);
+    }
+  } catch (error) {
+    console.error("[order-alert] not sent:", order.orderNumber, error);
+  }
 }

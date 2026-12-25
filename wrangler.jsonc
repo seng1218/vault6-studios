@@ -27,6 +27,10 @@
 			"bucket_name": "vault6-studios-images"
 		}
 	],
+	// Tells the shop about paid orders (lib/orders.ts). The address it goes to is the secret ORDER_ALERT_TO.
+	"send_email": [
+		{ "name": "EMAIL", "allowed_sender_addresses": ["orders@vault6studios.com"] }
+	],
 	// Password tries allowed per visitor and per account, each minute (lib/try-limit.ts)
 	"ratelimits": [
 		{ "name": "LOGIN_LIMIT", "namespace_id": "6001", "simple": { "limit": 8, "period": 60 } }
