@@ -6,7 +6,7 @@ import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/
 export const metadata = pageMetadata({
   path: "/shipping",
   title: "Delivery",
-  description: "What delivery costs, when we post your figure, how we pack it, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
+  description: "What delivery costs, when we post your order, how we pack it, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
 });
 
 // Read on each visit, so the notice below follows the shop’s settings
@@ -24,9 +24,13 @@ export default async function ShippingPolicyPage() {
   return (
     <InfoPageTemplate
       title="Delivery"
-      subtitle="Updated 27 December 2026"
+      subtitle="Updated 26 December 2026"
       content={
         <>
+          <p className="mb-6">
+            On 26 December 2026 we changed delivery inside Malaysia to go by the size of your parcel. Small parcels in
+            Peninsular Malaysia now cost less, and no delivery price went up.
+          </p>
           <ChangeNotice />
 
           <Section title="1. Where we deliver and what it costs">
@@ -57,7 +61,10 @@ export default async function ShippingPolicyPage() {
             <ul>
               {PARCEL_SIZES.map((size) => <li key={size}><strong>{PARCELS[size].name}:</strong> {PARCELS[size].holds.toLowerCase()}.</li>)}
             </ul>
-            <p>Your cart works this out for you and shows the price before you pay.</p>
+            <p>
+              For example, a 17 cm plushie is a small parcel. Add a boxed figure and the two go together as one standard
+              parcel, so you pay for delivery once. Your cart works this out and shows the price before you pay.
+            </p>
             <p>
               For Labuan, choose Sabah and Sarawak at checkout. If you live outside Malaysia and Singapore and aren’t sure
               we can reach you, <TextLink href="/contact">ask us</TextLink> before you order.
@@ -66,7 +73,7 @@ export default async function ShippingPolicyPage() {
 
           <Section title="2. When we post your order">
             <ul>
-              <li><strong>In-stock figures:</strong> within 7 days of your payment, and often sooner.</li>
+              <li><strong>In-stock figures and BTS items:</strong> within 7 days of your payment, and often sooner.</li>
               <li>
                 <strong>Pre-orders:</strong> these come to us from overseas first, usually from China. After you order, we
                 tell you the date we expect to post yours. Once it reaches us, we check it and post it within 7 days.
@@ -108,6 +115,10 @@ export default async function ShippingPolicyPage() {
             <p>
               Each figure is wrapped against damp, cushioned with bubble wrap, and sent in a strong, sealed outer box.
               Larger or more fragile figures get extra corner protection.
+            </p>
+            <p>
+              Plushies, chibi figures and keychains are wrapped against damp too, and sent in a sealed parcel that suits
+              their size.
             </p>
             <p>
               The figure’s own box can still pick up light marks on a long journey. If the box matters to you as much as
