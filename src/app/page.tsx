@@ -1,4 +1,4 @@
-import { BtsSignLine } from "@/components/bts-sign";
+import { HomeLineStrip } from "@/components/home-line";
 import { Announcement } from "@/components/announcement";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -6,10 +6,9 @@ import { GashaponMachine } from "@/components/gashapon-machine";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { gashaponLineup, toFigure } from "@/lib/figures";
-import { readSign, signPicture } from "@/lib/bts-sign";
+import { pickLine, readLines } from "@/lib/home-line";
 import { readSetting } from "@/lib/settings";
 import { festivalOn } from "@/lib/festivals";
-import "./bts/bts.css";
 
 // The gashapon only holds ready-stock figures, so it is built on every visit
 export const dynamic = "force-dynamic";
@@ -73,7 +72,7 @@ const faqSchema = {
 export default async function Home() {
   const [res, saved] = await Promise.all([fetchArtifacts(), readSetting("bts-sign").catch(() => undefined)]);
   const figures = (res.data ?? []).map(toFigure);
-  const sign = readSign(saved);
+  const line = pickLine(readLines(saved), figures);
   return (
     <>
       <Announcement />
@@ -81,7 +80,7 @@ export default async function Home() {
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
         <Header />
         <GashaponMachine figures={gashaponLineup(figures)} festival={festivalOn(new Date())} />
-        {!sign.hidden && figures.some((f) => f.bts && !f.sold) && <BtsSignLine sign={sign} picture={signPicture(sign, figures)} />}
+        {line && <HomeLineStrip line={line} />}
         <Footer />
       </main>
     </>

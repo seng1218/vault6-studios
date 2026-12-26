@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { fetchAnnouncementForAdmin } from "@/app/actions/announcement-actions";
-import { fetchSignForAdmin } from "@/app/actions/sign-actions";
+import { fetchLinesForAdmin } from "@/app/actions/home-line-actions";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { fetchOrders } from "@/app/actions/order-actions";
 import { fetchMembersForAdmin } from "@/app/actions/member-actions";
@@ -12,6 +12,7 @@ import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { SHELF_CODES } from "@/lib/figures";
 import { nextListingNumber, stockTotals } from "@/lib/shop-admin";
 import { AnnouncementTab } from "./announcement";
+import { HomeLinesForm } from "./home-lines";
 import { Figures } from "./figures";
 import { Members } from "./members";
 import { Orders } from "./orders";
@@ -32,7 +33,7 @@ interface Data {
   orders: Loaded<typeof fetchOrders>;
   members: Loaded<typeof fetchMembersForAdmin>;
   announcement: NonNullable<Awaited<ReturnType<typeof fetchAnnouncementForAdmin>>>;
-  sign: NonNullable<Awaited<ReturnType<typeof fetchSignForAdmin>>>;
+  lines: NonNullable<Awaited<ReturnType<typeof fetchLinesForAdmin>>>;
   twoStep: boolean;
 }
 
@@ -53,11 +54,11 @@ export default function AdminPage() {
 
   const load = async () => {
     if (!(await checkAdminAuth())) return signOut("You have been logged out. Please log in again.");
-    const [figures, orders, members, twoStep, announcement, sign] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchSignForAdmin()]);
-    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && sign)) {
+    const [figures, orders, members, twoStep, announcement, lines] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin()]);
+    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines)) {
       return setMessage("Some of the shop’s records could not be loaded. Please press Refresh.");
     }
-    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, sign });
+    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines });
   };
 
   const run: Run = async (action, done, reload = true) => {
@@ -128,8 +129,9 @@ export default function AdminPage() {
             </nav>
             {tab === "orders" && <Orders orders={data.orders} run={run} busy={busy} />}
             {tab === "figures" && <Figures figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
-            {tab === "bts" && <Figures bts sign={data.sign} figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
+            {tab === "bts" && <Figures bts figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
             {tab === "announcement" && <AnnouncementTab key={JSON.stringify(data.announcement)} saved={data.announcement} figures={data.figures} run={run} busy={busy} />}
+            {tab === "announcement" && <HomeLinesForm saved={data.lines} figures={data.figures} run={run} busy={busy} />}
             {tab === "members" && <Members members={data.members} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>

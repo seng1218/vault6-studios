@@ -5,13 +5,11 @@ import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type Arti
 import { writeDetails } from "@/app/actions/describe-actions";
 import { joinPhotos, splitPhotos } from "@/lib/box";
 import { BTS_CONDITIONS, BTS_KINDS, btsKind, EVERYONE, heightOf, MEMBERS, type BtsKind } from "@/lib/bts";
-import type { BtsSign } from "@/lib/bts-sign";
 import { MAX_PHOTOS } from "@/lib/describe";
 import { saleNote, toFigure } from "@/lib/figures";
 import { joinNote, MAX_NOTE, splitNote } from "@/lib/note";
 import { linesOf, settledLine, usualPrices } from "@/lib/shop-admin";
 import { BoxTool, StandingBox } from "./box-tool";
-import { SignForm } from "./bts-sign";
 import { cutOut, ToyPreview } from "./cut-tool";
 import type { Loaded, Run } from "./page";
 
@@ -59,7 +57,7 @@ async function shrink(url: string): Promise<string> {
 interface Editing { id: string | null; form: Draft; copyOf?: string }
 
 /** One section of the admin page: the anime figures, or the BTS merch. Each has its own list, words and add form. */
-export function Figures({ figures: all, bts = false, sign, nextNumber, run, busy }: { figures: Row[]; bts?: boolean; sign?: BtsSign; nextNumber: string; run: Run; busy: boolean }) {
+export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { figures: Row[]; bts?: boolean; nextNumber: string; run: Run; busy: boolean }) {
   const figures = all.filter((f) => Boolean(btsKind(f.category)) === bts);
   const [kind, setKind] = useState<BtsKind | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -95,15 +93,6 @@ export function Figures({ figures: all, bts = false, sign, nextNumber, run, busy
             : <button type="button" className="btn" onClick={() => open({ id: null, form: { ...EMPTY, deploymentId: nextNumber } })}>Add a figure</button>}
         </div>
       </div>
-      {sign && (
-        <details className="admin-card">
-          <summary>
-            <span className="admin-label">The BTS line on your home page</span>
-            <span>{sign.hidden ? "Hidden" : `“${sign.text}”`}</span>
-          </summary>
-          <SignForm key={JSON.stringify(sign)} saved={sign} items={figures.map((f) => toFigure(f))} run={run} busy={busy} />
-        </details>
-      )}
       {figures.length > 0 && (
         <label className="field" style={{ maxWidth: 420 }}>
           <span>{bts ? "Find an item by name, member or number" : "Find a figure"}</span>

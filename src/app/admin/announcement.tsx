@@ -8,7 +8,7 @@ import { isShowing, LONGEST, malaysianDay } from "@/lib/announcement";
 import { pageOf, toFigure } from "@/lib/figures";
 import type { Loaded, Run } from "./page";
 
-const PAGES: Record<string, string> = { "/collection": "Your cabinet", "/bts": "BTS corner", "/shipping": "Delivery page", "/blog": "Blog" };
+export const PAGES: Record<string, string> = { "/collection": "Your cabinet", "/bts": "BTS corner", "/shipping": "Delivery page", "/blog": "Blog" };
 const longDay = (day: string) => new Date(day).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 
 export function AnnouncementTab({ saved, figures, run, busy }: { saved: NonNullable<Awaited<ReturnType<typeof fetchAnnouncementForAdmin>>>; figures: Loaded<typeof fetchArtifacts>; run: Run; busy: boolean }) {
