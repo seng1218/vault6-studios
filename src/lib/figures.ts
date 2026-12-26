@@ -69,6 +69,7 @@ const DATE: Tidied = ["DATE A LIVE", "Date A Live"];
 
 // The notes are the shop's voice: rewrite them freely.
 const SHELF: Record<string, ShelfEntry> = {
+  "V6-030": { box: [500, 1068], note: "Someone told her it was a costume party.", version: "Easter bunny", line: BB },
   "V6-029": { box: [557, 706], note: "Would rather be in the medicine room than at this party.", series: ["ORIGINS", "The Apothecary Diaries"], maker: ["FuRyu", "Banpresto"] },
   "V6-028": { box: [486, 643], note: "Louder than your alarm clock. Much better company.", name: ["Oozora Subaru (relaxtime)", "Oozora Subaru"], series: ["ORIGINS", "Hololive"], line: RT },
   "V6-027": { box: [446, 584], note: "The moustache stays on.", name: ["SHIROGANE NOEL （relaxtime)", "Shirogane Noel"], series: ["HOLOLIVE IF", "Hololive"], line: RT },
