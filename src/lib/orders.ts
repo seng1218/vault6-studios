@@ -8,7 +8,7 @@ import { findRegion, parsePrice, shippingFor, type Region } from "@/lib/pricing"
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
 export const PAYMENT_WINDOW_MINUTES = 31;
 /** Unpaid orders hold their stock slightly longer than the payment page stays open. */
-const HOLD_MINUTES = PAYMENT_WINDOW_MINUTES + 4;
+export const HOLD_MINUTES = PAYMENT_WINDOW_MINUTES + 4;
 
 const MAX_LINES = 50;
 const MAX_QUANTITY = 20;
@@ -194,11 +194,14 @@ async function tellShop(order: SavedOrder) {
       return;
     }
     const db = await getPrisma();
-    const preorders = await db.artifact.findMany({
-      where: { deploymentId: { in: order.items.map((i) => i.artifactId) }, status: "PRE-ORDER" },
-      select: { deploymentId: true },
+    const figures = await db.artifact.findMany({
+      where: { deploymentId: { in: order.items.map((i) => i.artifactId) } },
+      select: { deploymentId: true, status: true, inventory: true },
     });
-    const items = order.items.map((i) => ({ ...i, preorder: preorders.some((p) => p.deploymentId === i.artifactId) }));
+    const items = order.items.map((i) => {
+      const figure = figures.find((f) => f.deploymentId === i.artifactId);
+      return { ...i, preorder: figure?.status === "PRE-ORDER", left: figure?.inventory ?? 0 };
+    });
     const message = { from: { email: "orders@vault6studios.com", name: "Vault 6 orders" }, to, ...orderEmail({ ...order, items }, new Date()) };
     try {
       await mailer.send(message);

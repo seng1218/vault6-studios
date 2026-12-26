@@ -16,7 +16,7 @@ import { Security } from "./security";
 /** The list an admin action sends back when it works */
 export type Loaded<T extends () => Promise<{ data?: unknown[] } | object>> = Extract<Awaited<ReturnType<T>>, { data: unknown[] }>["data"];
 
-type Result = { success: boolean; error?: string };
+type Result = { success: boolean; error?: string; /** Shown instead of the usual message */ note?: string };
 /** Runs an admin action, says how it went, and reloads the lists. True when it worked. */
 export type Run = (action: () => Promise<Result>, done: string, reload?: boolean) => Promise<boolean>;
 
@@ -64,7 +64,7 @@ export default function AdminPage() {
         else setMessage(res.error ?? "That did not work. Please try again.");
         return false;
       }
-      setMessage(done);
+      setMessage(res.note ?? done);
       if (reload) await load();
       return true;
     } catch {

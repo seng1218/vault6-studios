@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { checkAdminAuth } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
+import { HOLD_MINUTES } from "@/lib/orders";
 
 type ArtifactText = "deploymentId" | "name" | "series" | "category" | "price" | "status" | "scale" | "material" | "highlights" | "imageUrls" | "condition" | "manufacturer" | "figureLine";
 export type ArtifactForm = Record<ArtifactText, string> & { inventory: number };
@@ -97,6 +98,40 @@ export async function updateArtifact(id: string, data: ArtifactForm) {
   } catch (error) {
     console.error("Database Error:", error);
     return { success: false, error: saveProblem(error) };
+  }
+}
+
+/** Takes one figure off the website's stock after she sold on Shopee. The last one becomes sold out. */
+export async function soldOnShopee(id: string): Promise<{ success: boolean; error?: string; note?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
+  if (typeof id !== "string") return { success: false, error: "That figure could not be found." };
+  try {
+    const db = await getPrisma();
+    // One step in the database, so a website sale at the same moment is still counted
+    const { count } = await db.artifact.updateMany({
+      where: { id, status: { in: ["AVAILABLE", "LIMITED"] }, inventory: { gt: 0 } },
+      data: { inventory: { decrement: 1 } },
+    });
+    if (count === 0) return { success: false, error: "She’s already sold out on your website, so nothing was changed. If she just sold there too, you may need to refund one buyer." };
+    await db.artifact.updateMany({ where: { id, status: { in: ["AVAILABLE", "LIMITED"] }, inventory: { lte: 0 } }, data: { status: "SOLD OUT" } });
+
+    const figure = await db.artifact.findUnique({ where: { id } });
+    if (!figure) return { success: true };
+    const left = figure.inventory;
+    const paying = await db.orderItem.aggregate({
+      _sum: { quantity: true },
+      where: { artifactId: figure.deploymentId, order: { status: "PENDING", createdAt: { gte: new Date(Date.now() - HOLD_MINUTES * 60_000) } } },
+    });
+    const clash = (paying._sum.quantity ?? 0) > left;
+    try { revalidatePath("/collection"); revalidatePath("/admin"); } catch {}
+    return {
+      success: true,
+      note: `${figure.name}: one sold on Shopee. ${left > 0 ? `${left} left on your website.` : "She now shows as sold out on your website."}`
+        + (clash ? ` Careful: someone started paying for her on your website in the last ${HOLD_MINUTES} minutes. If that payment goes through, you’ll need to refund one buyer.` : ""),
+    };
+  } catch (error) {
+    console.error("Database Error:", error);
+    return { success: false, error: "The stock may not have changed. Press Refresh and check it before trying again." };
   }
 }
 

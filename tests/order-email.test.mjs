@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { orderEmail } from "../src/lib/order-email.ts";
 
-const item = (over = {}) => ({ artifactName: "2B Noodle Stopper", price: 68, quantity: 1, preorder: false, ...over });
+const item = (over = {}) => ({ artifactName: "2B Noodle Stopper", price: 68, quantity: 1, preorder: false, left: 0, ...over });
 const order = (over = {}) => ({ orderNumber: "V6-TEST1234", shipping: 10, total: 78, state: "PENINSULAR MALAYSIA", items: [item()], ...over });
 const paidAt = new Date("2026-12-25T17:00:00Z"); // already the 26th in Malaysia
 
@@ -23,6 +23,15 @@ test("counts several figures and points out pre-orders", () => {
   const only = orderEmail(order({ items: [item({ preorder: true })] }), paidAt).text;
   assert.doesNotMatch(only, /Post (her|them|the)/);
   assert.match(only, /Message the buyer the date/);
+});
+
+test("reminds the shop to update Shopee", () => {
+  const says = (...items) => orderEmail(order({ items }), paidAt).text.split("\n")[0];
+  assert.match(says(item()), /If she’s on Shopee too, take her down there now\./);
+  assert.match(says(item({ left: 2 })), /If she’s on Shopee too, change her stock there to 2 now\./);
+  assert.match(says(item(), item({ artifactName: "Rem" })), /If any of these are on Shopee too, update their stock there now\./);
+  assert.match(says(item(), item({ artifactName: "Rem", preorder: true })), /If 2B Noodle Stopper is on Shopee too, take her down there now\./);
+  assert.doesNotMatch(says(item({ preorder: true })), /Shopee/);
 });
 
 test("never carries the buyer's details, and names cannot add markup or headers", () => {

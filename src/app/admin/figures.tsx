@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { createArtifact, deleteArtifact, updateArtifact, type ArtifactForm, type fetchArtifacts } from "@/app/actions/artifact-actions";
+import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type ArtifactForm, type fetchArtifacts } from "@/app/actions/artifact-actions";
 import type { Loaded, Run } from "./page";
 
 type Row = Loaded<typeof fetchArtifacts>[number];
@@ -60,6 +60,9 @@ export function Figures({ figures, run, busy }: { figures: Row[]; run: Run; busy
             </div>
             <span className="admin-tag">{f.status === "SOLD OUT" ? "Sold out" : `${STATUSES[f.status as keyof typeof STATUSES] ?? f.status}: ${f.inventory}`}</span>
             <div className="admin-row">
+              {(f.status === "AVAILABLE" || f.status === "LIMITED") && f.inventory > 0 && (
+                <button type="button" className="btn-line" aria-label={`Sold on Shopee: ${f.name}`} disabled={busy} onClick={() => { if (confirm(`Did ${f.name} (${f.deploymentId}) sell on Shopee? This takes one off your website stock.`)) run(() => soldOnShopee(f.id), `${f.name} updated.`); }}>Sold on Shopee</button>
+              )}
               <button type="button" className="btn-line" aria-label={`Edit ${f.name}`} onClick={() => edit(f)}>Edit</button>
               <button type="button" className="btn-line" aria-label={`Delete ${f.name}`} disabled={busy} onClick={() => { if (confirm(`Delete ${f.name} (${f.deploymentId}) for good?`)) run(() => deleteArtifact(f.id), `${f.name} deleted.`); }}>Delete</button>
             </div>
