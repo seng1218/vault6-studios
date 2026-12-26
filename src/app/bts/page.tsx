@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import { Suspense } from "react";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
+import { Announcement } from "@/components/announcement";
 import { toFigure } from "@/lib/figures";
 import { jsonLd, pageMetadata, SITE } from "@/lib/seo";
 import { BtsClient } from "./bts-client";
@@ -34,6 +35,7 @@ export default async function BtsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+      <Announcement bts />
       <Suspense><BtsClient toys={toys} /></Suspense>
     </>
   );

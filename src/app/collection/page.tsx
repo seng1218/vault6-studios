@@ -1,4 +1,5 @@
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
+import { Announcement } from "@/components/announcement";
 import { toFigure } from "@/lib/figures";
 import { jsonLd, pageMetadata, SITE } from "@/lib/seo";
 import { CollectionClient } from "./collection-client";
@@ -29,6 +30,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+      <Announcement />
       <CollectionClient figures={figures} initialQuery={typeof q === "string" ? q : ""} />
     </>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HIDDEN } from "@/lib/seo";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { getMemberSession } from "@/app/actions/member-actions";
+import { Announcement } from "@/components/announcement";
 import { toFigure } from "@/lib/figures";
 import { CheckoutClient } from "./checkout-client";
 
@@ -22,10 +23,13 @@ export default async function CheckoutPage() {
       }
     : null;
   return (
-    <CheckoutClient
-      figures={(res.data ?? []).map(toFigure)}
-      overseas={process.env.STRIPE_PAUSED !== "true"}
-      initialMember={initialMember}
-    />
+    <>
+      <Announcement />
+      <CheckoutClient
+        figures={(res.data ?? []).map(toFigure)}
+        overseas={process.env.STRIPE_PAUSED !== "true"}
+        initialMember={initialMember}
+      />
+    </>
   );
 }

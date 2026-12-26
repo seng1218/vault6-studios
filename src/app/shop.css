@@ -31,6 +31,12 @@
   .field input:focus, .field select:focus { border-color: var(--foreground); background: #3a0712; }
   .field input::placeholder { color: #d3b3ab; opacity: 1; }
 
+  /* The shop's announcement: one quiet line above the menu, with a warm light behind its star */
+  .announce { display: flex; gap: 10px; padding-top: 9px; padding-bottom: 9px; background: radial-gradient(ellipse 420px 90px at clamp(18px, 4.5vw, 60px) 50%, rgba(158, 34, 58, .75), rgba(158, 34, 58, 0)), #170309; color: var(--foreground); font-size: 16px; line-height: 1.45; }
+  .announce[data-bts="true"] { background: radial-gradient(ellipse 420px 90px at clamp(18px, 4.5vw, 60px) 50%, rgba(146, 112, 214, .75), rgba(146, 112, 214, 0)), #2a1a58; }
+  .announce svg { flex: none; margin-top: 5px; color: #ffd23f; }
+  .announce p { min-width: 0; overflow-wrap: anywhere; }
+  .announce a, .announce u { margin-left: 8px; white-space: nowrap; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
   .site-head { position: relative; z-index: 20; view-transition-name: site-head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 10px; padding-bottom: 10px; background: var(--v6-ink); border-bottom: 1px solid rgba(247, 235, 223, .14); }
   /* Delicate holiday fairy-light shimmer along the header hairline */
   .site-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; pointer-events: none; background-image: radial-gradient(circle at 28px 2px, rgba(255, 238, 214, .88) 0 1.4px, transparent 3px), radial-gradient(circle at 96px 2px, rgba(64, 140, 106, .75) 0 1.3px, transparent 3px), radial-gradient(circle at 164px 2px, rgba(255, 226, 196, .85) 0 1.4px, transparent 3px), radial-gradient(circle at 232px 2px, rgba(210, 74, 98, .75) 0 1.3px, transparent 3px); background-size: 272px 4px; animation: holiday-twinkle 4.4s ease-in-out infinite; }

@@ -1,3 +1,5 @@
+import { malaysianDay } from "./announcement.ts";
+
 /** The small greeting on the home page and after someone pays. Days are Malaysian and include the last one. */
 export interface Festival {
   hello: string;
@@ -26,8 +28,7 @@ const MOVING: [from: string, to: string, Festival][] = [
 ];
 
 export function festivalOn(when: Date): Festival | null {
-  // Malaysia is eight hours ahead of UTC all year
-  const day = new Date(when.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
+  const day = malaysianDay(when);
   const within = (d: string) => ([from, to]: [string, string, Festival]) => d >= from && d <= to;
   return (MOVING.find(within(day)) ?? FIXED.find(within(day.slice(5))))?.[2] ?? null;
 }

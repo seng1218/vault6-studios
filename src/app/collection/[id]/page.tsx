@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { fetchArtifactById } from "@/app/actions/artifact-actions";
 import { isWatching } from "@/app/actions/member-actions";
+import { Announcement } from "@/components/announcement";
 import { pageOf, toFigure } from "@/lib/figures";
 import { figureDescription, figureSchema, figureTitle, HIDDEN, jsonLd, pageMetadata } from "@/lib/seo";
 import ArtifactClient from "./artifact-client";
@@ -45,6 +46,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(figureSchema(figure))} />
+      <Announcement />
       <ArtifactClient figure={figure} watching={watching} />
     </>
   );
