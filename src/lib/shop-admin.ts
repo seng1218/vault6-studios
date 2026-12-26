@@ -44,3 +44,19 @@ export function usualPrices(prices: string[]): string[] {
   const amount = (price: string) => parseFloat(price.replace(/[^0-9.]/g, "")) || 0;
   return [...count].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([price]) => price).sort((a, b) => amount(a) - amount(b));
 }
+
+interface Lined { line: string; maker: string }
+
+/** The figure lines on show, most used first. With a maker, only that maker's. */
+export function linesOf(figures: Lined[], maker?: string): string[] {
+  const count = new Map<string, number>();
+  for (const f of figures) if (f.line && (maker === undefined || f.maker === maker)) count.set(f.line, (count.get(f.line) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([line]) => line);
+}
+
+/** What was typed, spelled like a line already on show, so shoppers don't get two buttons for one line */
+export function settledLine(typed: string, known: string[]): string {
+  const clean = typed.replace(/\s+/g, " ").trim();
+  const plain = (line: string) => line.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return (plain(clean) && known.find((line) => plain(line) === plain(clean))) || clean;
+}

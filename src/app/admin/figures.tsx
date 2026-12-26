@@ -4,7 +4,8 @@ import React, { useRef, useState } from "react";
 import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type ArtifactForm, type fetchArtifacts } from "@/app/actions/artifact-actions";
 import { writeDetails } from "@/app/actions/describe-actions";
 import { MAX_PHOTOS } from "@/lib/describe";
-import { usualPrices } from "@/lib/shop-admin";
+import { toFigure } from "@/lib/figures";
+import { linesOf, settledLine, usualPrices } from "@/lib/shop-admin";
 import type { Loaded, Run } from "./page";
 
 type Row = Loaded<typeof fetchArtifacts>[number];
@@ -21,7 +22,6 @@ const CONDITIONS = {
 const SCALES = ["Non-scale", "1/4", "1/6", "1/7", "1/8", "1/9", "1/12", "Pop Up Parade", "Nendoroid"];
 const MATERIALS = ["PVC", "RESIN", "VINYL", "MIXED"];
 const MAKERS = ["FuRyu", "Banpresto", "SEGA", "Taito", "Kotobukiya", "Alter", "Good Smile Company", "MegaHouse", "Max Factory", "FREEing", "Kadokawa", "Myethos", "Phat!", "Animester", "Bear Panda", "Other"];
-const LINES = { "": "None", "BiCute Bunnies": "BiCute Bunnies", "BiCute Dark": "BiCute Dark", "BiCute Pure": "BiCute Pure", "Noodle Stopper": "Noodle Stopper", Other: "Other" };
 const CATEGORIES = { COLLECTIBLE: "Figure", "HEAD SCULPT": "Head sculpt", "FULL CUSTOM": "Full custom" };
 
 const photosOf = (urls: string) => urls.split("\n").map((u) => u.trim()).filter(Boolean);
@@ -56,7 +56,8 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
     setEditing(next);
     window.scrollTo({ top: 0 });
   };
-  const formOf = (f: Row) => Object.fromEntries(Object.keys(EMPTY).map((k) => [k, f[k as keyof ArtifactForm]])) as ArtifactForm;
+  // Older figures have their line in lib/figures.ts, so the form shows what shoppers see
+  const formOf = (f: Row) => ({ ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, f[k as keyof ArtifactForm]])), figureLine: toFigure(f).line }) as ArtifactForm;
   // A copy is one new figure, whatever became of the first one
   const copy = (f: Row) => open({
     id: null, copyOf: f.name,
@@ -120,6 +121,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const top = useRef<HTMLHeadingElement>(null);
   const more = useRef<HTMLDetailsElement>(null);
   const photos = photosOf(form.imageUrls);
+  const onShow = figures.map((f) => toFigure(f));
   const set = (change: Partial<ArtifactForm>) => {
     latest.current = { ...latest.current, ...change };
     setForm(latest.current);
@@ -170,7 +172,8 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (await run(() => (id ? updateArtifact(id, form) : createArtifact(form)), `${form.name} saved.`)) close();
+    const ready = { ...form, figureLine: settledLine(form.figureLine, linesOf(onShow)) };
+    if (await run(() => (id ? updateArtifact(id, ready) : createArtifact(ready)), `${form.name} saved.`)) close();
     else {
       if (more.current) more.current.open = true; // the listing number may be the problem
       top.current?.scrollIntoView();
@@ -180,7 +183,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const text = (key: "deploymentId" | "name" | "series" | "price", label: string, more?: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label className="field"><span>{label}</span><input required value={form[key]} onChange={(e) => set({ [key]: key === "deploymentId" ? e.target.value.toUpperCase() : e.target.value })} {...more} /></label>
   );
-  const pick = (key: "status" | "condition" | "scale" | "material" | "manufacturer" | "figureLine" | "category", label: string, options: Record<string, string> | string[]) => {
+  const pick = (key: "status" | "condition" | "scale" | "material" | "manufacturer" | "category", label: string, options: Record<string, string> | string[]) => {
     const all: [string, string][] = Array.isArray(options) ? options.map((o) => [o, o]) : Object.entries(options);
     // An older listing can hold a value that is no longer offered
     if (!all.some(([value]) => value === form[key])) all.unshift([form[key], form[key]]);
@@ -245,10 +248,21 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
             <input type="number" min={0} step={1} required value={Number.isNaN(form.inventory) ? "" : form.inventory} onChange={(e) => set({ inventory: e.target.valueAsNumber })} />
           </label>
           {pick("condition", "Condition", CONDITIONS)}
-          {pick("figureLine", "FuRyu line", LINES)}
           {pick("scale", "Scale", SCALES)}
           {pick("material", "Material", MATERIALS)}
           {pick("category", "Type", CATEGORIES)}
+        </div>
+        <div className="admin-list" style={{ gap: 10, marginTop: 18 }}>
+          <label className="field" style={{ maxWidth: 420 }}><span>Figure line, if the box has one</span>
+            <input value={form.figureLine} maxLength={40} list="lines" placeholder="For example Relax time" aria-describedby="line-use" onChange={(e) => set({ figureLine: e.target.value })} />
+          </label>
+          <datalist id="lines">{linesOf(onShow).map((line) => <option key={line} value={line} />)}</datalist>
+          <div className="admin-row">
+            {linesOf(onShow, form.manufacturer).map((line) => (
+              <button key={line} type="button" className="chip" aria-pressed={form.figureLine === line} onClick={() => set({ figureLine: form.figureLine === line ? "" : line })}>{line}</button>
+            ))}
+          </div>
+          <p id="line-use">Shoppers get a button for each line in your cabinet, and it shows on her page. Leave it empty if there isn’t one.</p>
         </div>
       </details>
       <div className="admin-row">

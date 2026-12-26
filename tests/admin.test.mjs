@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deliveryChange, nextListingNumber, stockTotals, usualPrices } from "../src/lib/shop-admin.ts";
+import { deliveryChange, linesOf, nextListingNumber, settledLine, stockTotals, usualPrices } from "../src/lib/shop-admin.ts";
 
 test("sending an order keeps a tidy tracking number", () => {
   assert.deepEqual(deliveryChange("SHIPPED", " jnt 123 456 "), { status: "SHIPPED", trackingNumber: "JNT123456" });
@@ -33,4 +33,19 @@ test("a new listing gets the number after the highest ever used", () => {
 test("offers the prices used most, lowest first", () => {
   assert.deepEqual(usualPrices(["RM 98", "RM 98", "RM 68", "RM 68", "RM 128", "RM 128", "RM 58"]), ["RM 68", "RM 98", "RM 128"]);
   assert.deepEqual(usualPrices([]), []);
+});
+
+test("offers the figure lines of the chosen maker, most used first", () => {
+  const f = (maker, line) => ({ maker, line });
+  const figures = [f("FuRyu", "BiCute Pure"), f("FuRyu", "BiCute Bunnies"), f("FuRyu", "BiCute Bunnies"), f("Banpresto", "Relax time"), f("SEGA", "")];
+  assert.deepEqual(linesOf(figures, "FuRyu"), ["BiCute Bunnies", "BiCute Pure"]);
+  assert.deepEqual(linesOf(figures, "SEGA"), []);
+  assert.deepEqual(linesOf(figures), ["BiCute Bunnies", "BiCute Pure", "Relax time"]);
+});
+
+test("one figure line never becomes two buttons", () => {
+  assert.equal(settledLine(" RELAXTIME ", ["Relax time"]), "Relax time");
+  assert.equal(settledLine("glitter and  glamours", ["Relax time"]), "glitter and glamours");
+  assert.equal(settledLine("  ", ["Relax time"]), "");
+  assert.equal(settledLine("★", ["♥"]), "★");
 });
