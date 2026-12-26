@@ -7,6 +7,8 @@
  * corrects, so anything changed in the admin page wins.
  */
 
+import { splitPhotos, type Box } from "./box.ts";
+
 type Tidied = [listed: string, shown: string];
 
 interface ShelfEntry {
@@ -52,7 +54,7 @@ export interface Figure {
   /** How many one shopper can take home */
   stock: number;
   note: string;
-  box: { src: string; w: number; h: number } | null;
+  box: Box | null;
   photos: string[];
   maker: string;
   material: string;
@@ -123,6 +125,7 @@ export function toFigure(row: Listing): Figure {
   const extra: Partial<ShelfEntry> = SHELF[row.deploymentId] ?? {};
   const preorder = row.status === "PRE-ORDER";
   const sold = row.status === "SOLD OUT" || (!preorder && row.inventory <= 0);
+  const { photos, box } = splitPhotos(row.imageUrls);
   const renamed = Boolean(extra.name && extra.name[0] !== row.name.trim());
   return {
     id: row.id,
@@ -136,8 +139,8 @@ export function toFigure(row: Listing): Figure {
     preorder,
     stock: sold ? 0 : Math.min(preorder ? MAX_QUANTITY : row.inventory, MAX_QUANTITY),
     note: sold ? extra.soldNote ?? SOLD_NOTE : extra.note ?? "",
-    box: extra.box ? { src: `/boxes/${row.deploymentId}.webp`, w: extra.box[0], h: extra.box[1] } : null,
-    photos: row.imageUrls.split("\n").map((u) => u.trim()).filter(Boolean),
+    box: box ?? (extra.box ? { src: `/boxes/${row.deploymentId}.webp`, w: extra.box[0], h: extra.box[1] } : null),
+    photos,
     maker: tidy(row.manufacturer, extra.maker),
     material: row.material,
     scale: row.scale,

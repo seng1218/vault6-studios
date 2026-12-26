@@ -3,9 +3,11 @@
 import React, { useRef, useState } from "react";
 import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type ArtifactForm, type fetchArtifacts } from "@/app/actions/artifact-actions";
 import { writeDetails } from "@/app/actions/describe-actions";
+import { joinPhotos, splitPhotos } from "@/lib/box";
 import { MAX_PHOTOS } from "@/lib/describe";
 import { toFigure } from "@/lib/figures";
 import { linesOf, settledLine, usualPrices } from "@/lib/shop-admin";
+import { BoxTool, StandingBox } from "./box-tool";
 import type { Loaded, Run } from "./page";
 
 type Row = Loaded<typeof fetchArtifacts>[number];
@@ -24,7 +26,7 @@ const MATERIALS = ["PVC", "RESIN", "VINYL", "MIXED"];
 const MAKERS = ["FuRyu", "Banpresto", "SEGA", "Taito", "Kotobukiya", "Alter", "Good Smile Company", "MegaHouse", "Max Factory", "FREEing", "Kadokawa", "Myethos", "Phat!", "Animester", "Bear Panda", "Other"];
 const CATEGORIES = { COLLECTIBLE: "Figure", "HEAD SCULPT": "Head sculpt", "FULL CUSTOM": "Full custom" };
 
-const photosOf = (urls: string) => urls.split("\n").map((u) => u.trim()).filter(Boolean);
+const photosOf = (urls: string) => splitPhotos(urls).photos;
 
 /** A small copy of a photo, which is all the details writer needs */
 async function shrink(url: string): Promise<string> {
@@ -115,12 +117,15 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const [uploading, setUploading] = useState(false);
   const [writing, setWriting] = useState(false);
   const [wrote, setWrote] = useState("");
+  /** The photo her box is being cut out of */
+  const [cutting, setCutting] = useState<string | null>(null);
   const [replaced, setReplaced] = useState<string | null>(null);
   // What the form says now, for steps that finish later
   const latest = useRef(start);
   const top = useRef<HTMLHeadingElement>(null);
   const more = useRef<HTMLDetailsElement>(null);
-  const photos = photosOf(form.imageUrls);
+  const { photos, box: ownBox } = splitPhotos(form.imageUrls);
+  const shelfBox = toFigure({ id: id ?? "", ...form }).box;
   const onShow = figures.map((f) => toFigure(f));
   const set = (change: Partial<ArtifactForm>) => {
     latest.current = { ...latest.current, ...change };
@@ -159,7 +164,8 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
       const data = (await res.json().catch(() => ({}))) as { urls?: string[]; error?: string };
       if (!res.ok || !data.urls) return { success: false, error: data.error ?? "The photos could not be uploaded." };
       added = data.urls;
-      set({ imageUrls: [...photosOf(latest.current.imageUrls), ...added].join("\n") });
+      const had = splitPhotos(latest.current.imageUrls);
+      set({ imageUrls: joinPhotos([...had.photos, ...added], had.box) });
       return { success: true };
     }, "Photos added. Save the figure to keep them.", false);
     input.value = "";
@@ -220,9 +226,43 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
           {photos.map((url, i) => (
             <div key={url + i} style={{ display: "grid", gap: 6, justifyItems: "center" }}>
               <Thumb url={url} />
-              <button type="button" className="chip" aria-label={`Remove photo ${i + 1}`} onClick={() => set({ imageUrls: photos.filter((_, n) => n !== i).join("\n") })}>Remove</button>
+              <button type="button" className="chip" aria-label={`Remove photo ${i + 1}`} disabled={cutting === url} onClick={() => set({ imageUrls: joinPhotos(photos.filter((_, n) => n !== i), ownBox) })}>Remove</button>
             </div>
           ))}
+        </div>
+      )}
+      {(photos.length > 0 || ownBox) && (
+        <div className="admin-card">
+          <h3 className="display">Her box on the shelf</h3>
+          {cutting === null ? (
+            <div className="admin-row" style={{ alignItems: "flex-end", gap: 20 }}>
+              {shelfBox && <StandingBox box={shelfBox} />}
+              <div className="admin-list" style={{ gap: 12, flex: "1 1 240px" }}>
+                <p>{shelfBox ? "This is how she stands in your cabinet." : "Without this, your cabinet shows her first photo in a white frame. You need one photo with the whole front of the box in it."}</p>
+                <div className="admin-row">
+                  {photos.length > 0 && <button type="button" className="btn-line" onClick={() => setCutting(photos[0])}>{shelfBox ? "Make her box again" : "Stand her box on the shelf"}</button>}
+                  {ownBox && <button type="button" className="btn-line" onClick={() => set({ imageUrls: joinPhotos(photos, null) })}>Remove this box</button>}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="admin-list" style={{ gap: 14 }}>
+              {photos.length > 1 && (
+                <>
+                  <p>Tap the photo that shows the whole front of the box.</p>
+                  <div className="admin-row">
+                    {photos.map((url, i) => (
+                      <button key={url + i} type="button" className="box-pick" aria-label={`Use photo ${i + 1}`} aria-pressed={url === cutting} onClick={() => setCutting(url)}><Thumb url={url} /></button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <BoxTool
+                key={cutting} photo={cutting} number={photos.indexOf(cutting) + 1} cancel={() => setCutting(null)}
+                done={(box) => { set({ imageUrls: joinPhotos(photosOf(latest.current.imageUrls), box) }); setCutting(null); }}
+              />
+            </div>
+          )}
         </div>
       )}
       <div className="admin-list" style={{ gap: 10 }}>
@@ -266,7 +306,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
         </div>
       </details>
       <div className="admin-row">
-        <button className="btn btn-big" disabled={busy || uploading || writing}>{uploading ? "Adding photos…" : writing ? "Writing the details…" : "Save figure"}</button>
+        <button className="btn btn-big" disabled={busy || uploading || writing || cutting !== null}>{cutting !== null ? "Finish her box first" : uploading ? "Adding photos…" : writing ? "Writing the details…" : "Save figure"}</button>
         <button type="button" className="btn-line" style={{ minHeight: 58 }} onClick={close}>Cancel</button>
       </div>
     </form>

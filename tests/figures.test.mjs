@@ -82,3 +82,10 @@ test("every box picture named exists", () => {
     if (code) assert.ok(existsSync(new URL(`../public${toFigure(row({ deploymentId: code })).box.src}`, import.meta.url)));
   }
 });
+
+test("a box made in the admin page stands on the shelf and is not one of her photos", () => {
+  const f = toFigure(row({ deploymentId: "V6-900", imageUrls: "/api/images/1.jpg\n/api/images/2.webp#box=500x1068" }));
+  assert.deepEqual(f.box, { src: "/api/images/2.webp", w: 500, h: 1068 });
+  assert.deepEqual(f.photos, ["/api/images/1.jpg"]);
+  assert.equal(toFigure(row({ imageUrls: "/api/images/2.webp#box=500x1068" })).box.src, "/api/images/2.webp"); // wins over the drawn one
+});
