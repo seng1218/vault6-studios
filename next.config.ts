@@ -12,6 +12,8 @@ const headers = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // A page loaded ahead (components/page-lights.tsx) is thrown away after 30 seconds, so stock stays fresh
+  experimental: { staleTimes: { static: 30 } },
   // One address for search engines. Payment messages to /api must arrive without a detour.
   redirects: async () => [{
     source: "/:path((?!api/).*)",

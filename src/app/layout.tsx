@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { ViewTransition } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./shop.css";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
+import { PageLights } from "@/components/page-lights";
 import { Snowfall } from "@/components/snowfall";
 import { SITE } from "@/lib/seo";
 
@@ -81,7 +81,7 @@ export default function RootLayout({
       <body className="antialiased">
         <CurrencyProvider>
           <CartProvider>
-            <ViewTransition>{children}</ViewTransition>
+            <PageLights>{children}</PageLights>
           </CartProvider>
         </CurrencyProvider>
         <Snowfall />
