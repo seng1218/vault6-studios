@@ -192,6 +192,10 @@
   .stage[data-leaving="true"] .stage-photo, .stage[data-leaving="true"] .box-frame { transform: translateY(-760px); transition: transform .48s cubic-bezier(.5, 0, .8, .5); }
 
   /* Checkout */
+  /* The "page not found" shelf: lit, with nobody on it */
+  .empty-shelf { height: 300px; display: flex; justify-content: center; overflow: clip; overflow-clip-margin: 20px; }
+  .empty-shelf > div { position: relative; width: 260px; }
+  .empty-shelf .note { position: absolute; inset: auto 0 70px; font-size: 25px; line-height: 1.45; text-align: center; }
   .cart-shelf { height: 290px; display: flex; align-items: flex-end; overflow: clip; overflow-clip-margin: 20px; }
   .cart-shelf > div { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
   .cart-shelf img { position: relative; max-height: 208px; max-width: 88%; width: auto; height: auto; box-shadow: 0 10px 44px rgba(14, 0, 5, .65); transition: opacity .35s ease, transform .35s ease; }
