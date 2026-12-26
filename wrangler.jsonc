@@ -27,6 +27,8 @@
 			"bucket_name": "vault6-studios-images"
 		}
 	],
+	// Writes listing details from photos in admin (lib/describe.ts)
+	"ai": { "binding": "AI" },
 	// Tells the shop about paid orders (lib/orders.ts). The address it goes to is the secret ORDER_ALERT_TO.
 	"send_email": [
 		{ "name": "EMAIL", "allowed_sender_addresses": ["orders@vault6studios.com"] }

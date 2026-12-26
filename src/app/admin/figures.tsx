@@ -2,6 +2,8 @@
 
 import React, { useRef, useState } from "react";
 import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type ArtifactForm, type fetchArtifacts } from "@/app/actions/artifact-actions";
+import { writeDetails } from "@/app/actions/describe-actions";
+import { MAX_PHOTOS } from "@/lib/describe";
 import { usualPrices } from "@/lib/shop-admin";
 import type { Loaded, Run } from "./page";
 
@@ -23,6 +25,23 @@ const LINES = { "": "None", "BiCute Bunnies": "BiCute Bunnies", "BiCute Dark": "
 const CATEGORIES = { COLLECTIBLE: "Figure", "HEAD SCULPT": "Head sculpt", "FULL CUSTOM": "Full custom" };
 
 const photosOf = (urls: string) => urls.split("\n").map((u) => u.trim()).filter(Boolean);
+
+/** A small copy of a photo, which is all the details writer needs */
+async function shrink(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Photo not found");
+  const photo = await createImageBitmap(await res.blob());
+  const scale = Math.min(1, 1000 / Math.max(photo.width, photo.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(photo.width * scale);
+  canvas.height = Math.round(photo.height * scale);
+  const paper = canvas.getContext("2d")!;
+  paper.fillStyle = "#fff"; // see-through photos would turn black
+  paper.fillRect(0, 0, canvas.width, canvas.height);
+  paper.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  photo.close();
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
 
 /** What the form shows: an existing figure, a blank one, or a copy of another */
 interface Editing { id: string | null; form: ArtifactForm; copyOf?: string }
@@ -93,10 +112,36 @@ interface FormProps extends Editing { figures: Row[]; run: Run; busy: boolean; c
 function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: FormProps) {
   const [form, setForm] = useState(start);
   const [uploading, setUploading] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const [wrote, setWrote] = useState("");
+  const [replaced, setReplaced] = useState<string | null>(null);
+  // What the form says now, for steps that finish later
+  const latest = useRef(start);
   const top = useRef<HTMLHeadingElement>(null);
   const more = useRef<HTMLDetailsElement>(null);
   const photos = photosOf(form.imageUrls);
-  const set = (change: Partial<ArtifactForm>) => setForm((f) => ({ ...f, ...change }));
+  const set = (change: Partial<ArtifactForm>) => {
+    latest.current = { ...latest.current, ...change };
+    setForm(latest.current);
+  };
+
+  const write = async (urls: string[]) => {
+    const { name, series, highlights: old } = latest.current;
+    setWriting(true);
+    setWrote("Looking at her photos. This can take up to a minute, and you can fill in the rest meanwhile.");
+    setReplaced(null);
+    let result: Awaited<ReturnType<typeof writeDetails>>;
+    try {
+      result = await writeDetails(name, series, await Promise.all(urls.slice(0, MAX_PHOTOS).map(shrink)));
+    } catch {
+      result = { error: "The details could not be written this time. Try again, or type them yourself." };
+    }
+    setWriting(false);
+    if (!result.details) return setWrote(result.error ?? "");
+    set({ highlights: result.details });
+    setReplaced(old.trim() ? old : null);
+    setWrote("Written from her photos. Please read it before you save, as it can get small things wrong.");
+  };
 
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -104,18 +149,23 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
     const files = Array.from(input.files ?? []).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     if (files.length === 0) return;
     setUploading(true);
+    let added: string[] = [];
     await run(async () => {
       const body = new FormData();
       files.forEach((file) => body.append("files", file));
       const res = await fetch("/api/upload", { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as { urls?: string[]; error?: string };
       if (!res.ok || !data.urls) return { success: false, error: data.error ?? "The photos could not be uploaded." };
-      const urls = data.urls;
-      setForm((f) => ({ ...f, imageUrls: [...photosOf(f.imageUrls), ...urls].join("\n") }));
+      added = data.urls;
+      set({ imageUrls: [...photosOf(latest.current.imageUrls), ...added].join("\n") });
       return { success: true };
     }, "Photos added. Save the figure to keep them.", false);
     input.value = "";
     setUploading(false);
+    // Words the shop typed are never replaced without being asked. A copy starts with another figure's words.
+    const { highlights, imageUrls } = latest.current;
+    const untouched = !highlights.trim() || (copyOf !== undefined && highlights === start.highlights);
+    if (added.length > 0 && untouched) await write(photosOf(imageUrls));
   };
 
   const save = async (e: React.FormEvent) => {
@@ -128,7 +178,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   };
 
   const text = (key: "deploymentId" | "name" | "series" | "price", label: string, more?: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <label className="field"><span>{label}</span><input required value={form[key]} onChange={(e) => set({ [key]: e.target.value })} {...more} /></label>
+    <label className="field"><span>{label}</span><input required value={form[key]} onChange={(e) => set({ [key]: key === "deploymentId" ? e.target.value.toUpperCase() : e.target.value })} {...more} /></label>
   );
   const pick = (key: "status" | "condition" | "scale" | "material" | "manufacturer" | "figureLine" | "category", label: string, options: Record<string, string> | string[]) => {
     const all: [string, string][] = Array.isArray(options) ? options.map((o) => [o, o]) : Object.entries(options);
@@ -144,7 +194,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   return (
     <form onSubmit={save} className="admin-list">
       <h2 ref={top} className="display">{id ? `Edit ${start.name}` : copyOf ? `Copy of ${copyOf}` : "Add a figure"}</h2>
-      {copyOf && <p>Change the name and details, check the rest, and add her own photos.</p>}
+      {copyOf && <p>Change the name, check the rest, and add her own photos. The details are then written again for her.</p>}
       <div className="admin-cols">
         {text("name", "Name")}
         {text("series", "Series", { list: "series" })}
@@ -159,11 +209,8 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
         </div>
         {pick("manufacturer", "Maker", MAKERS)}
       </div>
-      <label className="field"><span>Details, one per line</span>
-        <textarea value={form.highlights} onChange={(e) => set({ highlights: e.target.value })} />
-      </label>
       <label className="field"><span>Add photos (the first one is the main photo)</span>
-        <input type="file" multiple accept="image/*" disabled={uploading} onChange={upload} />
+        <input type="file" multiple accept="image/*" disabled={uploading || writing} onChange={upload} />
       </label>
       {photos.length > 0 && (
         <div className="admin-row">
@@ -175,6 +222,16 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
           ))}
         </div>
       )}
+      <div className="admin-list" style={{ gap: 10 }}>
+        <label className="field"><span>Details, one per line</span>
+          <textarea value={form.highlights} readOnly={writing} aria-describedby="wrote" placeholder={writing ? "" : "Add photos and this is written for you, or type it yourself."} onChange={(e) => set({ highlights: e.target.value })} />
+        </label>
+        <div className="admin-row">
+          <button type="button" className="btn-line" disabled={writing || uploading || photos.length === 0} onClick={() => write(photos)}>{writing ? "Writing…" : form.highlights.trim() ? "Write it again from her photos" : "Write it from her photos"}</button>
+          {replaced !== null && !writing && <button type="button" className="btn-line" onClick={() => { set({ highlights: replaced }); setReplaced(null); setWrote("The earlier words are back."); }}>Put the old words back</button>}
+        </div>
+        <p id="wrote" role="status">{wrote}</p>
+      </div>
       {/* A closed box would hide which field the browser is complaining about */}
       <details ref={more} open={Boolean(id)} className="admin-card" onInvalidCapture={(e) => { e.currentTarget.open = true; }}>
         <summary>
@@ -182,7 +239,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
           <span>{[form.deploymentId, `${STATUSES[form.status as keyof typeof STATUSES] ?? form.status}: ${Number.isNaN(form.inventory) ? "?" : form.inventory}`, form.condition, form.scale, form.material, form.figureLine].filter(Boolean).join(" · ")}</span>
         </summary>
         <div className="admin-cols">
-          {text("deploymentId", "Listing number", { pattern: "V6-[A-Z0-9\\-]+", title: "Starts with V6-, for example V6-030", onChange: (e) => set({ deploymentId: e.target.value.toUpperCase() }) })}
+          {text("deploymentId", "Listing number", { pattern: "V6-[A-Z0-9\\-]+", title: "Starts with V6-, for example V6-030" })}
           {pick("status", "Status", STATUSES)}
           <label className="field"><span>How many you have</span>
             <input type="number" min={0} step={1} required value={Number.isNaN(form.inventory) ? "" : form.inventory} onChange={(e) => set({ inventory: e.target.valueAsNumber })} />
@@ -195,7 +252,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
         </div>
       </details>
       <div className="admin-row">
-        <button className="btn btn-big" disabled={busy || uploading}>{uploading ? "Adding photos…" : "Save figure"}</button>
+        <button className="btn btn-big" disabled={busy || uploading || writing}>{uploading ? "Adding photos…" : writing ? "Writing the details…" : "Save figure"}</button>
         <button type="button" className="btn-line" style={{ minHeight: 58 }} onClick={close}>Cancel</button>
       </div>
     </form>
