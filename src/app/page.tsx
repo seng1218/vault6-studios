@@ -8,7 +8,7 @@ import { jsonLd, pageMetadata } from "@/lib/seo";
 import { gashaponLineup, toFigure } from "@/lib/figures";
 import { pickLine, readLines } from "@/lib/home-line";
 import { readSetting } from "@/lib/settings";
-import { festivalOn } from "@/lib/festivals";
+import { currentFestival } from "@/lib/theme";
 
 // The gashapon only holds ready-stock figures, so it is built on every visit
 export const dynamic = "force-dynamic";
@@ -79,7 +79,7 @@ export default async function Home() {
       <main className="shop">
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
         <Header />
-        <GashaponMachine figures={gashaponLineup(figures)} festival={festivalOn(new Date())} />
+        <GashaponMachine figures={gashaponLineup(figures)} festival={await currentFestival()} />
         {line && <HomeLineStrip line={line} />}
         <Footer />
       </main>

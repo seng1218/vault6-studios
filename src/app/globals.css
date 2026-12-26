@@ -15,6 +15,22 @@
   --v6-surface: #38060f;
   --v6-surface-sm: #300610;
   --v6-surface-xs: #2a050d;
+  --v6-field: #30060f;
+  --v6-field-on: #3a0712;
+  --v6-on-light: #2a0710; /* words on a pale button */
+  --v6-lit: #8a1a30;
+  --v6-stage: #5a0e20;
+  --v6-deep: #120207;
+  --v6-counter: #290610;
+  --v6-edge: #9d515b;
+  --v6-edge-low: #4d1420;
+  --v6-sky: #8f4327;
+  --v6-sky-low: #471414;
+  --v6-ribbon: #9e223a;
+  --v6-lacquer: #661328;
+  --v6-lacquer-mid: #4c0d1e;
+  --v6-lacquer-low: #1e040c;
+  /* A festive theme repaints these names. See lib/look.ts */
   color-scheme: dark;
 }
 

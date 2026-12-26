@@ -2,7 +2,7 @@ import { pricesOn, readPrices, type DeliveryPrices } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
 /** What the shop can change from its admin page. Login secrets share the table, so only these may be read here. */
-type Setting = "announcement" | "bts-sign" | "delivery";
+type Setting = "announcement" | "bts-sign" | "delivery" | "theme";
 
 export async function readSetting(key: Setting): Promise<string | undefined> {
   const db = await getPrisma();

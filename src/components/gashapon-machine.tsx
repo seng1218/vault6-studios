@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LIFT, calm, useCart } from "@/components/cart-provider";
-import type { Festival } from "@/lib/festivals";
+import type { Festival, Look } from "@/lib/festivals";
+import { inLook } from "@/lib/look";
+import { FestiveOrnament } from "./festive-ornament";
 import { useCurrency } from "@/components/currency-provider";
 import { conditionText, shelfHeight, type Figure } from "@/lib/figures";
 
@@ -137,6 +139,7 @@ export function GashaponMachine({ figures, festival = null }: { figures: Figure[
   const [turnCount, setTurnCount] = useState(0);
   const [capsules, setCapsules] = useState<ChamberCapsule[]>(CHAMBER_CAPSULES);
   const [palette, setPalette] = useState<[string, string]>(SHELL_PALETTES[0]);
+  const look = festival?.look ?? null, shell: [string, string] = [inLook(palette[0], look), inLook(palette[1], look)];
   const deckRef = useRef<number[]>([]);
   const lastPickRef = useRef<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -326,7 +329,8 @@ export function GashaponMachine({ figures, festival = null }: { figures: Figure[
               phase={phase}
               turnKey={turnCount}
               capsules={capsules}
-              capsulePalette={palette}
+              capsulePalette={shell}
+              festival={festival}
               onDialClick={turnDial}
               disabled={busy || spotlightActive}
             />
@@ -344,7 +348,7 @@ export function GashaponMachine({ figures, festival = null }: { figures: Figure[
                   disabled={phase !== "sealed"}
                   aria-label="Crack open the mystery capsule"
                 >
-                  <MysteryCapsule topColor={palette[0]} bottomColor={palette[1]} cracking={phase === "cracking"} />
+                  <MysteryCapsule topColor={shell[0]} bottomColor={shell[1]} cracking={phase === "cracking"} />
                   {phase === "sealed" && <span className="gasha-tap-hint">Click to unseal</span>}
                 </button>
               )}
@@ -471,6 +475,7 @@ function GashaponUnit({
   turnKey,
   capsules,
   capsulePalette,
+  festival,
   onDialClick,
   disabled,
 }: {
@@ -478,11 +483,13 @@ function GashaponUnit({
   turnKey: number;
   capsules: ChamberCapsule[];
   capsulePalette: [string, string];
+  festival: Festival | null;
   onDialClick: () => void;
   disabled: boolean;
 }) {
   const turning = phase === "turning";
   const dropping = phase === "dropping";
+  const look: Look | null = festival?.look ?? null;
 
   return (
     <div className="gasha-unit" data-turning={turning} data-dropping={dropping}>
@@ -505,11 +512,11 @@ function GashaponUnit({
             <stop offset="1" stopColor="#121114" />
           </linearGradient>
           <linearGradient id="gasha-lacquer" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#1e040c" />
-            <stop offset=".18" stopColor="#4c0d1e" />
-            <stop offset=".38" stopColor="#661328" />
-            <stop offset=".68" stopColor="#3c0916" />
-            <stop offset="1" stopColor="#190309" />
+            <stop offset="0" style={{ stopColor: "var(--v6-lacquer-low)" }} />
+            <stop offset=".18" style={{ stopColor: "var(--v6-lacquer-mid)" }} />
+            <stop offset=".38" style={{ stopColor: "var(--v6-lacquer)" }} />
+            <stop offset=".68" style={{ stopColor: "var(--v6-lacquer-mid)" }} />
+            <stop offset="1" style={{ stopColor: "var(--v6-lacquer-low)" }} />
           </linearGradient>
           <linearGradient id="gasha-chrome" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#eef2f5" />
@@ -519,9 +526,9 @@ function GashaponUnit({
             <stop offset="1" stopColor="#272c31" />
           </linearGradient>
           <radialGradient id="gasha-dome-bg" cx=".5" cy=".3" r=".72">
-            <stop offset="0" stopColor="#3d1320" stopOpacity=".72" />
-            <stop offset=".55" stopColor="#1c060d" stopOpacity=".86" />
-            <stop offset="1" stopColor="#0e0206" stopOpacity=".96" />
+            <stop offset="0" style={{ stopColor: "var(--v6-lacquer-mid)" }} stopOpacity=".6" />
+            <stop offset=".55" style={{ stopColor: "var(--v6-lacquer-low)" }} stopOpacity=".86" />
+            <stop offset="1" style={{ stopColor: "var(--v6-deep)" }} stopOpacity=".96" />
           </radialGradient>
           <radialGradient id="gasha-lamp-glow" cx=".5" cy="0" r=".85">
             <stop offset="0" stopColor="#ffe7cb" stopOpacity=".42" />
@@ -577,7 +584,7 @@ function GashaponUnit({
             letterSpacing="1.6"
             style={{ fontFamily: "var(--font-display)", fontWeight: 600 }}
           >
-            Vault 6 · Winter 06
+            Vault 6 · {festival?.plate ?? "No. 06"}
           </text>
 
           {/* Token slot detail on right */}
@@ -609,9 +616,9 @@ function GashaponUnit({
               >
                 <g transform={`translate(${c.cx} ${c.cy}) rotate(${c.rot})`}>
                   {/* Bottom opaque matte shell */}
-                  <path d={`M ${-c.r} 0 A ${c.r} ${c.r} 0 0 0 ${c.r} 0 Z`} fill={c.bottom} />
+                  <path d={`M ${-c.r} 0 A ${c.r} ${c.r} 0 0 0 ${c.r} 0 Z`} fill={inLook(c.bottom, look)} />
                   {/* Top frosted translucent shell */}
-                  <path d={`M ${-c.r} 0 A ${c.r} ${c.r} 0 0 1 ${c.r} 0 Z`} fill={c.top} fillOpacity=".88" />
+                  <path d={`M ${-c.r} 0 A ${c.r} ${c.r} 0 0 1 ${c.r} 0 Z`} fill={inLook(c.top, look)} fillOpacity=".88" />
                   {/* Faint shadowed mystery silhouette inside */}
                   <ellipse cx="0" cy="-5" rx={c.r * 0.36} ry={c.r * 0.28} fill="#140308" opacity=".45" />
                   {/* Equatorial seam line */}
@@ -646,35 +653,7 @@ function GashaponUnit({
           <rect x="142" y="16" width="36" height="12" rx="2.5" fill="url(#gasha-chrome)" stroke="#1b1f23" strokeWidth=".9" />
           <circle cx="160" cy="22" r="2.2" fill="#171a1e" />
 
-          {/* Soft winter frost & snow dusting along the crown */}
-          <path
-            d="M73 27 Q92 22 114 27 Q131 31 142 26 L142 30 Q126 35 108 31 Q88 33 70 31 Z"
-            fill="#f7ebdf"
-            fillOpacity=".84"
-          />
-          <path
-            d="M178 26 Q196 22 218 26 Q234 25 247 28 L250 32 Q232 34 214 31 Q194 35 178 29 Z"
-            fill="#f7ebdf"
-            fillOpacity=".8"
-          />
-          <path d="M58 45 Q74 42 94 45 Q84 48 58 47 Z" fill="#f7ebdf" fillOpacity=".48" />
-          <path d="M214 45 Q236 42 262 45 Q248 48 216 47 Z" fill="#f7ebdf" fillOpacity=".44" />
-
-          {/* Tasteful darkroom pine & winter holly sprig tucked on upper-left crown */}
-          <g transform="translate(86 43) rotate(-10)">
-            <path d="M0 0 C-12 -10, -24 -10, -30 -3 C-21 1, -12 5, 0 2 Z" fill="#1b4d38" stroke="#0d261c" strokeWidth=".7" />
-            <path d="M-2 0 C-10 -5, -18 -5, -26 -2" fill="none" stroke="#3c7d61" strokeOpacity=".65" strokeWidth=".8" />
-            <path d="M2 0 C12 -11, 24 -12, 31 -5 C22 1, 13 5, 2 2 Z" fill="#235e46" stroke="#0d261c" strokeWidth=".7" />
-            <path d="M4 0 C12 -5, 20 -6, 27 -3" fill="none" stroke="#4c9172" strokeOpacity=".65" strokeWidth=".8" />
-            <path d="M1 1 C-4 10, -14 15, -20 12 C-12 6, -6 2, 1 1 Z" fill="#174230" stroke="#0d261c" strokeWidth=".7" />
-            {/* Three winter holly berries */}
-            <circle cx="-4" cy="1" r="3.4" fill="#9a1932" stroke="#2a050c" strokeWidth=".6" />
-            <circle cx="4" cy="2" r="3.4" fill="#b8233f" stroke="#2a050c" strokeWidth=".6" />
-            <circle cx="0" cy="-3.5" r="3.5" fill="#c92b49" stroke="#2a050c" strokeWidth=".6" />
-            <circle cx="-5" cy="-0.2" r="1" fill="#ffe6dc" opacity=".7" />
-            <circle cx="3" cy="0.8" r="1" fill="#ffe6dc" opacity=".7" />
-            <circle cx="-1" cy="-4.7" r="1" fill="#ffe6dc" opacity=".8" />
-          </g>
+          {festival && <FestiveOrnament look={festival.look} />}
 
           {/* Recessed rotary crank dial housing */}
           <circle cx="160" cy="306" r="41" fill="#120307" stroke="#f7ebdf" strokeOpacity=".2" strokeWidth="1" />

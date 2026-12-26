@@ -14,7 +14,7 @@
   .btn, .btn-line, .chip { transition: translate .09s ease-out, box-shadow .09s ease-out, background-color .15s ease, border-color .15s ease, color .15s ease; }
   .btn:active:not(:disabled), .btn-line:active, .chip:active { translate: 0 3px; box-shadow: inset 0 3px 5px rgba(20, 0, 6, .45); }
   .btn, .btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 4px; cursor: pointer; text-align: center; }
-  .btn { background: var(--foreground); color: #2a0710; font-weight: 700; padding: 0 24px; }
+  .btn { background: var(--foreground); color: var(--v6-on-light); font-weight: 700; padding: 0 24px; }
   .btn:hover { background: #fff; }
   .btn:disabled { opacity: .55; cursor: default; }
   .btn-big { min-height: 58px; padding: 0 30px; font-size: 18px; }
@@ -23,35 +23,35 @@
   .btn-line[aria-pressed="true"] { border-color: var(--foreground); background: rgba(247, 235, 223, .14); color: #fff; }
   .chip { min-height: 44px; padding: 0 16px; border: 1px solid rgba(247, 235, 223, .45); border-radius: 4px; font-size: 16px; cursor: pointer; }
   .chip:hover { border-color: var(--foreground); }
-  .chip[aria-pressed="true"] { background: var(--foreground); color: #2a0710; border-color: var(--foreground); font-weight: 700; }
+  .chip[aria-pressed="true"] { background: var(--foreground); color: var(--v6-on-light); border-color: var(--foreground); font-weight: 700; }
 
   .field { display: block; }
   .field > span { display: block; margin-bottom: 6px; font-size: 15px; color: rgba(247, 235, 223, .88); }
-  .field input, .field select { width: 100%; height: 48px; border: 1px solid rgba(247, 235, 223, .45); border-radius: 4px; background: #30060f; color: var(--foreground); padding: 0 14px; font-size: 17px; transition: border-color .15s ease, background-color .15s ease; }
-  .field input:focus, .field select:focus { border-color: var(--foreground); background: #3a0712; }
+  .field input, .field select { width: 100%; height: 48px; border: 1px solid rgba(247, 235, 223, .45); border-radius: 4px; background: var(--v6-field); color: var(--foreground); padding: 0 14px; font-size: 17px; transition: border-color .15s ease, background-color .15s ease; }
+  .field input:focus, .field select:focus { border-color: var(--foreground); background: var(--v6-field-on); }
   .field input::placeholder { color: #d3b3ab; opacity: 1; }
 
   /* The shop's announcement: one quiet line above the menu, with a warm light behind its star */
-  .announce { display: flex; gap: 10px; padding-top: 9px; padding-bottom: 9px; background: radial-gradient(ellipse 420px 90px at clamp(18px, 4.5vw, 60px) 50%, rgba(158, 34, 58, .75), rgba(158, 34, 58, 0)), #170309; color: var(--foreground); font-size: 16px; line-height: 1.45; }
+  .announce { display: flex; gap: 10px; padding-top: 9px; padding-bottom: 9px; background: radial-gradient(ellipse 420px 90px at clamp(18px, 4.5vw, 60px) 50%, color-mix(in srgb, var(--v6-ribbon) 75%, transparent), transparent), var(--v6-deep); color: var(--foreground); font-size: 16px; line-height: 1.45; }
   .announce[data-bts="true"] { background: radial-gradient(ellipse 420px 90px at clamp(18px, 4.5vw, 60px) 50%, rgba(146, 112, 214, .75), rgba(146, 112, 214, 0)), #2a1a58; }
   .announce svg { flex: none; margin-top: 5px; color: #ffd23f; }
   .announce p { min-width: 0; overflow-wrap: anywhere; }
   .announce a, .announce u { margin-left: 8px; white-space: nowrap; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
   .site-head { position: relative; z-index: 20; view-transition-name: site-head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 10px; padding-bottom: 10px; background: var(--v6-ink); border-bottom: 1px solid rgba(247, 235, 223, .14); }
-  /* Delicate holiday fairy-light shimmer along the header hairline */
-  .site-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; pointer-events: none; background-image: radial-gradient(circle at 28px 2px, rgba(255, 238, 214, .88) 0 1.4px, transparent 3px), radial-gradient(circle at 96px 2px, rgba(64, 140, 106, .75) 0 1.3px, transparent 3px), radial-gradient(circle at 164px 2px, rgba(255, 226, 196, .85) 0 1.4px, transparent 3px), radial-gradient(circle at 232px 2px, rgba(210, 74, 98, .75) 0 1.3px, transparent 3px); background-size: 272px 4px; animation: holiday-twinkle 4.4s ease-in-out infinite; }
+  /* A string of small lights under the menu while the shop is dressed for a festival */
+  [data-look] .site-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; pointer-events: none; background-image: radial-gradient(circle at 28px 2px, var(--light-1) 0 1.4px, transparent 3px), radial-gradient(circle at 96px 2px, var(--light-2) 0 1.3px, transparent 3px), radial-gradient(circle at 164px 2px, var(--light-3) 0 1.4px, transparent 3px), radial-gradient(circle at 232px 2px, var(--light-4) 0 1.3px, transparent 3px); background-size: 272px 4px; animation: lights-twinkle 4.4s ease-in-out infinite; }
   .site-head .display { font-size: 32px; line-height: 1; padding: 8px 0; }
   .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(14px, 2.2vw, 32px); font-size: 16px; }
   .site-nav a { padding: 12px 0; display: inline-flex; align-items: center; gap: 7px; }
   .site-head .site-nav a[aria-current] { box-shadow: inset 0 -9px 0 -8px var(--foreground); }
   .site-nav a[data-added="true"] { animation: added .48s ease-out; }
-  .cart-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 4px; background: var(--foreground); color: #2a0710; font-size: 14px; font-weight: 700; line-height: 1; }
+  .cart-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 4px; background: var(--foreground); color: var(--v6-on-light); font-size: 14px; font-weight: 700; line-height: 1; }
   .site-foot { background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .18); padding-top: 34px; padding-bottom: 40px; font-size: 16px; line-height: 1.55; }
   .site-foot .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 48px; }
 
   /* A lit shelf and the edge it ends in */
   .lit { background: linear-gradient(rgba(255, 206, 160, .38), rgba(255, 195, 150, .14) 32%, rgba(255, 200, 170, .05) 75%, rgba(20, 0, 6, .28)), var(--v6-cherry); }
-  .shelf-edge { position: relative; z-index: 2; height: 12px; background: linear-gradient(#ffe9d6 0 1px, #9d515b 2px, #4d1420); box-shadow: 0 6px 16px rgba(10, 0, 4, .55); }
+  .shelf-edge { position: relative; z-index: 2; height: 12px; background: linear-gradient(#ffe9d6 0 1px, var(--v6-edge) 2px, var(--v6-edge-low)); box-shadow: 0 6px 16px rgba(10, 0, 4, .55); }
   .shelf-edge::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -2px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 226, 196, .35), transparent); pointer-events: none; }
   .beam { position: absolute; inset: 0; pointer-events: none; }
   .beam::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 226, 196, .62), rgba(255, 214, 180, .2) 80%, rgba(255, 214, 180, .1)); clip-path: polygon(42% 0, 58% 0, 86% 100%, 14% 100%); }
@@ -65,9 +65,9 @@
   .gasha h1 { padding-top: 6px; padding-bottom: 10px; font-size: 58px; line-height: .94; }
   .gasha h1 span { display: block; }
   .gasha-lead { font-size: 16px; opacity: .8; max-width: 26em; padding-bottom: 16px; }
-  .gasha-stage { position: relative; min-height: clamp(500px, 66svh, 620px); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: radial-gradient(ellipse 68% 76% at 58% 46%, #5a0e20, var(--v6-wine) 48%, #120207 86%); box-shadow: inset 0 24px 64px rgba(10, 1, 4, .62), inset 0 -20px 44px rgba(10, 1, 4, .52); }
+  .gasha-stage { position: relative; min-height: clamp(500px, 66svh, 620px); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: radial-gradient(ellipse 68% 76% at 58% 46%, var(--v6-stage), var(--v6-wine) 48%, var(--v6-deep) 86%); box-shadow: inset 0 24px 64px rgba(10, 1, 4, .62), inset 0 -20px 44px rgba(10, 1, 4, .52); }
   .gasha-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 8; background: linear-gradient(118deg, transparent 34%, rgba(255, 238, 224, .03) 45%, rgba(255, 238, 224, .01) 52%, transparent 60%); }
-  .gasha-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 146px; background: linear-gradient(#17030a, #290610 24%, #120207), #120207; border-top: 1px solid rgba(255, 196, 176, .24); pointer-events: none; }
+  .gasha-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 146px; background: linear-gradient(var(--v6-deep), var(--v6-counter) 24%, var(--v6-deep)), var(--v6-deep); border-top: 1px solid rgba(255, 196, 176, .24); pointer-events: none; }
   .gasha-beam { position: absolute; top: 0; bottom: 52px; left: 50%; width: 0; z-index: 1; pointer-events: none; transition: left .6s cubic-bezier(.32, .08, .24, 1), opacity .45s ease; }
   .gasha-beam::before { content: ""; position: absolute; left: -240px; width: 480px; top: 0; bottom: 26px; background: linear-gradient(rgba(255, 226, 196, .34), rgba(255, 214, 180, .1) 74%, rgba(255, 214, 180, 0)); clip-path: polygon(41% 0, 59% 0, 94% 100%, 6% 100%); }
   .gasha-beam::after { content: ""; position: absolute; left: -210px; width: 420px; bottom: -12px; height: 84px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 208, 175, .44), rgba(255, 190, 160, 0)); }
@@ -103,12 +103,12 @@
   .gasha-box .front { position: relative; display: block; width: 100%; height: 100%; box-shadow: 0 24px 56px rgba(10, 0, 4, .7); }
   .gasha-box .mirror { position: absolute; left: 0; top: 100%; width: 100%; height: 78px; overflow: hidden; opacity: .22; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
   .gasha-box .mirror img { display: block; width: 100%; transform: scaleY(-1); }
-  .gasha-box .edge { position: absolute; top: 0; right: -13px; width: 14px; height: 100%; overflow: hidden; background: #0c0206; transform-origin: left; transform: skewY(-28deg); }
+  .gasha-box .edge { position: absolute; top: 0; right: -13px; width: 14px; height: 100%; overflow: hidden; background: var(--v6-deep); transform-origin: left; transform: skewY(-28deg); }
   .gasha-box .edge img { position: absolute; right: 0; top: 0; height: 100%; width: 180px; opacity: .42; }
   .gasha-print { width: 224px; aspect-ratio: 3 / 4; border: 7px solid var(--foreground); border-bottom-width: 22px; box-shadow: 0 24px 56px rgba(10, 0, 4, .7); overflow: hidden; }
   .gasha-print img { width: 100%; height: 100%; object-fit: cover; }
 
-  .gasha-card { position: relative; z-index: 9; width: calc(100% - 32px); max-width: 420px; margin: 0 auto 18px; background: rgba(34, 4, 11, .96); border: 1px solid rgba(247, 235, 223, .26); border-top: 2px solid rgba(247, 235, 223, .55); border-radius: 4px; padding: clamp(18px, 2.2vw, 30px); box-shadow: 0 28px 64px rgba(0, 0, 0, .62); animation: card-in .35s ease-out both; }
+  .gasha-card { position: relative; z-index: 9; width: calc(100% - 32px); max-width: 420px; margin: 0 auto 18px; background: color-mix(in srgb, var(--v6-ink) 96%, transparent); border: 1px solid rgba(247, 235, 223, .26); border-top: 2px solid rgba(247, 235, 223, .55); border-radius: 4px; padding: clamp(18px, 2.2vw, 30px); box-shadow: 0 28px 64px rgba(0, 0, 0, .62); animation: card-in .35s ease-out both; }
   .gasha-eyebrow { font-size: 14px; color: rgba(247, 235, 223, .76); letter-spacing: .02em; }
   .bar { position: relative; z-index: 10; background: var(--v6-ink); border-top: 1px solid rgba(247, 235, 223, .2); padding-top: 18px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 36px; }
   .gasha-status { display: flex; align-items: center; gap: 10px; font-size: 15px; opacity: .92; margin-bottom: 4px; }
@@ -152,14 +152,14 @@
   .cabinet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(50%, 236px), 1fr)); }
   .cell { display: flex; flex-direction: column; min-width: 0; box-shadow: inset -1px 0 0 rgba(247, 235, 223, .08); }
   .cell-top { position: relative; height: 332px; display: flex; align-items: flex-end; justify-content: center; perspective: 900px; perspective-origin: 50% 100%; box-shadow: inset 0 22px 36px rgba(18, 2, 6, .35); }
-  .cell-info { flex: 1; padding: 18px clamp(14px, 1.8vw, 24px) 28px; background: linear-gradient(#140207, var(--v6-ink) 28px); overflow-wrap: break-word; }
+  .cell-info { flex: 1; padding: 18px clamp(14px, 1.8vw, 24px) 28px; background: linear-gradient(var(--v6-deep), var(--v6-ink) 28px); overflow-wrap: break-word; }
   .cell-info h2 { font-size: 31px; line-height: 1; }
   .cell-price { margin-bottom: 8px; font-size: 27px; line-height: 1; }
-  .sold-plaque { position: relative; z-index: 2; margin-bottom: 24px; padding: 4px 12px; border: 1px solid rgba(247, 235, 223, .28); border-radius: 4px; background: rgba(34, 4, 11, .55); font-family: var(--font-note); font-size: 14px; color: rgba(247, 235, 223, .78); letter-spacing: .04em; }
+  .sold-plaque { position: relative; z-index: 2; margin-bottom: 24px; padding: 4px 12px; border: 1px solid rgba(247, 235, 223, .28); border-radius: 4px; background: color-mix(in srgb, var(--v6-ink) 55%, transparent); font-family: var(--font-note); font-size: 14px; color: rgba(247, 235, 223, .78); letter-spacing: .04em; }
   .standing { position: relative; left: -12px; display: block; transform-style: preserve-3d; transform: rotateY(-24deg); transition: transform .35s ease-out; }
   .standing::after { content: ""; position: absolute; left: -8%; right: -16%; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 0, 4, .75), transparent); pointer-events: none; transform: translateZ(-2px); }
   .standing .front { position: relative; display: block; width: 100%; height: 100%; }
-  .standing .edge { position: absolute; top: 0; left: 100%; width: 66px; height: 100%; transform-origin: left; transform: rotateY(90deg); overflow: hidden; background: #0c0206; }
+  .standing .edge { position: absolute; top: 0; left: 100%; width: 66px; height: 100%; transform-origin: left; transform: rotateY(90deg); overflow: hidden; background: var(--v6-deep); }
   .standing .edge img { position: absolute; right: 0; top: 0; height: 100%; width: 220px; max-width: none; opacity: .42; }
   .glow { opacity: 0; transition: opacity .3s ease-out; }
   .cell { transition: opacity .3s ease-out; }
@@ -171,7 +171,7 @@
   .standing-photo img { width: 100%; height: 100%; object-fit: cover; }
 
   /* Figure page */
-  .stage { position: relative; z-index: 1; height: clamp(440px, 48vw, 610px); overflow: hidden; background: radial-gradient(ellipse 60% 75% at 50% 52%, #8a1a30, var(--v6-wine) 62%, var(--v6-ink)); }
+  .stage { position: relative; z-index: 1; height: clamp(440px, 48vw, 610px); overflow: hidden; background: radial-gradient(ellipse 60% 75% at 50% 52%, var(--v6-lit), var(--v6-wine) 62%, var(--v6-ink)); }
   .stage h1 { position: absolute; left: 0; right: 0; top: clamp(18px, 1.6vw, 22px); text-align: center; padding-bottom: .2em; line-height: .82; white-space: nowrap; opacity: .88; -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, .28) 80%); mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, .28) 80%); pointer-events: none; }
   .stage-beam { position: absolute; inset: 0; background: linear-gradient(rgba(255, 226, 196, .24), rgba(255, 214, 180, .04) 80%, rgba(255, 214, 180, 0)); clip-path: polygon(44% 0, 56% 0, 76% 100%, 24% 100%); pointer-events: none; }
   .stage-photo { position: absolute; left: 0; right: 0; bottom: 0; top: 30%; display: flex; align-items: flex-end; justify-content: center; }
@@ -185,14 +185,14 @@
   .facts dd { margin-top: 2px; font-size: 27px; line-height: 1.05; overflow-wrap: break-word; }
 
   /* Inline darkroom lightbox for checking box corners & seals */
-  .lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(16, 2, 7, .94); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-  .lightbox-frame { position: relative; max-width: min(92vw, 1040px); max-height: 76vh; overflow: auto; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(247, 235, 223, .2); border-radius: 4px; background: #140209; }
+  .lightbox { position: fixed; inset: 0; z-index: 80; background: color-mix(in srgb, var(--v6-deep) 94%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .lightbox-frame { position: relative; max-width: min(92vw, 1040px); max-height: 76vh; overflow: auto; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(247, 235, 223, .2); border-radius: 4px; background: var(--v6-deep); }
   .lightbox-frame img { display: block; max-width: 100%; max-height: 75vh; width: auto; height: auto; transition: transform .22s ease; cursor: zoom-in; }
   .lightbox-frame img[data-zoomed="true"] { transform: scale(1.75); transform-origin: center; cursor: zoom-out; }
   .lightbox-bar { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 
   /* The house lights are down when her page opens, then her spotlight warms up */
-  .stage::before { content: ""; position: absolute; inset: 0; background: #0c0206; opacity: 0; animation: lights .8s ease-out; pointer-events: none; }
+  .stage::before { content: ""; position: absolute; inset: 0; background: var(--v6-deep); opacity: 0; animation: lights .8s ease-out; pointer-events: none; }
   .stage-beam { animation: warm .8s ease-out both; }
   .stage h1 { animation: warm .5s ease-out .3s both; }
   .stage[data-leaving="true"] .stage-photo, .stage[data-leaving="true"] .box-frame { transform: translateY(-760px); transition: transform .48s cubic-bezier(.5, 0, .8, .5); }
@@ -264,7 +264,7 @@
    The header stays lit, and a figure's box travels from her shelf to her own page. Clicks still work meanwhile. */
 ::view-transition { pointer-events: none; }
 /* The lamp. Every page covers it, so it only shows while the lights are down */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 65% at 50% 0, #8f4327, #471414 50%, var(--v6-ink)); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 65% at 50% 0, var(--v6-sky), var(--v6-sky-low) 50%, var(--v6-ink)); }
 ::view-transition-group(site-head) { z-index: 20; animation: none; }
 ::view-transition-old(site-head), ::view-transition-new(site-head) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(site-head) { opacity: 0; }
@@ -293,15 +293,27 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .page-enter { animation: lights-up .36s ease-out both; }
 }
 
-/* Seasonal winter snowfall overlay */
-.snowfall { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
-.snowflake { position: absolute; top: -12px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 253, 250, 1) 0%, rgba(247, 235, 223, .85) 55%, rgba(247, 235, 223, 0) 100%); box-shadow: 0 0 6px rgba(255, 245, 235, .45); will-change: transform; animation: snow-fall linear infinite; }
-@keyframes snow-fall {
+/* What drifts over the page during a festival */
+.festive-pieces { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.festive-pieces span { position: absolute; top: -24px; width: var(--size); height: var(--size); background: var(--colour); will-change: transform; animation: piece-fall linear infinite; }
+[data-look="christmas"] > span { border-radius: 50%; background: radial-gradient(circle, rgba(255, 253, 250, 1) 0%, rgba(247, 235, 223, .85) 55%, rgba(247, 235, 223, 0) 100%); box-shadow: 0 0 6px rgba(255, 245, 235, .45); }
+[data-look="newyear"] > span, [data-look="national"] > span { height: calc(var(--size) * .5); border-radius: 1px; }
+[data-look="lunar"] > span { height: calc(var(--size) * .78); border-radius: 85% 12% 75% 45%; }
+[data-look="harvest"] > span { height: calc(var(--size) * .5); border-radius: 100% 20%; }
+[data-look="deepavali"] > span { height: calc(var(--size) * .62); border-radius: 70% 40% 60% 50%; }
+/* These glow and rise, like fireflies */
+[data-look="raya"] > span { top: auto; bottom: -24px; border-radius: 50%; background: radial-gradient(circle, var(--colour), transparent 70%); animation-name: piece-rise; }
+@keyframes piece-fall {
   0% { transform: translate3d(0, -16px, 0); }
-  50% { transform: translate3d(var(--drift, 24px), 52vh, 0); }
-  100% { transform: translate3d(calc(var(--drift, 24px) * -.45), 106vh, 0); }
+  50% { transform: translate3d(var(--drift), 52vh, 0) rotate(calc(var(--turn) * .5)); }
+  100% { transform: translate3d(calc(var(--drift) * -.45), 108vh, 0) rotate(var(--turn)); }
 }
-@keyframes holiday-twinkle {
+@keyframes piece-rise {
+  0% { transform: translate3d(0, 16px, 0); }
+  50% { transform: translate3d(var(--drift), -52vh, 0); }
+  100% { transform: translate3d(calc(var(--drift) * -.45), -108vh, 0); }
+}
+@keyframes lights-twinkle {
   0%, 100% { opacity: .68; }
   50% { opacity: 1; }
 }
@@ -311,5 +323,5 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .page-enter, .page-line { animation: none !important; }
   .gasha-big-cap .cap-seam, .gasha-big-cap .cap-bloom { animation: none !important; }
   .site-head::after { animation: none !important; }
-  .snowfall { display: none; }
+  .festive-pieces { display: none; }
 }

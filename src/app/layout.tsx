@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import "./globals.css";
 import "./shop.css";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
 import { PageLights } from "@/components/page-lights";
-import { Snowfall } from "@/components/snowfall";
+import { FestivePieces } from "@/components/festive-pieces";
+import { HOUSE, lookColours } from "@/lib/look";
 import { SITE } from "@/lib/seo";
+import { currentFestival } from "@/lib/theme";
 
 const display = localFont({ variable: "--font-sofia", src: "./fonts/sofia-sans-extra-condensed-600.woff2", weight: "600" });
 const body = localFont({
@@ -15,7 +18,15 @@ const body = localFont({
 });
 const note = localFont({ variable: "--font-klee", src: "./fonts/klee-one-600.woff2", weight: "600" });
 
-export const viewport: Viewport = { themeColor: "#22040b", colorScheme: "dark" };
+/** Every page is made when it is asked for, so that a change of theme shows at once */
+async function look() {
+  await connection();
+  return (await currentFestival())?.look ?? null;
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: lookColours(await look())["--v6-ink"] ?? HOUSE["--v6-ink"], colorScheme: "dark" };
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -24,13 +35,14 @@ export const metadata: Metadata = {
   description: "Genuine anime figures from Hololive, Re:Zero, Nikke and more, checked by hand in Malaysia. Free delivery in Malaysia from RM 100.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const theme = await look();
   return (
-    <html lang="en" className={`dark ${display.variable} ${body.variable} ${note.variable}`}>
+    <html lang="en" data-look={theme ?? undefined} style={lookColours(theme)} className={`dark ${display.variable} ${body.variable} ${note.variable}`}>
       <head>
         {/* esbuild helper polyfill — OpenNext/reactCompiler can reference __name in RSC boundaries */}
         <script dangerouslySetInnerHTML={{ __html: 'var __name=(t,v)=>Object.defineProperty(t,"name",{value:v,configurable:true});' }} />
@@ -84,7 +96,7 @@ export default function RootLayout({
             <PageLights>{children}</PageLights>
           </CartProvider>
         </CurrencyProvider>
-        <Snowfall />
+        {theme && <FestivePieces look={theme} />}
       </body>
     </html>
   );
