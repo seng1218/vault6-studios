@@ -3,7 +3,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
 import { orderEmail, type PaidOrder } from "@/lib/order-email";
-import { findRegion, parsePrice, shippingFor, type Region } from "@/lib/pricing";
+import { findRegion, parcelFor, parsePrice, readPrices, shippingFor, sizeOfListing, type Region } from "@/lib/pricing";
+import { readSetting } from "@/lib/settings";
 import { btsKind } from "@/lib/bts";
 
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
@@ -75,7 +76,7 @@ export async function createPendingOrder(
   }
 
   const db = await getPrisma();
-  const artifacts = await db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } });
+  const [artifacts, savedPrices] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery")]);
 
   const items = [...wanted].map(([id, quantity]) => {
     const artifact = artifacts.find((a) => a.deploymentId === id);
@@ -92,10 +93,11 @@ export async function createPendingOrder(
   });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const shipping = shippingFor(region, subtotal);
+  const parcel = parcelFor(artifacts.map((a) => ({ ...sizeOfListing(a), quantity: wanted.get(a.deploymentId) ?? 0 })));
+  const shipping = shippingFor(region, subtotal, parcel, readPrices(savedPrices));
   const total = subtotal + shipping;
   if (Math.abs(total - Number(body.total)) > 0.005) {
-    throw new CheckoutError("A price in your cart has changed. Please remove the item and add it again.", 409);
+    throw new CheckoutError("A price has changed since you opened your cart. Please refresh the page and try again.", 409);
   }
 
   // A signed-in shopper sees the order in their account

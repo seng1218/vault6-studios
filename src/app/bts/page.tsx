@@ -2,6 +2,7 @@ import type { Viewport } from "next";
 import { Suspense } from "react";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { Announcement } from "@/components/announcement";
+import { deliveryPricesForPage } from "@/lib/settings";
 import { toFigure } from "@/lib/figures";
 import { jsonLd, pageMetadata, SITE } from "@/lib/seo";
 import { BtsClient } from "./bts-client";
@@ -18,7 +19,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function BtsPage() {
-  const res = await fetchArtifacts();
+  const [res, prices] = await Promise.all([fetchArtifacts(), deliveryPricesForPage()]);
   const toys = (res.data ?? []).map(toFigure).filter((f) => f.bts);
   const schema = {
     "@context": "https://schema.org",
@@ -36,7 +37,7 @@ export default async function BtsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
       <Announcement bts />
-      <Suspense><BtsClient toys={toys} /></Suspense>
+      <Suspense><BtsClient toys={toys} prices={prices} /></Suspense>
     </>
   );
 }

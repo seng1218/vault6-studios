@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { fetchAnnouncementForAdmin } from "@/app/actions/announcement-actions";
 import { fetchLinesForAdmin } from "@/app/actions/home-line-actions";
+import { fetchPricesForAdmin } from "@/app/actions/delivery-actions";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { fetchOrders } from "@/app/actions/order-actions";
 import { fetchMembersForAdmin } from "@/app/actions/member-actions";
@@ -12,6 +13,7 @@ import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { SHELF_CODES } from "@/lib/figures";
 import { nextListingNumber, stockTotals } from "@/lib/shop-admin";
 import { AnnouncementTab } from "./announcement";
+import { DeliveryTab } from "./delivery";
 import { HomeLinesForm } from "./home-lines";
 import { Figures } from "./figures";
 import { Members } from "./members";
@@ -25,7 +27,7 @@ type Result = { success: boolean; error?: string; /** Shown instead of the usual
 /** Runs an admin action, says how it went, and reloads the lists. True when it worked. */
 export type Run = (action: () => Promise<Result>, done: string, reload?: boolean) => Promise<boolean>;
 
-const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", members: "Members", security: "Login security" };
+const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", delivery: "Delivery", members: "Members", security: "Login security" };
 type Tab = keyof typeof TABS;
 
 interface Data {
@@ -34,6 +36,7 @@ interface Data {
   members: Loaded<typeof fetchMembersForAdmin>;
   announcement: NonNullable<Awaited<ReturnType<typeof fetchAnnouncementForAdmin>>>;
   lines: NonNullable<Awaited<ReturnType<typeof fetchLinesForAdmin>>>;
+  prices: NonNullable<Awaited<ReturnType<typeof fetchPricesForAdmin>>>;
   twoStep: boolean;
 }
 
@@ -54,11 +57,11 @@ export default function AdminPage() {
 
   const load = async () => {
     if (!(await checkAdminAuth())) return signOut("You have been logged out. Please log in again.");
-    const [figures, orders, members, twoStep, announcement, lines] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin()]);
-    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines)) {
+    const [figures, orders, members, twoStep, announcement, lines, prices] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin()]);
+    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices)) {
       return setMessage("Some of the shop’s records could not be loaded. Please press Refresh.");
     }
-    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines });
+    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices });
   };
 
   const run: Run = async (action, done, reload = true) => {
@@ -132,6 +135,7 @@ export default function AdminPage() {
             {tab === "bts" && <Figures bts figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
             {tab === "announcement" && <AnnouncementTab key={JSON.stringify(data.announcement)} saved={data.announcement} figures={data.figures} run={run} busy={busy} />}
             {tab === "announcement" && <HomeLinesForm saved={data.lines} figures={data.figures} run={run} busy={busy} />}
+            {tab === "delivery" && <DeliveryTab key={JSON.stringify(data.prices)} saved={data.prices} figures={data.figures} run={run} busy={busy} />}
             {tab === "members" && <Members members={data.members} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>

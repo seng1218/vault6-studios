@@ -26,7 +26,7 @@ export function Footer() {
     <footer className="site-foot gutter">
       <div className="row">
         <p style={{ maxWidth: "31em" }}>
-          Free delivery in Malaysia when you spend RM&nbsp;100. Under that it’s RM&nbsp;10, or RM&nbsp;15 to Sabah and Sarawak.
+          Free delivery in Malaysia when you spend RM&nbsp;100. Under that, it goes by the size of your parcel.
         </p>
         <nav aria-label="Footer" className="site-nav" style={{ maxWidth: 560, columnGap: 26 }}>
           {LINKS.map(([name, href]) => <Link prefetch={false} key={href} href={href} style={{ padding: "10px 0" }}>{name}</Link>)}

@@ -9,17 +9,18 @@ import { shelfScale, ToySpot } from "@/components/bts-shelf";
 import { useCurrency } from "@/components/currency-provider";
 import { BTS_KINDS, isOf, MEMBERS, type BtsKind } from "@/lib/bts";
 import { askLink, pageOf, type Figure } from "@/lib/figures";
-import { REGIONS } from "@/lib/pricing";
+import { REGIONS, type DeliveryPrices, type Parcel } from "@/lib/pricing";
 import "./bts.css";
 
 const KINDS = Object.keys(BTS_KINDS) as BtsKind[];
-const [WEST, EAST] = REGIONS;
+/** "From RM 6", or one price when every parcel costs the same */
+const priced = (p: Record<Parcel, number>) => `${p.small < p.large ? "From " : ""}RM ${p.small}`;
 
 /** "Jimin. Plushie, 20 cm. New with tag" */
 const about = (t: Figure) => [`${BTS_KINDS[t.bts!].one}${t.cm ? `, ${t.cm} cm` : ""}`, t.condition, t.preorder && !t.sold && "Pre-order"].filter(Boolean).join(". ");
 const wanted = (t: Figure) => `the BTS ${BTS_KINDS[t.bts!].one.toLowerCase()} “${t.name}”`;
 
-export function BtsClient({ toys }: { toys: Figure[] }) {
+export function BtsClient({ toys, prices }: { toys: Figure[]; prices: DeliveryPrices }) {
   // The choice is kept in the address, so the back button and shared links find the same shelf
   const params = useSearchParams();
   const kind = KINDS.find((k) => BTS_KINDS[k].slug === params.get("type"));
@@ -131,9 +132,9 @@ export function BtsClient({ toys }: { toys: Figure[] }) {
 
       <section className="gutter fill" aria-label="Delivery" style={{ background: "var(--v6-wine)", borderTop: "1px solid rgba(247, 235, 223, .25)", paddingTop: 26, paddingBottom: 30 }}>
         <div className="bts-post">
-          <div><p>Peninsular Malaysia</p><p className="display">RM {WEST.fee} delivery</p></div>
-          <div><p>Sabah and Sarawak</p><p className="display">RM {EAST.fee} delivery</p></div>
-          <div><p>RM {WEST.freeFrom} and above</p><p className="display">Free delivery</p></div>
+          <div><p>Peninsular Malaysia</p><p className="display">{priced(prices.west)} delivery</p></div>
+          <div><p>Sabah and Sarawak</p><p className="display">{priced(prices.east)} delivery</p></div>
+          <div><p>RM {REGIONS[0].freeFrom} and above</p><p className="display">Free delivery</p></div>
         </div>
         <Disclaimer />
       </section>

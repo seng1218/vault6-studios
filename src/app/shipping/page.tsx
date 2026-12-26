@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
-import { REGIONS } from "@/lib/pricing";
-import { ChangeNotice, InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
+import { PARCEL_SIZES, PARCELS, REGIONS } from "@/lib/pricing";
+import { deliveryPricesForPage } from "@/lib/settings";
+import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/shipping",
@@ -18,11 +19,12 @@ const PLACES: Record<(typeof REGIONS)[number]["label"], string> = {
   INTERNATIONAL: "Anywhere else",
 };
 
-export default function ShippingPolicyPage() {
+export default async function ShippingPolicyPage() {
+  const prices = await deliveryPricesForPage();
   return (
     <InfoPageTemplate
       title="Delivery"
-      subtitle={POLICIES_UPDATED}
+      subtitle="Updated 27 December 2026"
       content={
         <>
           <ChangeNotice />
@@ -33,22 +35,29 @@ export default function ShippingPolicyPage() {
               <table className="w-full text-sm border-collapse bg-foreground/[0.02] border border-foreground/10">
                 <thead>
                   <tr className="border-b border-foreground/10 text-v6-accent">
-                    {["Where", "Delivery", "Free when you spend"].map((h) => (
-                      <th key={h} className="text-left py-4 px-4 font-bold">{h}</th>
+                    {["Where", "Small parcel", "Standard", "Large", "Free from"].map((h) => (
+                      <th key={h} className="text-left py-4 px-1 min-[375px]:px-2 sm:px-4 font-bold">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {REGIONS.map(({ label, fee, freeFrom }) => (
+                  {REGIONS.map(({ label, zone, fee, freeFrom }) => (
                     <tr key={label} className="border-b border-foreground/5">
-                      <td className="py-4 px-4 font-bold">{PLACES[label]}</td>
-                      <td className="py-4 px-4">RM {fee}</td>
-                      <td className="py-4 px-4">{Number.isFinite(freeFrom) ? `RM ${freeFrom}` : "Not available"}</td>
+                      <td className="py-4 px-1 min-[375px]:px-2 sm:px-4 font-bold">{PLACES[label]}</td>
+                      {zone
+                        ? PARCEL_SIZES.map((size) => <td key={size} className="py-4 px-1 min-[375px]:px-2 sm:px-4 whitespace-nowrap">RM {prices[zone][size]}</td>)
+                        : <td colSpan={PARCEL_SIZES.length} className="py-4 px-1 min-[375px]:px-2 sm:px-4">RM {fee}, any size</td>}
+                      <td className="py-4 px-1 min-[375px]:px-2 sm:px-4">{Number.isFinite(freeFrom) ? `RM\u00a0${freeFrom}` : "Not free"}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <p>Inside Malaysia, the price goes by the parcel that everything in your cart fits in:</p>
+            <ul>
+              {PARCEL_SIZES.map((size) => <li key={size}><strong>{PARCELS[size].name}:</strong> {PARCELS[size].holds.toLowerCase()}.</li>)}
+            </ul>
+            <p>Your cart works this out for you and shows the price before you pay.</p>
             <p>
               For Labuan, choose Sabah and Sarawak at checkout. If you live outside Malaysia and Singapore and aren’t sure
               we can reach you, <TextLink href="/contact">ask us</TextLink> before you order.

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { useCart, type CartItem } from "@/components/cart-provider";
-import { findRegion, MYR_TO_SGD, REGIONS, shippingFor } from "@/lib/pricing";
+import { findRegion, MYR_TO_SGD, parcelFor, PARCELS, REGIONS, shippingFor, type DeliveryPrices } from "@/lib/pricing";
 import { pageOf, type Figure } from "@/lib/figures";
 
 const REGION_NAMES: Record<string, string> = {
@@ -40,10 +40,12 @@ export interface InitialMember {
 
 export function CheckoutClient({
   figures,
+  prices,
   overseas,
   initialMember = null,
 }: {
   figures: Figure[];
+  prices: DeliveryPrices;
   overseas: boolean;
   initialMember?: InitialMember | null;
 }) {
@@ -65,14 +67,15 @@ export function CheckoutClient({
   const [emptySpots, setEmptySpots] = useState<number[]>([]);
 
   const region = findRegion(regionLabel) ?? REGIONS[0];
-  const delivery = shippingFor(region, totalPrice);
+  const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
+  const parcel = parcelFor(cart.map((item) => ({ bts: listing(item)?.bts ?? null, cm: listing(item)?.cm ?? null, quantity: item.quantity })));
+  const delivery = shippingFor(region, totalPrice, parcel, prices);
   const total = totalPrice + delivery;
   const money = (n: number) => (region.country === "SINGAPORE" ? `SGD ${(n * MYR_TO_SGD).toFixed(2)}` : rm(n));
   const left = region.freeFrom - totalPrice;
   const freeProgress = Number.isFinite(region.freeFrom) ? Math.min(100, Math.round((totalPrice / region.freeFrom) * 100)) : 0;
   const one = totalItems === 1;
 
-  const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
   // Anime figures are "she" in this shop. BTS items are things.
   const toys = cart.some((item) => listing(item)?.bts), it = one && toys ? "it" : one ? "her" : "them";
   const problem = (item: CartItem) => {
@@ -213,14 +216,14 @@ export function CheckoutClient({
             </ul>
             <dl style={{ marginTop: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
               <dt>{toys ? "Items" : "Figures"}</dt><dd style={{ textAlign: "right" }}>{money(totalPrice)}</dd>
-              <dt>Delivery</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
+              <dt>Delivery{region.zone && delivery > 0 && `, ${PARCELS[parcel].name.toLowerCase()}`}</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
               <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
               <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{money(total)}</dd>
             </dl>
             {Number.isFinite(region.freeFrom) && (
               <div style={{ margin: "16px 0 22px" }}>
                 <p>
-                  {delivery === 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : `Add ${money(left)} more and delivery is free.`}
+                  {left <= 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : `Add ${money(left)} more and delivery is free.`}
                 </p>
                 <div className="delivery-meter" role="progressbar" aria-valuenow={freeProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress toward free delivery">
                   <div className="delivery-meter-fill" style={{ width: `${freeProgress}%` }} />

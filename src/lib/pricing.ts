@@ -1,13 +1,16 @@
-// Prices, regions and shipping rules shared by the checkout page and the payment routes.
+// Prices, regions and delivery rules shared by the checkout page and the payment routes.
 // All amounts are in MYR unless stated otherwise.
+
+import { btsKind, heightOf, type BtsKind } from "./bts.ts";
 
 export const MYR_TO_SGD = 0.304;
 
+/** Inside Malaysia the price goes by the size of the parcel. Elsewhere it is one price. */
 export const REGIONS = [
-  { label: "PENINSULAR MALAYSIA", country: "MALAYSIA", fee: 10, freeFrom: 100 },
-  { label: "EAST MALAYSIA (SABAH/SARAWAK)", country: "MALAYSIA", fee: 15, freeFrom: 100 },
-  { label: "SINGAPORE (FLAT-RATE SECURE)", country: "SINGAPORE", fee: 40, freeFrom: 400 },
-  { label: "INTERNATIONAL", country: "INTERNATIONAL", fee: 150, freeFrom: Infinity },
+  { label: "PENINSULAR MALAYSIA", country: "MALAYSIA", zone: "west", fee: null, freeFrom: 100 },
+  { label: "EAST MALAYSIA (SABAH/SARAWAK)", country: "MALAYSIA", zone: "east", fee: null, freeFrom: 100 },
+  { label: "SINGAPORE (FLAT-RATE SECURE)", country: "SINGAPORE", zone: null, fee: 40, freeFrom: 400 },
+  { label: "INTERNATIONAL", country: "INTERNATIONAL", zone: null, fee: 150, freeFrom: Infinity },
 ] as const;
 
 export type Region = (typeof REGIONS)[number];
@@ -16,8 +19,67 @@ export function findRegion(label: unknown): Region | undefined {
   return REGIONS.find((r) => r.label === label);
 }
 
-export function shippingFor(region: Region, subtotal: number): number {
-  return subtotal >= region.freeFrom ? 0 : region.fee;
+export const PARCELS = {
+  small: { name: "Small parcel", upTo: 1, holds: "Keychains, small chibi figures, or a plushie up to about 20 cm" },
+  standard: { name: "Standard parcel", upTo: 3, holds: "One or two boxed figures, or a plushie up to about 30 cm" },
+  large: { name: "Large parcel", upTo: Infinity, holds: "Three or more boxed figures, or a bigger plushie" },
+} as const;
+export type Parcel = keyof typeof PARCELS;
+export const PARCEL_SIZES = Object.keys(PARCELS) as Parcel[];
+
+/** What the shop charges inside Malaysia, kept as the "delivery" setting */
+export type DeliveryPrices = Record<"west" | "east", Record<Parcel, number>>;
+export const USUAL_PRICES: DeliveryPrices = { west: { small: 6, standard: 10, large: 10 }, east: { small: 15, standard: 15, large: 15 } };
+export const MOST_DELIVERY = 200;
+
+/** Tidies what the shop typed. A string says what is wrong with it. */
+export function checkPrices(form: unknown): DeliveryPrices | string {
+  const f = form as Partial<Record<string, Partial<Record<string, unknown>>>> | null;
+  const read = (zone: "west" | "east") => {
+    const [small, standard, large] = PARCEL_SIZES.map((size) => f?.[zone]?.[size]);
+    return { small, standard, large } as Record<Parcel, number>;
+  };
+  const prices = { west: read("west"), east: read("east") };
+  const all = Object.values(prices).flatMap((zone) => Object.values(zone));
+  if (!all.every((n) => typeof n === "number" && n >= 0 && n <= MOST_DELIVERY && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6)) return `Each delivery price needs to be a number from 0 to ${MOST_DELIVERY}.`;
+  if (Object.values(prices).some((z) => z.small > z.standard || z.standard > z.large)) return "A bigger parcel can’t cost less than a smaller one.";
+  return prices;
+}
+
+/** What was saved, or the usual prices when nothing was, or when it cannot be read */
+export function readPrices(saved: string | undefined): DeliveryPrices {
+  try {
+    const prices = checkPrices(JSON.parse(saved ?? ""));
+    return typeof prices === "string" ? USUAL_PRICES : prices;
+  } catch {
+    return USUAL_PRICES;
+  }
+}
+
+/** What a courier would charge one for, in kg: they go by the room a parcel takes when that is more than it weighs */
+function chargedKg({ bts, cm }: { bts: BtsKind | null; cm: number | null }): number {
+  if (bts === "BTS KEYCHAIN") return 0.1;
+  if (bts === "BTS CHIBI") return !cm ? 0.4 : cm <= 6 ? 0.1 : cm <= 10 ? 0.25 : cm <= 15 ? 0.6 : 1.5;
+  // Plushies are about as wide as 0.8 and as deep as 0.6 of their height. Couriers divide by 5000.
+  if (bts === "BTS PLUSHIE") return cm ? Math.max(0.1, (cm ** 3 * 0.48) / 5000) : 0.8;
+  return 1.5; // an anime figure in her box
+}
+
+/** The parcel that everything in the cart goes into */
+export function parcelFor(items: { bts: BtsKind | null; cm: number | null; quantity: number }[]): Parcel {
+  const kg = items.reduce((sum, i) => sum + chargedKg(i) * i.quantity, 0);
+  return PARCEL_SIZES.find((size) => kg <= PARCELS[size].upTo + 1e-6)!;
+}
+
+/** The same, from the shop's own records */
+export const sizeOfListing = (row: { category: string; scale: string }) => {
+  const bts = btsKind(row.category);
+  return { bts, cm: bts && heightOf(row.scale) };
+};
+
+export function shippingFor(region: Region, subtotal: number, parcel: Parcel, prices: DeliveryPrices): number {
+  if (subtotal >= region.freeFrom) return 0;
+  return region.zone ? prices[region.zone][parcel] : region.fee;
 }
 
 /** Reads the number out of a stored price such as "RM 98". NaN when there is none. */
