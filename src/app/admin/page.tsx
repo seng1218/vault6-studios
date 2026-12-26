@@ -23,7 +23,7 @@ type Result = { success: boolean; error?: string; /** Shown instead of the usual
 /** Runs an admin action, says how it went, and reloads the lists. True when it worked. */
 export type Run = (action: () => Promise<Result>, done: string, reload?: boolean) => Promise<boolean>;
 
-const TABS = { orders: "Orders", figures: "Figures", announcement: "Announcement", members: "Members", security: "Login security" };
+const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", members: "Members", security: "Login security" };
 type Tab = keyof typeof TABS;
 
 interface Data {
@@ -126,6 +126,7 @@ export default function AdminPage() {
             </nav>
             {tab === "orders" && <Orders orders={data.orders} run={run} busy={busy} />}
             {tab === "figures" && <Figures figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
+            {tab === "bts" && <Figures bts figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
             {tab === "announcement" && <AnnouncementTab key={JSON.stringify(data.announcement)} saved={data.announcement} figures={data.figures} run={run} busy={busy} />}
             {tab === "members" && <Members members={data.members} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}

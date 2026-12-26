@@ -22,7 +22,8 @@ const EMPTY: Draft = {
   deploymentId: "V6-", name: "", series: "", category: "COLLECTIBLE", price: "RM ", status: "AVAILABLE", scale: "Non-scale", material: "PVC",
   highlights: "", imageUrls: "", condition: "MISB", manufacturer: "FuRyu", figureLine: "", inventory: 1, note: "",
 };
-const EMPTY_BTS: Draft = { ...EMPTY, category: "BTS PLUSHIE", scale: "", material: BTS_KINDS["BTS PLUSHIE"].material, condition: "New with tag", manufacturer: "" };
+const emptyToy = (kind: BtsKind): Draft => ({ ...EMPTY, category: kind, scale: "", material: BTS_KINDS[kind].material, condition: "New with tag", manufacturer: "" });
+const KINDS = Object.keys(BTS_KINDS) as BtsKind[];
 const STATUSES = { AVAILABLE: "In stock", LIMITED: "In stock, limited", "PRE-ORDER": "Pre-order", "SOLD OUT": "Sold out" };
 const CONDITIONS = {
   MISB: "MISB: factory sealed", MIB: "MIB: mint in box", BIB: "BIB: opened, back in box", "Loose - Mint": "No box, like new", "Loose - Good": "No box, good",
@@ -55,13 +56,20 @@ async function shrink(url: string): Promise<string> {
 /** What the form shows: an existing figure, a blank one, or a copy of another */
 interface Editing { id: string | null; form: Draft; copyOf?: string }
 
-export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; nextNumber: string; run: Run; busy: boolean }) {
+/** One section of the admin page: the anime figures, or the BTS merch. Each has its own list, words and add form. */
+export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { figures: Row[]; bts?: boolean; nextNumber: string; run: Run; busy: boolean }) {
+  const figures = all.filter((f) => Boolean(btsKind(f.category)) === bts);
+  const [kind, setKind] = useState<BtsKind | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [search, setSearch] = useState("");
   const words = search.trim().toLowerCase();
-  const shown = figures.filter((f) => `${f.deploymentId} ${f.name} ${f.series} ${btsKind(f.category) ? f.category : ""}`.toLowerCase().includes(words));
+  const shown = figures.filter((f) => (!kind || f.category === kind) && `${f.deploymentId} ${f.name} ${f.series}`.toLowerCase().includes(words));
 
   const open = (next: Editing) => {
+    if (!next.id) { // so that the new one is in view once it is saved
+      setKind(null);
+      setSearch("");
+    }
     setEditing(next);
     window.scrollTo({ top: 0 });
   };
@@ -78,25 +86,34 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
   return (
     <section className="admin-list">
       <div className="admin-row spread">
-        <h2 className="display">Figures</h2>
+        <h2 className="display">{bts ? "BTS merch" : "Figures"}</h2>
         <div className="admin-row">
-          <button type="button" className="btn" onClick={() => open({ id: null, form: { ...EMPTY, deploymentId: nextNumber } })}>Add a figure</button>
-          <button type="button" className="btn-line" onClick={() => open({ id: null, form: { ...EMPTY_BTS, deploymentId: nextNumber } })}>Add BTS merch</button>
+          {bts
+            ? KINDS.map((k) => <button key={k} type="button" className="btn" onClick={() => open({ id: null, form: { ...emptyToy(k), deploymentId: nextNumber } })}>Add a {BTS_KINDS[k].one.toLowerCase()}</button>)
+            : <button type="button" className="btn" onClick={() => open({ id: null, form: { ...EMPTY, deploymentId: nextNumber } })}>Add a figure</button>}
         </div>
       </div>
-      <label className="field" style={{ maxWidth: 420 }}>
-        <span>Find a figure</span>
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </label>
-      {shown.length === 0 && <p>No figures found.</p>}
+      {figures.length > 0 && (
+        <label className="field" style={{ maxWidth: 420 }}>
+          <span>{bts ? "Find an item by name, member or number" : "Find a figure"}</span>
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </label>
+      )}
+      {bts && figures.length > 0 && (
+        <div role="group" aria-label="Show" className="admin-row">
+          <button type="button" className="chip" aria-pressed={!kind} onClick={() => setKind(null)}>Everything ({figures.length})</button>
+          {KINDS.map((k) => <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{BTS_KINDS[k].many} ({figures.filter((f) => f.category === k).length})</button>)}
+        </div>
+      )}
+      {shown.length === 0 && <p>{bts && figures.length === 0 ? "No BTS merch yet. Press one of the buttons above to add your first item." : bts ? "No items found." : "No figures found."}</p>}
       {shown.map((f) => (
         <article key={f.id} className="admin-card" data-figure={f.deploymentId}>
           <div className="admin-row spread">
             <div className="admin-row" style={{ flex: "1 1 260px", flexWrap: "nowrap", minWidth: 0 }}>
-              <Thumb url={photosOf(f.imageUrls)[0]} />
+              <Listed urls={f.imageUrls} />
               <div style={{ minWidth: 0 }}>
                 <h3 className="display">{f.name}</h3>
-                <p>{[f.deploymentId, btsKind(f.category) && `BTS ${BTS_KINDS[btsKind(f.category)!].one.toLowerCase()}`, f.series, f.price].filter(Boolean).join(" · ")}</p>
+                <p>{[f.deploymentId, bts && BTS_KINDS[btsKind(f.category)!].one, f.series, bts && f.scale, f.price].filter(Boolean).join(" · ")}</p>
               </div>
             </div>
             <span className="admin-tag">{f.status === "SOLD OUT" ? "Sold out" : `${STATUSES[f.status as keyof typeof STATUSES] ?? f.status}: ${f.inventory}`}</span>
@@ -113,6 +130,13 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
       ))}
     </section>
   );
+}
+
+/** A BTS item is shown cut out, as on its page */
+function Listed({ urls }: { urls: string }) {
+  const { photos, box } = splitPhotos(urls);
+  // eslint-disable-next-line @next/next/no-img-element -- small photos only the shop sees
+  return box?.cut ? <img src={box.src} alt="" loading="lazy" className="admin-thumb cut" /> : <Thumb url={photos[0]} />;
 }
 
 function Thumb({ url }: { url?: string }) {
@@ -141,10 +165,9 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const more = useRef<HTMLDetailsElement>(null);
   const { photos, box: ownBox } = splitPhotos(form.imageUrls);
   const shelfBox = toFigure({ id: id ?? "", ...form }).box;
-  // BTS items have their own words, lists and prices
+  // BTS items have their own words, and only their own section's names and prices are offered
   const bts = btsKind(form.category), her = bts ? "its" : "her";
-  const alike = figures.filter((f) => Boolean(btsKind(f.category)) === Boolean(bts));
-  const onShow = alike.map((f) => toFigure(f));
+  const onShow = figures.map((f) => toFigure(f));
   const set = (change: Partial<Draft>) => {
     latest.current = { ...latest.current, ...change };
     setForm(latest.current);
@@ -244,11 +267,11 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
 
   return (
     <form onSubmit={save} className="admin-list">
-      <h2 ref={top} className="display">{id ? `Edit ${start.name}` : copyOf ? `Copy of ${copyOf}` : bts ? "Add BTS merch" : "Add a figure"}</h2>
+      <h2 ref={top} className="display">{id ? `Edit ${start.name}` : copyOf ? `Copy of ${copyOf}` : bts ? `Add a ${BTS_KINDS[bts].one.toLowerCase()}` : "Add a figure"}</h2>
       {copyOf && <p>Change the name, check the rest, and add {her} own photos. The details are then written again for {bts ? "it" : "her"}.</p>}
       {bts && (
         <div role="group" aria-label="What is it?" className="admin-row">
-          {(Object.keys(BTS_KINDS) as BtsKind[]).map((kind) => <button key={kind} type="button" className="chip" aria-pressed={bts === kind} onClick={() => set({ category: kind, material: BTS_KINDS[kind].material })}>{BTS_KINDS[kind].one}</button>)}
+          {KINDS.map((kind) => <button key={kind} type="button" className="chip" aria-pressed={bts === kind} onClick={() => set({ category: kind, material: BTS_KINDS[kind].material })}>{BTS_KINDS[kind].one}</button>)}
         </div>
       )}
       <div className="admin-cols">
@@ -269,13 +292,13 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
         ) : (
           <>
             {text("series", "Series", { list: "series" })}
-            <datalist id="series">{[...new Set(alike.map((f) => f.series))].sort().map((s) => <option key={s} value={s} />)}</datalist>
+            <datalist id="series">{[...new Set(figures.map((f) => f.series))].sort().map((s) => <option key={s} value={s} />)}</datalist>
           </>
         )}
         <div className="admin-list" style={{ gap: 10 }}>
           {text("price", "Price", { pattern: "RM ?[0-9,]+(\\.[0-9]{1,2})?", title: "For example RM 98" })}
           <div className="admin-row">
-            {usualPrices(alike.map((f) => f.price)).map((price) => (
+            {usualPrices(figures.map((f) => f.price)).map((price) => (
               <button key={price} type="button" className="chip" aria-pressed={form.price === price} onClick={() => set({ price })}>{price}</button>
             ))}
           </div>
@@ -377,7 +400,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
           {bts ? (
             <label className="field"><span>Maker, if the tag says</span>
               <input value={form.manufacturer === "Unknown" ? "" : form.manufacturer} maxLength={60} list="makers" onChange={(e) => set({ manufacturer: e.target.value })} />
-              <datalist id="makers">{[...new Set(alike.map((f) => f.manufacturer))].filter((m) => m && m !== "Unknown").map((m) => <option key={m} value={m} />)}</datalist>
+              <datalist id="makers">{[...new Set(figures.map((f) => f.manufacturer))].filter((m) => m && m !== "Unknown").map((m) => <option key={m} value={m} />)}</datalist>
             </label>
           ) : (
             <>
