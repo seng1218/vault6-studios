@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
-import { PARCEL_SIZES, PARCELS, REGIONS } from "@/lib/pricing";
-import { deliveryPricesForPage } from "@/lib/settings";
+import { PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter } from "@/lib/pricing";
+import { deliveryPrices } from "@/lib/settings";
 import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
@@ -20,7 +20,8 @@ const PLACES: Record<(typeof REGIONS)[number]["label"], string> = {
 };
 
 export default async function ShippingPolicyPage() {
-  const prices = await deliveryPricesForPage();
+  const set = await deliveryPrices(), now = new Date();
+  const prices = pricesOn(set, now), rises = risesAfter(set, now);
   return (
     <InfoPageTemplate
       title="Delivery"
@@ -28,8 +29,8 @@ export default async function ShippingPolicyPage() {
       content={
         <>
           <p className="mb-6">
-            On 26 December 2026 we changed delivery inside Malaysia to go by the size of your parcel. Small parcels in
-            Peninsular Malaysia now cost less, and no delivery price went up.
+            On 26 December 2026 we changed delivery inside Malaysia to go by the size of your parcel.
+            {rises.length > 0 && ` Some prices go up on ${RISE_DAY}. You can see them below the table.`}
           </p>
           <ChangeNotice />
 
@@ -57,6 +58,16 @@ export default async function ShippingPolicyPage() {
                 </tbody>
               </table>
             </div>
+            {rises.length > 0 && (
+              <>
+                <p><strong>For orders placed from {RISE_DAY}, these prices go up:</strong></p>
+                <ul>
+                  {rises.map(({ zone, size, price }) => (
+                    <li key={zone + size}>{PARCELS[size].name}, {zone === "west" ? "Peninsular Malaysia" : "Sabah and Sarawak"}: RM {price}</li>
+                  ))}
+                </ul>
+              </>
+            )}
             <p>Inside Malaysia, the price goes by the parcel that everything in your cart fits in:</p>
             <ul>
               {PARCEL_SIZES.map((size) => <li key={size}><strong>{PARCELS[size].name}:</strong> {PARCELS[size].holds.toLowerCase()}.</li>)}

@@ -56,6 +56,27 @@ export function readPrices(saved: string | undefined): DeliveryPrices {
   }
 }
 
+// The delivery page promised that nothing would cost more before this day, so higher prices wait for it by themselves
+const RISE = new Date("2027-01-08T00:00:00+08:00");
+export const RISE_DAY = "8 January 2027";
+const BEFORE_RISE = { west: 10, east: 15 };
+
+/** What shoppers pay at that moment, from the prices the shop has set */
+export function pricesOn(set: DeliveryPrices, now: Date): DeliveryPrices {
+  if (now >= RISE) return set;
+  const capped = (zone: "west" | "east") => {
+    const at = (size: Parcel) => Math.min(set[zone][size], BEFORE_RISE[zone]);
+    return { small: at("small"), standard: at("standard"), large: at("large") };
+  };
+  return { west: capped("west"), east: capped("east") };
+}
+
+/** The prices that go up on RISE_DAY */
+export const risesAfter = (set: DeliveryPrices, now: Date) => {
+  const today = pricesOn(set, now);
+  return (["west", "east"] as const).flatMap((zone) => PARCEL_SIZES.filter((size) => today[zone][size] !== set[zone][size]).map((size) => ({ zone, size, price: set[zone][size] })));
+};
+
 /** What a courier would charge one for, in kg: they go by the room a parcel takes when that is more than it weighs */
 function chargedKg({ bts, cm }: { bts: BtsKind | null; cm: number | null }): number {
   if (bts === "BTS KEYCHAIN") return 0.1;

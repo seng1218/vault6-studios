@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkPrices, parcelFor, readPrices, REGIONS, shippingFor, sizeOfListing, USUAL_PRICES } from "../src/lib/pricing.ts";
+import { checkPrices, parcelFor, pricesOn, readPrices, REGIONS, risesAfter, shippingFor, sizeOfListing, USUAL_PRICES } from "../src/lib/pricing.ts";
 
 const plush = (cm, quantity = 1) => ({ bts: "BTS PLUSHIE", cm, quantity });
 const chibi = (cm, quantity = 1) => ({ bts: "BTS CHIBI", cm, quantity });
@@ -45,4 +45,13 @@ test("saved prices are read back, and mistakes are explained", () => {
   const but = (size, n) => ({ ...mine, west: { ...mine.west, [size]: n } });
   for (const bad of [null, {}, { west: mine.west }, but("small", -1), but("large", 201), but("small", "6"), but("small", NaN), but("small", 1.234), but("small", 10), but("large", 8)]) assert.equal(typeof checkPrices(bad), "string");
   for (const bad of [undefined, "", "{", "null", "5", "{}"]) assert.equal(readPrices(bad), USUAL_PRICES);
+});
+
+test("higher prices wait for the day the delivery page promised", () => {
+  const set = { west: { small: 6, standard: 10, large: 20 }, east: { small: 15, standard: 30, large: 45 } };
+  const before = new Date("2027-01-07T15:59:59Z"), after = new Date("2027-01-07T16:00:00Z"); // midnight in Malaysia
+  assert.deepEqual(pricesOn(set, before), { west: { small: 6, standard: 10, large: 10 }, east: { small: 15, standard: 15, large: 15 } });
+  assert.equal(pricesOn(set, after), set);
+  assert.deepEqual(risesAfter(set, before).map((r) => [r.zone, r.size, r.price]), [["west", "large", 20], ["east", "standard", 30], ["east", "large", 45]]);
+  assert.deepEqual([risesAfter(set, after), risesAfter(USUAL_PRICES, before)], [[], []]);
 });

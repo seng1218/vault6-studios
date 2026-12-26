@@ -1,4 +1,4 @@
-import { readPrices, type DeliveryPrices } from "@/lib/pricing";
+import { pricesOn, readPrices, type DeliveryPrices } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
 /** What the shop can change from its admin page. Login secrets share the table, so only these may be read here. */
@@ -14,5 +14,7 @@ export async function saveSetting(key: Setting, content: object) {
   await db.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
 }
 
-/** What delivery costs now. A page can still open with the usual prices when the shop's records cannot be read. */
-export const deliveryPricesForPage = (): Promise<DeliveryPrices> => readSetting("delivery").catch(() => undefined).then(readPrices);
+/** The delivery prices the shop has set. A page can still open with the usual ones when the shop's records cannot be read. */
+export const deliveryPrices = (): Promise<DeliveryPrices> => readSetting("delivery").catch(() => undefined).then(readPrices);
+/** What shoppers pay now */
+export const deliveryPricesNow = async (): Promise<DeliveryPrices> => pricesOn(await deliveryPrices(), new Date());

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import type { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { savePrices } from "@/app/actions/delivery-actions";
 import { toFigure } from "@/lib/figures";
-import { parcelFor, PARCEL_SIZES, PARCELS, REGIONS, type DeliveryPrices, type Parcel } from "@/lib/pricing";
+import { parcelFor, PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter, type DeliveryPrices, type Parcel } from "@/lib/pricing";
 import type { Loaded, Run } from "./page";
 
 const ZONES = { west: "Peninsular Malaysia", east: "Sabah and Sarawak" };
@@ -21,19 +21,30 @@ export function DeliveryTab({ saved, figures, run, busy }: { saved: DeliveryPric
   const [form, setForm] = useState<Typed>(() => each(saved, String));
   // An empty box is a mistake, not free delivery
   const prices = each(form, (typed) => (/\d/.test(typed) ? Number(typed.replace(/^\s*RM/i, "")) : NaN));
+  const [now] = useState(() => new Date());
+  const today = pricesOn(saved, now), rises = risesAfter(saved, now);
   const changed = JSON.stringify(prices) !== JSON.stringify(saved);
   const ready = figures.map(toFigure).filter((f) => !f.sold);
   const alone = (size: Parcel) => ready.filter((f) => parcelFor([{ ...f, quantity: 1 }]) === size);
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    return run(() => savePrices(prices), "Your delivery prices are updated.");
+    return run(() => savePrices(prices), "Your delivery prices are saved.");
   };
 
   return (
     <section className="admin-list">
       <h2 className="display">Delivery prices</h2>
       <p style={{ maxWidth: "44em" }}>Your shop looks at everything in the cart, works out how big the parcel will be, and charges the price you set here. Delivery is still free from RM {REGIONS[0].freeFrom}.</p>
+      {rises.length > 0 && (
+        <div className="admin-card">
+          <h3 className="display">Starting by themselves on {RISE_DAY}</h3>
+          <ul>
+            {rises.map(({ zone, size, price }) => <li key={zone + size}>{PARCELS[size].name}, {ZONES[zone]}: RM {price}. Until then, shoppers pay RM {today[zone][size]}.</li>)}
+          </ul>
+          <p style={{ fontSize: 15 }}>Your delivery page promises that nothing costs more before that day.</p>
+        </div>
+      )}
       <form onSubmit={save} className="admin-list">
         {PARCEL_SIZES.map((size) => {
           const items = alone(size);

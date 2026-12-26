@@ -4,14 +4,14 @@ import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { getMemberSession } from "@/app/actions/member-actions";
 import { Announcement } from "@/components/announcement";
 import { toFigure } from "@/lib/figures";
-import { deliveryPricesForPage } from "@/lib/settings";
+import { deliveryPricesNow } from "@/lib/settings";
 import { CheckoutClient } from "./checkout-client";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your cart | Vault 6 Studios", robots: HIDDEN };
 
 export default async function CheckoutPage() {
-  const [res, member, prices] = await Promise.all([fetchArtifacts(), getMemberSession(), deliveryPricesForPage()]);
+  const [res, member, prices] = await Promise.all([fetchArtifacts(), getMemberSession(), deliveryPricesNow()]);
   const initialMember = member
     ? {
         name: member.name ?? "",
