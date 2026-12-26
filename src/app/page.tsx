@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { GashaponMachine } from "@/components/gashapon-machine";
@@ -5,6 +6,7 @@ import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { gashaponLineup, toFigure } from "@/lib/figures";
 import { festivalOn } from "@/lib/festivals";
+import "./bts/bts.css";
 
 // The gashapon only holds ready-stock figures, so it is built on every visit
 export const dynamic = "force-dynamic";
@@ -67,11 +69,21 @@ const faqSchema = {
 
 export default async function Home() {
   const res = await fetchArtifacts();
+  const figures = (res.data ?? []).map(toFigure);
   return (
     <main className="shop">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
       <Header />
-      <GashaponMachine figures={gashaponLineup((res.data ?? []).map(toFigure))} festival={festivalOn(new Date())} />
+      <GashaponMachine figures={gashaponLineup(figures)} festival={festivalOn(new Date())} />
+      {figures.some((f) => f.bts && !f.sold) && (
+        <section className="bts bts-sign gutter">
+          <div>
+            <h2 className="display">New here: the BTS corner</h2>
+            <p>Official plushies, chibi figures and keychains.</p>
+          </div>
+          <Link prefetch={false} href="/bts" className="btn">Visit the BTS corner</Link>
+        </section>
+      )}
       <Footer />
     </main>
   );

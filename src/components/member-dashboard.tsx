@@ -489,7 +489,7 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
                                 {order.items.map(item => (
                                   <div key={item.id} className="flex justify-between items-center group/item">
                                     <div className="flex flex-col">
-                                       <span className="text-sm font-bold opacity-85">Figure</span>
+                                       <span className="text-sm font-bold opacity-85">Item</span>
                                        <span className="font-bold text-base group-hover/item:text-v6-accent transition-colors">{item.artifactName} <span className="opacity-85 ml-2">× {item.quantity}</span></span>
                                     </div>
                                     <span className="font-bold text-base">{fmt(item.price * item.quantity)}</span>

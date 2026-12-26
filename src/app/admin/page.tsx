@@ -113,7 +113,7 @@ export default function AdminPage() {
           <>
             <div className="admin-cols">
               <Count value={toSend} label={toSend === 1 ? "paid order to send" : "paid orders to send"} />
-              <Count value={stock.units} label={`figures in stock, across ${stock.listings} listings`} />
+              <Count value={stock.units} label={`items in stock, across ${stock.listings} listings`} />
               <Count value={`RM ${stock.value.toLocaleString("en-MY")}`} label="worth of stock" />
             </div>
             <nav aria-label="Admin" className="admin-row">

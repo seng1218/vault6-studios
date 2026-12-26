@@ -64,7 +64,7 @@ function OrderCard({ order: o, run, busy }: { order: Order; run: Run; busy: bool
         </div>
         <div>
           <p className="admin-label">Payment</p>
-          <p>Figures {money(o.subtotal)}</p>
+          <p>Items {money(o.subtotal)}</p>
           <p>Delivery {money(o.shipping)}</p>
           <p style={{ fontWeight: 700 }}>Total {money(o.total)}</p>
           <p>Transaction ID: {o.transactionId || "none"}</p>

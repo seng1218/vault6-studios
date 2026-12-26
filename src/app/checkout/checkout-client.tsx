@@ -7,7 +7,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { useCart, type CartItem } from "@/components/cart-provider";
 import { findRegion, MYR_TO_SGD, REGIONS, shippingFor } from "@/lib/pricing";
-import type { Figure } from "@/lib/figures";
+import { pageOf, type Figure } from "@/lib/figures";
 
 const REGION_NAMES: Record<string, string> = {
   "PENINSULAR MALAYSIA": "Peninsular Malaysia",
@@ -73,13 +73,15 @@ export function CheckoutClient({
   const one = totalItems === 1;
 
   const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
+  // Anime figures are "she" in this shop. BTS items are things.
+  const toys = cart.some((item) => listing(item)?.bts), it = one && toys ? "it" : one ? "her" : "them";
   const problem = (item: CartItem) => {
     if (figures.length === 0) return null; // the shop could not be read just now; the server checks again before payment
     const f = listing(item);
     if (!f) return "She’s no longer in the shop. Put her back to carry on.";
-    if (f.sold) return "She’s just been sold. Put her back to carry on.";
+    if (f.sold) return f.bts ? "It’s just been sold. Put it back to carry on." : "She’s just been sold. Put her back to carry on.";
     if (item.quantity > f.stock) return `We only have ${f.stock}.`;
-    if (f.price !== item.price) return "Her price has changed. Put her back and add her again.";
+    if (f.price !== item.price) return f.bts ? "The price has changed. Put it back and add it again." : "Her price has changed. Put her back and add her again.";
     return null;
   };
   const blocked = cart.some(problem);
@@ -146,8 +148,8 @@ export function CheckoutClient({
       <Header />
       <form onSubmit={pay} className="gutter fill" style={{ paddingTop: 30, paddingBottom: 64, display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "40px 64px" }}>
         <div style={{ flex: "1.3 1 330px", minWidth: 0 }}>
-          <h1 className="display big-title" style={{ marginBottom: 34 }}>{one ? "Taking her home" : "Taking them home"}</h1>
-          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: initialMember ? 8 : 18 }}>{one ? "Where should we send her?" : "Where should we send them?"}</h2>
+          <h1 className="display big-title" style={{ marginBottom: 34 }}>Taking {it} home</h1>
+          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: initialMember ? 8 : 18 }}>Where should we send {it}?</h2>
           {initialMember && <p style={{ marginBottom: 18, fontSize: 15, opacity: 0.85 }}>Filled in from your account — edit anything if it needs to go elsewhere.</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "18px 16px" }}>
             {FIELDS.map(({ key, label, type, autoComplete, flex }) => (
@@ -177,8 +179,8 @@ export function CheckoutClient({
           <div className="cart-shelf lit" aria-hidden="true">
             {shelf.slice(0, ON_SHELF).map((item, i) => {
               const f = item && listing(item);
-              const src = f && (f.box?.src ?? f.photos[0]);
-              return <div key={item?.id ?? `empty-${i}`}><div className="beam" />{src && <img src={src} alt="" />}</div>;
+              const src = f && (f.cut?.src ?? f.box?.src ?? f.photos[0]);
+              return <div key={item?.id ?? `empty-${i}`}><div className="beam" />{src && <img src={src} data-cut={Boolean(f.cut)} alt="" />}</div>;
             })}
           </div>
           <div className="shelf-edge" />
@@ -190,12 +192,12 @@ export function CheckoutClient({
                 return (
                   <li key={item.id} style={{ padding: "16px 0", borderBottom: "1px solid rgba(247,235,223,.22)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-                      <Link href={`/collection/${item.id}`} className="display" style={{ fontSize: 29, lineHeight: 1 }}>{f?.name ?? item.name}</Link>
+                      <Link href={f ? pageOf(f) : `/collection/${item.id}`} className="display" style={{ fontSize: 29, lineHeight: 1 }}>{f?.name ?? item.name}</Link>
                       <span className="price" style={{ fontSize: 29, lineHeight: 1, whiteSpace: "nowrap" }}>{money(parseFloat(item.price.replace(/[^0-9.]/g, "")) * item.quantity)}</span>
                     </div>
                     {f && <p style={{ fontSize: 16 }}>{f.series}{f.version && `, ${f.version}`}</p>}
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 16px" }}>
-                      <button type="button" className="text-link" style={{ minHeight: 44, cursor: "pointer", fontSize: 16 }} aria-label={`Put ${f?.name ?? item.name} back`} onClick={() => putBack(item)}>Put her back</button>
+                      <button type="button" className="text-link" style={{ minHeight: 44, cursor: "pointer", fontSize: 16 }} aria-label={`Put ${f?.name ?? item.name} back`} onClick={() => putBack(item)}>Put {f?.bts ? "it" : "her"} back</button>
                       {f && (f.stock > 1 || item.quantity > 1) && (
                         <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <button type="button" className="chip" aria-label="One fewer" disabled={item.quantity <= 1} onClick={() => updateQuantity(item.id, -1)}>−</button>
@@ -210,7 +212,7 @@ export function CheckoutClient({
               })}
             </ul>
             <dl style={{ marginTop: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
-              <dt>Figures</dt><dd style={{ textAlign: "right" }}>{money(totalPrice)}</dd>
+              <dt>{toys ? "Items" : "Figures"}</dt><dd style={{ textAlign: "right" }}>{money(totalPrice)}</dd>
               <dt>Delivery</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
               <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
               <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{money(total)}</dd>
@@ -227,7 +229,7 @@ export function CheckoutClient({
             )}
             {error && <p role="alert" style={{ marginBottom: 16, padding: "12px 16px", border: "1px solid var(--foreground)", borderRadius: 4, fontWeight: 700 }}>{error}</p>}
             <button type="submit" className="btn btn-big" style={{ width: "100%" }} disabled={paying || blocked}>{paying ? "Opening the payment page…" : `Pay ${money(total)}`}</button>
-            <p style={{ marginTop: 14, fontSize: 16 }}>We hold your {one ? "figure" : "figures"} for 30 minutes while you pay.</p>
+            <p style={{ marginTop: 14, fontSize: 16 }}>We hold your {toys ? "item" : "figure"}{!one && "s"} for 30 minutes while you pay.</p>
           </div>
         </aside>
       </form>

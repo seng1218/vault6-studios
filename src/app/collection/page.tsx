@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 
 export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const [res, { q }] = await Promise.all([fetchArtifacts(), searchParams]);
-  const figures = (res.data ?? []).map(toFigure);
+  const figures = (res.data ?? []).map(toFigure).filter((f) => !f.bts);
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",

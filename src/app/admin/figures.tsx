@@ -4,11 +4,13 @@ import React, { useRef, useState } from "react";
 import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type ArtifactForm, type fetchArtifacts } from "@/app/actions/artifact-actions";
 import { writeDetails } from "@/app/actions/describe-actions";
 import { joinPhotos, splitPhotos } from "@/lib/box";
+import { BTS_CONDITIONS, BTS_KINDS, btsKind, EVERYONE, heightOf, MEMBERS, type BtsKind } from "@/lib/bts";
 import { MAX_PHOTOS } from "@/lib/describe";
 import { saleNote, toFigure } from "@/lib/figures";
 import { joinNote, MAX_NOTE, splitNote } from "@/lib/note";
 import { linesOf, settledLine, usualPrices } from "@/lib/shop-admin";
 import { BoxTool, StandingBox } from "./box-tool";
+import { cutOut, ToyPreview } from "./cut-tool";
 import type { Loaded, Run } from "./page";
 
 type Row = Loaded<typeof fetchArtifacts>[number];
@@ -20,6 +22,7 @@ const EMPTY: Draft = {
   deploymentId: "V6-", name: "", series: "", category: "COLLECTIBLE", price: "RM ", status: "AVAILABLE", scale: "Non-scale", material: "PVC",
   highlights: "", imageUrls: "", condition: "MISB", manufacturer: "FuRyu", figureLine: "", inventory: 1, note: "",
 };
+const EMPTY_BTS: Draft = { ...EMPTY, category: "BTS PLUSHIE", scale: "", material: BTS_KINDS["BTS PLUSHIE"].material, condition: "New with tag", manufacturer: "" };
 const STATUSES = { AVAILABLE: "In stock", LIMITED: "In stock, limited", "PRE-ORDER": "Pre-order", "SOLD OUT": "Sold out" };
 const CONDITIONS = {
   MISB: "MISB: factory sealed", MIB: "MIB: mint in box", BIB: "BIB: opened, back in box", "Loose - Mint": "No box, like new", "Loose - Good": "No box, good",
@@ -56,7 +59,7 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
   const [editing, setEditing] = useState<Editing | null>(null);
   const [search, setSearch] = useState("");
   const words = search.trim().toLowerCase();
-  const shown = figures.filter((f) => `${f.deploymentId} ${f.name} ${f.series}`.toLowerCase().includes(words));
+  const shown = figures.filter((f) => `${f.deploymentId} ${f.name} ${f.series} ${btsKind(f.category) ? f.category : ""}`.toLowerCase().includes(words));
 
   const open = (next: Editing) => {
     setEditing(next);
@@ -76,7 +79,10 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
     <section className="admin-list">
       <div className="admin-row spread">
         <h2 className="display">Figures</h2>
-        <button type="button" className="btn" onClick={() => open({ id: null, form: { ...EMPTY, deploymentId: nextNumber } })}>Add a figure</button>
+        <div className="admin-row">
+          <button type="button" className="btn" onClick={() => open({ id: null, form: { ...EMPTY, deploymentId: nextNumber } })}>Add a figure</button>
+          <button type="button" className="btn-line" onClick={() => open({ id: null, form: { ...EMPTY_BTS, deploymentId: nextNumber } })}>Add BTS merch</button>
+        </div>
       </div>
       <label className="field" style={{ maxWidth: 420 }}>
         <span>Find a figure</span>
@@ -90,7 +96,7 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
               <Thumb url={photosOf(f.imageUrls)[0]} />
               <div style={{ minWidth: 0 }}>
                 <h3 className="display">{f.name}</h3>
-                <p>{f.deploymentId} · {f.series} · {f.price}</p>
+                <p>{[f.deploymentId, btsKind(f.category) && `BTS ${BTS_KINDS[btsKind(f.category)!].one.toLowerCase()}`, f.series, f.price].filter(Boolean).join(" · ")}</p>
               </div>
             </div>
             <span className="admin-tag">{f.status === "SOLD OUT" ? "Sold out" : `${STATUSES[f.status as keyof typeof STATUSES] ?? f.status}: ${f.inventory}`}</span>
@@ -123,6 +129,9 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const [wrote, setWrote] = useState("");
   /** The photo her box is being cut out of */
   const [cutting, setCutting] = useState<string | null>(null);
+  /** The photo a BTS item is being cut out of, and how that went */
+  const [snipping, setSnipping] = useState<string | null>(null);
+  const [snipped, setSnipped] = useState("");
   const [replaced, setReplaced] = useState<Pick<Draft, "highlights" | "note"> | null>(null);
   // The last short line the writer made. Any other one was typed by the shop.
   const drafted = useRef("");
@@ -132,20 +141,36 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const more = useRef<HTMLDetailsElement>(null);
   const { photos, box: ownBox } = splitPhotos(form.imageUrls);
   const shelfBox = toFigure({ id: id ?? "", ...form }).box;
-  const onShow = figures.map((f) => toFigure(f));
+  // BTS items have their own words, lists and prices
+  const bts = btsKind(form.category), her = bts ? "its" : "her";
+  const alike = figures.filter((f) => Boolean(btsKind(f.category)) === Boolean(bts));
+  const onShow = alike.map((f) => toFigure(f));
   const set = (change: Partial<Draft>) => {
     latest.current = { ...latest.current, ...change };
     setForm(latest.current);
   };
 
+  const snip = async (url: string) => {
+    setSnipping(url);
+    setSnipped("Cutting it out of the photo. This can take up to a minute the first time.");
+    try {
+      const cut = await cutOut(url);
+      set({ imageUrls: joinPhotos(photosOf(latest.current.imageUrls), cut) });
+      setSnipped("");
+    } catch (error) {
+      setSnipped(error instanceof Error ? error.message : "The cut-out could not be made. Please try again.");
+    }
+    setSnipping(null);
+  };
+
   const write = async (urls: string[], onlyNote = false) => {
-    const { name, series } = latest.current;
+    const { name, series, category } = latest.current;
     setWriting(true);
-    setWrote("Looking at her photos. This can take up to a minute, and you can fill in the rest meanwhile.");
+    setWrote(`Looking at ${her} photos. This can take up to a minute, and you can fill in the rest meanwhile.`);
     setReplaced(null);
     let result: Awaited<ReturnType<typeof writeDetails>>;
     try {
-      result = await writeDetails(name, series, await Promise.all(urls.slice(0, MAX_PHOTOS).map(shrink)));
+      result = await writeDetails(name, series, await Promise.all(urls.slice(0, MAX_PHOTOS).map(shrink)), Boolean(btsKind(category)));
     } catch {
       result = { error: "The details could not be written this time. Try again, or type them yourself." };
     }
@@ -157,7 +182,7 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
     set({ note: fresh, ...(!onlyNote && { highlights: result.details }) });
     if (fresh === result.note) drafted.current = fresh;
     setReplaced(highlights.trim() || note.trim() ? { highlights, note } : null);
-    setWrote("Written from her photos. Please read it before you save, as it can get small things wrong.");
+    setWrote(`Written from ${her} photos. Please read it before you save, as it can get small things wrong.`);
   };
 
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,13 +202,16 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
       const had = splitPhotos(latest.current.imageUrls);
       set({ imageUrls: joinPhotos([...had.photos, ...added], had.box) });
       return { success: true };
-    }, "Photos added. Save the figure to keep them.", false);
+    }, `Photos added. Save the ${bts ? "item" : "figure"} to keep them.`, false);
     input.value = "";
     setUploading(false);
     // Words the shop typed are never replaced without being asked. A copy starts with another figure's words.
     const { highlights, imageUrls } = latest.current;
     const untouched = !highlights.trim() || (copyOf !== undefined && highlights === start.highlights);
-    if (added.length > 0 && untouched) await write(photosOf(imageUrls));
+    await Promise.all([
+      added.length > 0 && bts && !splitPhotos(imageUrls).box && snip(added[0]),
+      added.length > 0 && untouched && write(photosOf(imageUrls)),
+    ]);
   };
 
   const save = async (e: React.FormEvent) => {
@@ -200,7 +228,8 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   };
 
   const text = (key: "deploymentId" | "name" | "series" | "price", label: string, more?: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <label className="field"><span>{label}</span><input required value={form[key]} onChange={(e) => set({ [key]: key === "deploymentId" ? e.target.value.toUpperCase() : e.target.value })} {...more} /></label>
+    <label className="field"><span>{label}</span><input required value={form[key]} onChange={(e) => set({ [key]: key === "deploymentId" ? e.target.value.toUpperCase() : e.target.value })}
+      onBlur={(e) => { if (key === "price" && /^\s*[\d,.]+\s*$/.test(e.target.value)) set({ price: `RM ${e.target.value.trim()}` }); }} {...more} /></label>
   );
   const pick = (key: "status" | "condition" | "scale" | "material" | "manufacturer" | "category", label: string, options: Record<string, string> | string[]) => {
     const all: [string, string][] = Array.isArray(options) ? options.map((o) => [o, o]) : Object.entries(options);
@@ -215,36 +244,76 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
 
   return (
     <form onSubmit={save} className="admin-list">
-      <h2 ref={top} className="display">{id ? `Edit ${start.name}` : copyOf ? `Copy of ${copyOf}` : "Add a figure"}</h2>
-      {copyOf && <p>Change the name, check the rest, and add her own photos. The details are then written again for her.</p>}
+      <h2 ref={top} className="display">{id ? `Edit ${start.name}` : copyOf ? `Copy of ${copyOf}` : bts ? "Add BTS merch" : "Add a figure"}</h2>
+      {copyOf && <p>Change the name, check the rest, and add {her} own photos. The details are then written again for {bts ? "it" : "her"}.</p>}
+      {bts && (
+        <div role="group" aria-label="What is it?" className="admin-row">
+          {(Object.keys(BTS_KINDS) as BtsKind[]).map((kind) => <button key={kind} type="button" className="chip" aria-pressed={bts === kind} onClick={() => set({ category: kind, material: BTS_KINDS[kind].material })}>{BTS_KINDS[kind].one}</button>)}
+        </div>
+      )}
       <div className="admin-cols">
-        {text("name", "Name")}
-        {text("series", "Series", { list: "series" })}
-        <datalist id="series">{[...new Set(figures.map((f) => f.series))].sort().map((s) => <option key={s} value={s} />)}</datalist>
+        {text("name", "Name", bts ? { placeholder: "For example Donut break" } : undefined)}
+        {bts ? (
+          <>
+            <label className="field"><span>Whose is it?</span>
+              <select required value={form.series} onChange={(e) => set({ series: e.target.value })}>
+                <option value="" disabled>Choose a name</option>
+                {[...new Set([...MEMBERS, EVERYONE, form.series])].filter(Boolean).map((m) => <option key={m}>{m}</option>)}
+              </select>
+            </label>
+            <label className="field"><span>How tall is it, in cm?</span>
+              <input type="number" required min={1} max={200} step={0.1} inputMode="decimal" value={heightOf(form.scale) ?? ""} onChange={(e) => set({ scale: e.target.value ? `${Math.round(e.target.valueAsNumber * 10) / 10} cm` : "" })} />
+            </label>
+            {pick("condition", "Condition", BTS_CONDITIONS)}
+          </>
+        ) : (
+          <>
+            {text("series", "Series", { list: "series" })}
+            <datalist id="series">{[...new Set(alike.map((f) => f.series))].sort().map((s) => <option key={s} value={s} />)}</datalist>
+          </>
+        )}
         <div className="admin-list" style={{ gap: 10 }}>
           {text("price", "Price", { pattern: "RM ?[0-9,]+(\\.[0-9]{1,2})?", title: "For example RM 98" })}
           <div className="admin-row">
-            {usualPrices(figures.map((f) => f.price)).map((price) => (
+            {usualPrices(alike.map((f) => f.price)).map((price) => (
               <button key={price} type="button" className="chip" aria-pressed={form.price === price} onClick={() => set({ price })}>{price}</button>
             ))}
           </div>
         </div>
-        {pick("manufacturer", "Maker", MAKERS)}
+        {!bts && pick("manufacturer", "Maker", MAKERS)}
       </div>
       <label className="field"><span>Add photos (the first one is the main photo)</span>
-        <input type="file" multiple accept="image/*" disabled={uploading || writing} onChange={upload} />
+        <input type="file" multiple accept="image/*" disabled={uploading || writing || snipping !== null} onChange={upload} />
       </label>
       {photos.length > 0 && (
         <div className="admin-row">
           {photos.map((url, i) => (
             <div key={url + i} style={{ display: "grid", gap: 6, justifyItems: "center" }}>
               <Thumb url={url} />
-              <button type="button" className="chip" aria-label={`Remove photo ${i + 1}`} disabled={cutting === url} onClick={() => set({ imageUrls: joinPhotos(photos.filter((_, n) => n !== i), ownBox) })}>Remove</button>
+              <button type="button" className="chip" aria-label={`Remove photo ${i + 1}`} disabled={cutting === url || snipping === url} onClick={() => set({ imageUrls: joinPhotos(photos.filter((_, n) => n !== i), ownBox) })}>Remove</button>
             </div>
           ))}
         </div>
       )}
-      {(photos.length > 0 || ownBox) && (
+      {bts && (photos.length > 0 || ownBox) && (
+        <div className="admin-card">
+          <h3 className="display">On your BTS page</h3>
+          <div className="admin-row" style={{ alignItems: "center", gap: 20 }}>
+            <ToyPreview kind={bts} cut={ownBox?.cut ? ownBox : null} photo={photos[0]} cm={heightOf(form.scale)} />
+            <div className="admin-list" style={{ gap: 12, flex: "1 1 240px" }}>
+              <p>{ownBox?.cut ? "This is how it looks on the shelf. If a part is missing or something extra is there, cut it out of another photo." : "Without a cut-out, your page shows the first photo in a white frame."}</p>
+              {photos.length > 1 && <p>Tap a photo to cut the item out of it:</p>}
+              <div className="admin-row">
+                {photos.length > 1 && photos.map((url, i) => <button key={url + i} type="button" className="box-pick" aria-label={`Cut it out of photo ${i + 1}`} aria-pressed={url === snipping} disabled={snipping !== null || uploading} onClick={() => snip(url)}><Thumb url={url} /></button>)}
+                {photos.length === 1 && <button type="button" className="btn-line" disabled={snipping !== null || uploading} onClick={() => snip(photos[0])}>{ownBox ? "Cut it out again" : "Cut it out of the photo"}</button>}
+                {ownBox && !snipping && <button type="button" className="btn-line" onClick={() => set({ imageUrls: joinPhotos(photos, null) })}>Remove the cut-out</button>}
+              </div>
+              <p role="status">{snipped}</p>
+            </div>
+          </div>
+        </div>
+      )}
+      {!bts && (photos.length > 0 || ownBox) && (
         <div className="admin-card">
           <h3 className="display">Her box on the shelf</h3>
           {cutting === null ? (
@@ -282,12 +351,12 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
         <label className="field"><span>Details, one per line</span>
           <textarea value={form.highlights} readOnly={writing} aria-describedby="wrote" placeholder={writing ? "" : "Add photos and this is written for you, or type it yourself."} onChange={(e) => set({ highlights: e.target.value })} />
         </label>
-        <label className="field"><span>Short line under her name</span>
-          <input value={form.note} maxLength={MAX_NOTE} readOnly={writing} placeholder="For example: The moustache stays on." aria-describedby="note-use" onChange={(e) => set({ note: e.target.value })} />
+        <label className="field"><span>Short line under {her} name</span>
+          <input value={form.note} maxLength={MAX_NOTE} readOnly={writing} placeholder={bts ? "For example: Not sharing. Don’t ask." : "For example: The moustache stays on."} aria-describedby="note-use" onChange={(e) => set({ note: e.target.value })} />
         </label>
-        <p id="note-use">Shoppers see it in handwriting, in the cabinet and on her page. Leave it empty if you don’t want one.</p>
+        <p id="note-use">Shoppers see it in handwriting, {bts ? "with plushies on the BTS page and on its own page" : "in the cabinet and on her page"}. Leave it empty if you don’t want one.</p>
         <div className="admin-row">
-          <button type="button" className="btn-line" disabled={writing || uploading || photos.length === 0} onClick={() => write(photos)}>{writing ? "Writing…" : form.highlights.trim() ? "Write it again from her photos" : "Write it from her photos"}</button>
+          <button type="button" className="btn-line" disabled={writing || uploading || photos.length === 0} onClick={() => write(photos)}>{writing ? "Writing…" : form.highlights.trim() ? `Write it again from ${her} photos` : `Write it from ${her} photos`}</button>
           {form.highlights.trim() && !writing && <button type="button" className="btn-line" disabled={uploading || photos.length === 0} onClick={() => write(photos, true)}>Write only the short line</button>}
           {replaced !== null && !writing && <button type="button" className="btn-line" onClick={() => { set(replaced); setReplaced(null); setWrote("The earlier words are back."); }}>Put the old words back</button>}
         </div>
@@ -305,26 +374,35 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
           <label className="field"><span>How many you have</span>
             <input type="number" min={0} step={1} required value={Number.isNaN(form.inventory) ? "" : form.inventory} onChange={(e) => set({ inventory: e.target.valueAsNumber })} />
           </label>
-          {pick("condition", "Condition", CONDITIONS)}
-          {pick("scale", "Scale", SCALES)}
-          {pick("material", "Material", MATERIALS)}
-          {pick("category", "Type", CATEGORIES)}
+          {bts ? (
+            <label className="field"><span>Maker, if the tag says</span>
+              <input value={form.manufacturer === "Unknown" ? "" : form.manufacturer} maxLength={60} list="makers" onChange={(e) => set({ manufacturer: e.target.value })} />
+              <datalist id="makers">{[...new Set(alike.map((f) => f.manufacturer))].filter((m) => m && m !== "Unknown").map((m) => <option key={m} value={m} />)}</datalist>
+            </label>
+          ) : (
+            <>
+              {pick("condition", "Condition", CONDITIONS)}
+              {pick("scale", "Scale", SCALES)}
+              {pick("material", "Material", MATERIALS)}
+              {pick("category", "Type", CATEGORIES)}
+            </>
+          )}
         </div>
         <div className="admin-list" style={{ gap: 10, marginTop: 18 }}>
-          <label className="field" style={{ maxWidth: 420 }}><span>Figure line, if the box has one</span>
-            <input value={form.figureLine} maxLength={40} list="lines" placeholder="For example Relax time" aria-describedby="line-use" onChange={(e) => set({ figureLine: e.target.value })} />
+          <label className="field" style={{ maxWidth: 420 }}><span>{bts ? "Collection, if the tag or box names one" : "Figure line, if the box has one"}</span>
+            <input value={form.figureLine} maxLength={40} list="lines" placeholder={bts ? "" : "For example Relax time"} aria-describedby="line-use" onChange={(e) => set({ figureLine: e.target.value })} />
           </label>
           <datalist id="lines">{linesOf(onShow).map((line) => <option key={line} value={line} />)}</datalist>
           <div className="admin-row">
-            {linesOf(onShow, form.manufacturer).map((line) => (
+            {linesOf(onShow, bts ? undefined : form.manufacturer).map((line) => (
               <button key={line} type="button" className="chip" aria-pressed={form.figureLine === line} onClick={() => set({ figureLine: form.figureLine === line ? "" : line })}>{line}</button>
             ))}
           </div>
-          <p id="line-use">Shoppers get a button for each line in your cabinet, and it shows on her page. Leave it empty if there isn’t one.</p>
+          <p id="line-use">{bts ? "It shows on the item’s own page." : "Shoppers get a button for each line in your cabinet, and it shows on her page."} Leave it empty if there isn’t one.</p>
         </div>
       </details>
       <div className="admin-row">
-        <button className="btn btn-big" disabled={busy || uploading || writing || cutting !== null}>{cutting !== null ? "Finish her box first" : uploading ? "Adding photos…" : writing ? "Writing the details…" : "Save figure"}</button>
+        <button className="btn btn-big" disabled={busy || uploading || writing || cutting !== null || snipping !== null}>{cutting !== null ? "Finish her box first" : snipping ? "Cutting it out…" : uploading ? "Adding photos…" : writing ? "Writing the details…" : bts ? "Save item" : "Save figure"}</button>
         <button type="button" className="btn-line" style={{ minHeight: 58 }} onClick={close}>Cancel</button>
       </div>
     </form>

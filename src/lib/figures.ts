@@ -8,6 +8,7 @@
  */
 
 import { splitPhotos, type Box } from "./box.ts";
+import { btsKind, heightOf, type BtsKind } from "./bts.ts";
 import { splitNote } from "./note.ts";
 
 type Tidied = [listed: string, shown: string];
@@ -29,7 +30,9 @@ export interface Listing {
   id: string;
   deploymentId: string;
   name: string;
+  /** The member, for BTS merchandise */
   series: string;
+  category: string;
   price: string;
   status: string;
   scale: string;
@@ -62,6 +65,11 @@ export interface Figure {
   scale: string;
   condition: string;
   highlights: string[];
+  /** Null for an anime figure. BTS merchandise is shown on its own page only. */
+  bts: BtsKind | null;
+  /** The toy cut out of its photo, and how tall it is */
+  cut: Box | null;
+  cm: number | null;
 }
 
 const BB = "BiCute Bunnies", BP = "BiCute Pure", BD = "BiCute Dark", NS = "Noodle Stopper", RT = "Relax time", GG = "Glitter & Glamours";
@@ -107,7 +115,7 @@ const SHELF: Record<string, ShelfEntry> = {
 /** Listing numbers that have a line and a box picture here, so a new figure never takes one over */
 export const SHELF_CODES = Object.keys(SHELF);
 
-const SOLD_NOTE = "She’s gone home with someone. We kept her light on.";
+const SOLD_NOTE = "She’s gone home with someone. We kept her light on.", BTS_SOLD_NOTE = "Found a home.";
 /** Pre-orders are not limited by the stock on hand. Matches the limit in lib/orders.ts. */
 const MAX_QUANTITY = 20;
 
@@ -127,6 +135,7 @@ export function toFigure(row: Listing): Figure {
   const preorder = row.status === "PRE-ORDER";
   const sold = row.status === "SOLD OUT" || (!preorder && row.inventory <= 0);
   const { photos, box } = splitPhotos(row.imageUrls);
+  const bts = btsKind(row.category);
   const renamed = Boolean(extra.name && extra.name[0] !== row.name.trim());
   return {
     id: row.id,
@@ -139,16 +148,22 @@ export function toFigure(row: Listing): Figure {
     sold,
     preorder,
     stock: sold ? 0 : Math.min(preorder ? MAX_QUANTITY : row.inventory, MAX_QUANTITY),
-    note: sold ? extra.soldNote ?? SOLD_NOTE : splitNote(row.highlights).note ?? extra.note ?? "",
-    box: box ?? (extra.box ? { src: `/boxes/${row.deploymentId}.webp`, w: extra.box[0], h: extra.box[1] } : null),
+    note: sold ? extra.soldNote ?? (bts ? BTS_SOLD_NOTE : SOLD_NOTE) : splitNote(row.highlights).note ?? extra.note ?? "",
+    box: bts ? null : box && !box.cut ? box : (extra.box ? { src: `/boxes/${row.deploymentId}.webp`, w: extra.box[0], h: extra.box[1] } : null),
     photos,
     maker: tidy(row.manufacturer, extra.maker),
     material: row.material,
     scale: row.scale,
     condition: row.condition,
     highlights: row.highlights.split("\n").map((h) => h.trim()).filter((h) => h && !/^\[.*\]$/.test(h)),
+    bts,
+    cut: bts && box?.cut ? box : null,
+    cm: bts && heightOf(row.scale),
   };
 }
+
+/** Where shoppers see it */
+export const pageOf = (f: Pick<Figure, "id" | "bts">) => `/${f.bts ? "bts" : "collection"}/${f.id}`;
 
 /** The line under her name while she is for sale, also when she has sold */
 export const saleNote = (row: Listing) => toFigure({ ...row, status: "AVAILABLE", inventory: 1 }).note;
@@ -168,14 +183,14 @@ const CLAW = ["V6-025", "V6-015", "V6-028", "V6-008", "V6-029", "V6-013", "V6-01
 
 /** Up to eight figures in stock for the claw machine. When one sells, another takes her place. */
 export function clawLineup(figures: Figure[]): Figure[] {
-  const ready = figures.filter((f) => f.box && f.box.w < f.box.h && !f.sold && !f.preorder && f.stock > 0);
+  const ready = figures.filter((f) => !f.bts && f.box && f.box.w < f.box.h && !f.sold && !f.preorder && f.stock > 0);
   const spare = ready.filter((f) => !CLAW.includes(f.code));
   return CLAW.map((code) => ready.find((f) => f.code === code) ?? spare.shift()).filter((f): f is Figure => Boolean(f));
 }
 
 /** Every ready-stock figure available for the gashapon. Never includes sold-out or pre-order items. */
 export function gashaponLineup(figures: Figure[]): Figure[] {
-  const ready = figures.filter((f) => !f.sold && !f.preorder && f.stock > 0);
+  const ready = figures.filter((f) => !f.bts && !f.sold && !f.preorder && f.stock > 0);
   const pictured = ready.filter((f) => Boolean(f.box || f.photos.length > 0));
   return pictured.length > 0 ? pictured : ready;
 }

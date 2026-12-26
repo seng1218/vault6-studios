@@ -30,7 +30,7 @@ function ReturnContent() {
   }, [isSuccess, clearCart]);
 
   const [title, message] = isSuccess
-    ? ["She’s coming home", "Thank you. Your payment went through. We’ll pack your order and send you the courier’s tracking number."]
+    ? ["Coming home soon", "Thank you. Your payment went through. We’ll pack your order and send you the courier’s tracking number."]
     : isPending
       ? ["Nearly there", "Your bank is still working on the payment. Please don’t pay again. We’ll confirm your order once it clears."]
       : ["That didn’t go through", "The payment wasn’t completed. Everyone is still in your cart if you’d like to try again."];
@@ -41,7 +41,7 @@ function ReturnContent() {
       <div className="gutter fill" style={{ paddingTop: 30, paddingBottom: 70 }}>
         <h1 className="display big-title">{title}</h1>
         <p role="status" style={{ margin: "20px 0", maxWidth: "34em", fontSize: 19 }}>{message}</p>
-        {festival && <p className="note" style={{ fontSize: 21 }}>{festival.hello} She’ll be packed by hand.</p>}
+        {festival && <p className="note" style={{ fontSize: 21 }}>{festival.hello} We’ll pack your order by hand.</p>}
         {orderId && (
           <dl className="facts" style={{ maxWidth: 640, margin: "34px 0" }}>
             <div><dt>Order number</dt><dd className="display">{orderId}</dd></div>

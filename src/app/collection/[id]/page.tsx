@@ -1,8 +1,8 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { fetchArtifactById } from "@/app/actions/artifact-actions";
 import { isWatching } from "@/app/actions/member-actions";
-import { toFigure } from "@/lib/figures";
+import { pageOf, toFigure } from "@/lib/figures";
 import { figureDescription, figureSchema, figureTitle, HIDDEN, jsonLd, pageMetadata } from "@/lib/seo";
 import ArtifactClient from "./artifact-client";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const figure = toFigure(res.data);
   return pageMetadata({
-    path: `/collection/${figure.id}`,
+    path: pageOf(figure),
     title: figureTitle(figure),
     description: figureDescription(figure),
     image: figure.photos[0],
@@ -41,6 +41,7 @@ export default async function ProductPage({ params }: Props) {
   }
 
   const figure = toFigure(res.data);
+  if (figure.bts) redirect(pageOf(figure));
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(figureSchema(figure))} />

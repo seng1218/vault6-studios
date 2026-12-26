@@ -1,13 +1,14 @@
 // The flat picture of a box front that stands on the shelf. The admin page makes it from a photo.
 // Its address is kept as one more line with the figure's photos, ending in its size: /api/images/1.webp#box=500x1068
+// BTS merchandise has a cut-out of the toy instead, kept the same way: /api/images/2.webp#cut=562x802
 
-export interface Box { src: string; w: number; h: number }
+export interface Box { src: string; w: number; h: number; /** A toy cut out of its photo, not a box front */ cut?: true }
 /** Top left, top right, bottom right, bottom left */
 export type Corners = [Point, Point, Point, Point];
 export interface Point { x: number; y: number }
 
 const LONG_SIDE = 1068;
-const BOX_LINE = /^(\S+)#box=([1-9]\d{1,3})x([1-9]\d{1,3})$/;
+const BOX_LINE = /^(\S+)#(box|cut)=([1-9]\d{1,3})x([1-9]\d{1,3})$/;
 
 /** Splits a listing's photo lines into the photos shoppers flick through and the box, if there is one */
 export function splitPhotos(imageUrls: string): { photos: string[]; box: Box | null } {
@@ -15,7 +16,7 @@ export function splitPhotos(imageUrls: string): { photos: string[]; box: Box | n
   let box: Box | null = null;
   for (const line of imageUrls.split("\n").map((u) => u.trim()).filter(Boolean)) {
     const found = BOX_LINE.exec(line);
-    if (found) box = { src: found[1], w: Number(found[2]), h: Number(found[3]) };
+    if (found) box = { src: found[1], w: Number(found[3]), h: Number(found[4]), ...(found[2] === "cut" && { cut: true as const }) };
     else photos.push(line);
   }
   return { photos, box };
@@ -23,7 +24,7 @@ export function splitPhotos(imageUrls: string): { photos: string[]; box: Box | n
 
 /** The box goes last, so the first line is still the main photo */
 export function joinPhotos(photos: string[], box: Box | null): string {
-  return [...photos, ...(box ? [`${box.src}#box=${box.w}x${box.h}`] : [])].join("\n");
+  return [...photos, ...(box ? [`${box.src}#${box.cut ? "cut" : "box"}=${box.w}x${box.h}`] : [])].join("\n");
 }
 
 /** How big the flat picture will be. Null when the corners do not outline a box front. */

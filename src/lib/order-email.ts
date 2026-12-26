@@ -18,7 +18,7 @@ export interface PaidOrder {
   shipping: number;
   total: number;
   state: string;
-  items: { artifactName: string; price: number; quantity: number; preorder: boolean; /** Still in stock after this order */ left: number }[];
+  items: { artifactName: string; price: number; quantity: number; preorder: boolean; /** Still in stock after this order */ left: number; /** BTS merchandise, not a figure */ toy?: boolean }[];
 }
 
 const rm = (n: number) => `RM ${n.toFixed(2).replace(/\.00$/, "")}`;
@@ -33,12 +33,13 @@ export function orderEmail(order: PaidOrder, paidAt: Date) {
   const stocked = items.filter((i) => !i.preorder);
   // Pre-orders are not limited by stock, so they need no change there
   const [only] = stocked;
+  const toys = items.some((i) => i.toy), her = toys ? "it" : "her";
   const shopee = stocked.length === 0 ? ""
     : stocked.length > 1 ? "If any of these are on Shopee too, update their stock there now."
-    : `If ${items.length > 1 ? `${only.artifactName} is` : "she’s"} on Shopee too, ${only.left > 0 ? `change her stock there to ${only.left}` : "take her down there"} now.`;
+    : `If ${items.length > 1 ? `${only.artifactName} is` : toys ? "it’s" : "she’s"} on Shopee too, ${only.left > 0 ? `change ${only.toy ? "its" : "her"} stock there to ${only.left}` : `take ${only.toy ? "it" : "her"} down there`} now.`;
   const todo = [
     shopee,
-    stocked.length > 0 ? `Post ${items.some((i) => i.preorder) ? "the in-stock figures" : count === 1 ? "her" : "them"} by ${due}.` : "",
+    stocked.length > 0 ? `Post ${items.some((i) => i.preorder) ? `the in-stock ${toys ? "items" : "figures"}` : count === 1 ? her : "them"} by ${due}.` : "",
     items.some((i) => i.preorder) ? "There’s a pre-order here. Message the buyer the date you expect to post it." : "",
   ].filter(Boolean);
   const place = PLACES[order.state] ?? order.state;

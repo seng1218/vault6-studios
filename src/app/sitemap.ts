@@ -1,5 +1,7 @@
 import { MetadataRoute } from "next";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
+import { btsKind } from "@/lib/bts";
+import { pageOf } from "@/lib/figures";
 import { getAllPosts } from "@/lib/blog";
 
 const BASE = "https://www.vault6studios.com";
@@ -14,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: MetadataRoute.Sitemap = [
     { url: BASE,                                          lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
     { url: `${BASE}/collection`,                          lastModified: now, changeFrequency: "daily",   priority: 0.9 },
+    { url: `${BASE}/bts`,                                 lastModified: now, changeFrequency: "daily",   priority: 0.9 },
     { url: `${BASE}/kits`,                                lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/join`,                                lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/tracking`,                            lastModified: now, changeFrequency: "monthly", priority: 0.5 },
@@ -46,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const res = await fetchArtifacts();
     if (res.success && res.data) {
       const artifactRoutes = res.data.map((artifact) => ({
-        url: `${BASE}/collection/${artifact.id}`,
+        url: BASE + pageOf({ id: artifact.id, bts: btsKind(artifact.category) }),
         lastModified: artifact.updatedAt || artifact.createdAt || now,
         changeFrequency: "weekly" as const,
         priority: 0.8,

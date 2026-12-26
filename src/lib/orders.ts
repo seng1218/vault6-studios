@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
 import { orderEmail, type PaidOrder } from "@/lib/order-email";
 import { findRegion, parsePrice, shippingFor, type Region } from "@/lib/pricing";
+import { btsKind } from "@/lib/bts";
 
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
 export const PAYMENT_WINDOW_MINUTES = 31;
@@ -196,11 +197,11 @@ async function tellShop(order: SavedOrder) {
     const db = await getPrisma();
     const figures = await db.artifact.findMany({
       where: { deploymentId: { in: order.items.map((i) => i.artifactId) } },
-      select: { deploymentId: true, status: true, inventory: true },
+      select: { deploymentId: true, status: true, inventory: true, category: true },
     });
     const items = order.items.map((i) => {
       const figure = figures.find((f) => f.deploymentId === i.artifactId);
-      return { ...i, preorder: figure?.status === "PRE-ORDER", left: figure?.inventory ?? 0 };
+      return { ...i, preorder: figure?.status === "PRE-ORDER", left: figure?.inventory ?? 0, toy: Boolean(figure && btsKind(figure.category)) };
     });
     const message = { from: { email: "orders@vault6studios.com", name: "Vault 6 orders" }, to, ...orderEmail({ ...order, items }, new Date()) };
     try {

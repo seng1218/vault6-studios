@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { checkAdminAuth } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { HOLD_MINUTES } from "@/lib/orders";
+import { btsKind } from "@/lib/bts";
 
 type ArtifactText = "deploymentId" | "name" | "series" | "category" | "price" | "status" | "scale" | "material" | "highlights" | "imageUrls" | "condition" | "manufacturer" | "figureLine";
 export type ArtifactForm = Record<ArtifactText, string> & { inventory: number };
@@ -112,12 +113,12 @@ export async function soldOnShopee(id: string): Promise<{ success: boolean; erro
       where: { id, status: { in: ["AVAILABLE", "LIMITED"] }, inventory: { gt: 0 } },
       data: { inventory: { decrement: 1 } },
     });
-    if (count === 0) return { success: false, error: "She’s already sold out on your website, so nothing was changed. If she just sold there too, you may need to refund one buyer." };
+    if (count === 0) return { success: false, error: "It’s already sold out on your website, so nothing was changed. If it just sold there too, you may need to refund one buyer." };
     await db.artifact.updateMany({ where: { id, status: { in: ["AVAILABLE", "LIMITED"] }, inventory: { lte: 0 } }, data: { status: "SOLD OUT" } });
 
     const figure = await db.artifact.findUnique({ where: { id } });
     if (!figure) return { success: true };
-    const left = figure.inventory;
+    const left = figure.inventory, bts = btsKind(figure.category);
     const paying = await db.orderItem.aggregate({
       _sum: { quantity: true },
       where: { artifactId: figure.deploymentId, order: { status: "PENDING", createdAt: { gte: new Date(Date.now() - HOLD_MINUTES * 60_000) } } },
@@ -126,8 +127,8 @@ export async function soldOnShopee(id: string): Promise<{ success: boolean; erro
     try { revalidatePath("/collection"); revalidatePath("/admin"); } catch {}
     return {
       success: true,
-      note: `${figure.name}: one sold on Shopee. ${left > 0 ? `${left} left on your website.` : "She now shows as sold out on your website."}`
-        + (clash ? ` Careful: someone started paying for her on your website in the last ${HOLD_MINUTES} minutes. If that payment goes through, you’ll need to refund one buyer.` : ""),
+      note: `${figure.name}: one sold on Shopee. ${left > 0 ? `${left} left on your website.` : `${bts ? "It" : "She"} now shows as sold out on your website.`}`
+        + (clash ? ` Careful: someone started paying for ${bts ? "it" : "her"} on your website in the last ${HOLD_MINUTES} minutes. If that payment goes through, you’ll need to refund one buyer.` : ""),
     };
   } catch (error) {
     console.error("Database Error:", error);

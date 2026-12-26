@@ -26,6 +26,22 @@ The shelf note is the shopkeeper's dry, friendly joke about her, 3 to 12 words, 
 - Examples for other figures, never to be reused: "The moustache stays on." "On her third job today and still smiling." "The train leaves on time. So does she." "Fast with a sword. Faster with a sandwich." "She is not impressed yet. Keep trying."
 Reply with the 3 lines and the NOTE line only: no numbers, bullets, quotes or headings.`;
 
+// BTS merchandise shows real people, so the writer is not told who it is and keeps to the toy
+const TOY_RULES = `You write the details for a toy in a small Malaysian shop. It is an official plushie, chibi figure or keychain. You get photos of it.
+Write exactly 3 lines, then a shelf note. Each of the 3 lines is one short, plain sentence of 6 to 14 words about something you can clearly see:
+1. the clothes on the toy, with their colours
+2. how it sits or stands, and anything it holds
+3. the biggest thing not mentioned yet, such as the hair colour, stitched eyes, a hat, soft fabric, or a key ring
+Rules for the 3 lines:
+- It is a toy. Call it "it", never he or she. Never name or guess a person, group or character, and never comment on looks, skin or body.
+- Only say what the photos clearly show. Leave out anything small or hard to make out. Never guess.
+- Do not mention size, maker, price, condition, rarity, tags, the wall or the table.
+- Simple English. No sales words such as adorable, stunning, premium, perfect or must-have.
+The shelf note is the shopkeeper's dry, friendly joke about the toy, 3 to 12 words, on a line that starts with NOTE:
+- Base it only on what the toy is doing, wearing or holding. Kind and safe for all ages. Nothing about any real person, love or looks, no puns, no exclamation marks.
+- Examples for other toys, never to be reused: "Not sharing. Don't ask." "Will sit on your work and not move." "Needs its own seat in the car." "Small. Takes up the whole desk."
+Reply with the 3 lines and the NOTE line only: no numbers, bullets, quotes or headings.`;
+
 export interface Writer {
   run(model: string, input: object): Promise<unknown>;
 }
@@ -51,14 +67,14 @@ export function usablePhotos(photos: unknown): photos is string[] {
     && photos.every((p) => typeof p === "string" && p.length <= MAX_PHOTO && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p));
 }
 
-export async function describeFigure(ai: Writer, name: string, series: string, photos: string[]): Promise<Written> {
-  const about = `Name: ${name.trim().slice(0, 120) || "not given"}\nSeries: ${series.trim().slice(0, 120) || "not given"}`;
+export async function describeFigure(ai: Writer, name: string, series: string, photos: string[], toy = false): Promise<Written> {
+  const about = toy ? "Describe this toy." : `Name: ${name.trim().slice(0, 120) || "not given"}\nSeries: ${series.trim().slice(0, 120) || "not given"}`;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const answer = (await Promise.race([
       ai.run(MODEL, {
         messages: [
-          { role: "system", content: RULES },
+          { role: "system", content: toy ? TOY_RULES : RULES },
           { role: "user", content: [{ type: "text", text: about }, ...photos.map((url) => ({ type: "image_url", image_url: { url } }))] },
         ],
         max_tokens: 2000, temperature: 0.2, reasoning_effort: "low",

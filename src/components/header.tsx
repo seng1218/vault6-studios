@@ -17,6 +17,7 @@ export function Header() {
   const links = [
     { name: "Home", href: "/" },
     { name: "Cabinet", href: "/collection" },
+    { name: "BTS", href: "/bts" },
     { name: "Delivery", href: "/shipping" },
     isMember ? { name: "My vault", href: "/member" } : { name: "Log in", href: "/login" },
     { name: totalItems > 0 ? `Cart (${totalItems})` : "Cart", href: "/checkout" },
@@ -27,7 +28,7 @@ export function Header() {
       <Link prefetch={false} href="/" className="display">Vault 6 Studios</Link>
       <nav aria-label="Main" className="site-nav">
         {links.map(({ name, href }) => (
-          <Link prefetch={false} key={href} href={href} aria-current={path === href ? "page" : undefined} data-added={href === "/checkout" && justAdded}>{name}</Link>
+          <Link prefetch={false} key={href} href={href} aria-current={path === href ? "page" : href === "/bts" && path.startsWith("/bts/") ? "true" : undefined} data-added={href === "/checkout" && justAdded}>{name}</Link>
         ))}
       </nav>
     </header>
