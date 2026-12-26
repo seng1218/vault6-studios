@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- the shop's own photos */
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -70,19 +71,22 @@ const faqSchema = {
 export default async function Home() {
   const res = await fetchArtifacts();
   const figures = (res.data ?? []).map(toFigure);
+  // The newest BTS item in stock stands beside the sign, best with its cut-out
+  const toys = figures.filter((f) => f.bts && !f.sold), newest = toys.find((f) => f.cut) ?? toys[0];
   return (
     <main className="shop">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
       <Header />
       <GashaponMachine figures={gashaponLineup(figures)} festival={festivalOn(new Date())} />
-      {figures.some((f) => f.bts && !f.sold) && (
-        <section className="bts bts-sign gutter">
-          <div>
-            <h2 className="display">New here: the BTS corner</h2>
-            <p>Official plushies, chibi figures and keychains.</p>
-          </div>
-          <Link prefetch={false} href="/bts" className="btn">Visit the BTS corner</Link>
-        </section>
+      {newest && (
+        <Link prefetch={false} href="/bts" className="bts-sign gutter">
+          {newest.cut && <img src={newest.cut.src} alt="" width={newest.cut.w} height={newest.cut.h} loading="lazy" />}
+          <span className="bts-sign-text">
+            <span className="note">There’s a BTS corner now.</span>
+            <span>Plushies, chibi figures and keychains</span>
+          </span>
+          <span className="text-link">Have a look</span>
+        </Link>
       )}
       <Footer />
     </main>
