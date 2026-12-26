@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { isShowing, readAnnouncement, type Announcement as Saved } from "@/lib/announcement";
-import { getPrisma } from "@/lib/prisma";
+import { readSetting } from "@/lib/settings";
 import { AnnouncementLine } from "./announcement-line";
 
 /** The shop's announcement, above the menu. Nothing when there is none, or when it cannot be read. */
 export async function Announcement({ bts = false }: { bts?: boolean }) {
   let saved: Saved | null = null;
   try {
-    const db = await getPrisma();
-    saved = readAnnouncement((await db.siteSetting.findUnique({ where: { key: "announcement" } }))?.value);
+    saved = readAnnouncement(await readSetting("announcement"));
   } catch (error) {
     console.error("Announcement:", error);
   }

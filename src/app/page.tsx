@@ -1,5 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- the shop's own photos */
-import Link from "next/link";
+import { BtsSignLine } from "@/components/bts-sign";
 import { Announcement } from "@/components/announcement";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -7,6 +6,8 @@ import { GashaponMachine } from "@/components/gashapon-machine";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { gashaponLineup, toFigure } from "@/lib/figures";
+import { readSign, signPicture } from "@/lib/bts-sign";
+import { readSetting } from "@/lib/settings";
 import { festivalOn } from "@/lib/festivals";
 import "./bts/bts.css";
 
@@ -70,10 +71,9 @@ const faqSchema = {
 };
 
 export default async function Home() {
-  const res = await fetchArtifacts();
+  const [res, saved] = await Promise.all([fetchArtifacts(), readSetting("bts-sign").catch(() => undefined)]);
   const figures = (res.data ?? []).map(toFigure);
-  // The newest BTS item in stock stands beside the sign, best with its cut-out
-  const toys = figures.filter((f) => f.bts && !f.sold), newest = toys.find((f) => f.cut) ?? toys[0];
+  const sign = readSign(saved);
   return (
     <>
       <Announcement />
@@ -81,16 +81,7 @@ export default async function Home() {
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema)} />
         <Header />
         <GashaponMachine figures={gashaponLineup(figures)} festival={festivalOn(new Date())} />
-        {newest && (
-          <Link prefetch={false} href="/bts" className="bts-sign gutter">
-            {newest.cut && <img src={newest.cut.src} alt="" width={newest.cut.w} height={newest.cut.h} loading="lazy" />}
-            <span className="bts-sign-text">
-              <span className="note">There’s a BTS corner now.</span>
-              <span>Plushies, chibi figures and keychains</span>
-            </span>
-            <span className="text-link">Have a look</span>
-          </Link>
-        )}
+        {!sign.hidden && figures.some((f) => f.bts && !f.sold) && <BtsSignLine sign={sign} picture={signPicture(sign, figures)} />}
         <Footer />
       </main>
     </>
