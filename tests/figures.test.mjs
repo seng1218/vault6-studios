@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
-import { clawLineup, gashaponLineup, searchFigures, toFigure } from "../src/lib/figures.ts";
+import { clawLineup, gashaponLineup, saleNote, searchFigures, toFigure } from "../src/lib/figures.ts";
+import { joinNote, splitNote } from "../src/lib/note.ts";
 
 const row = (over = {}) => ({
   id: "id-" + (over.deploymentId ?? "V6-029"), deploymentId: "V6-029", name: "Maomao", series: "ORIGINS", price: "RM 98",
@@ -88,4 +89,22 @@ test("a box made in the admin page stands on the shelf and is not one of her pho
   assert.deepEqual(f.box, { src: "/api/images/2.webp", w: 500, h: 1068 });
   assert.deepEqual(f.photos, ["/api/images/1.jpg"]);
   assert.equal(toFigure(row({ imageUrls: "/api/images/2.webp#box=500x1068" })).box.src, "/api/images/2.webp"); // wins over the drawn one
+});
+
+test("a short line typed in the admin page shows under her name, and never among her details", () => {
+  const lum = (highlights, over) => toFigure(row({ deploymentId: "V6-900", highlights, ...over }));
+  const saved = joinNote("Pink top.\nTeal hair.\n", " The ears  stay on. ");
+  assert.equal(saved, "Pink top.\nTeal hair.\n[note: The ears stay on.]");
+  assert.equal(lum(saved).note, "The ears stay on.");
+  assert.deepEqual(lum(saved).highlights, ["Pink top.", "Teal hair."]);
+  assert.match(lum(saved, { inventory: 0 }).note, /gone home/);
+  assert.equal(saleNote(row({ deploymentId: "V6-900", highlights: saved, status: "SOLD OUT", inventory: 0 })), "The ears stay on.");
+  assert.deepEqual(splitNote(saved), { details: "Pink top.\nTeal hair.", note: "The ears stay on." });
+  assert.equal(joinNote("[Product Highlights]\r\nPink top.", null), "[Product Highlights]\r\nPink top.");
+});
+
+test("the shop can change or remove the line of an older figure", () => {
+  assert.equal(toFigure(row()).note, "Would rather be in the medicine room than at this party.");
+  assert.equal(toFigure(row({ highlights: joinNote("", "Busy.") })).note, "Busy.");
+  assert.equal(toFigure(row({ highlights: joinNote("", "") })).note, "");
 });

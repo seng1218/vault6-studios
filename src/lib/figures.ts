@@ -8,6 +8,7 @@
  */
 
 import { splitPhotos, type Box } from "./box.ts";
+import { splitNote } from "./note.ts";
 
 type Tidied = [listed: string, shown: string];
 
@@ -138,7 +139,7 @@ export function toFigure(row: Listing): Figure {
     sold,
     preorder,
     stock: sold ? 0 : Math.min(preorder ? MAX_QUANTITY : row.inventory, MAX_QUANTITY),
-    note: sold ? extra.soldNote ?? SOLD_NOTE : extra.note ?? "",
+    note: sold ? extra.soldNote ?? SOLD_NOTE : splitNote(row.highlights).note ?? extra.note ?? "",
     box: box ?? (extra.box ? { src: `/boxes/${row.deploymentId}.webp`, w: extra.box[0], h: extra.box[1] } : null),
     photos,
     maker: tidy(row.manufacturer, extra.maker),
@@ -148,6 +149,9 @@ export function toFigure(row: Listing): Figure {
     highlights: row.highlights.split("\n").map((h) => h.trim()).filter((h) => h && !/^\[.*\]$/.test(h)),
   };
 }
+
+/** The line under her name while she is for sale, also when she has sold */
+export const saleNote = (row: Listing) => toFigure({ ...row, status: "AVAILABLE", inventory: 1 }).note;
 
 /** Height in pixels on a shelf. Taller, narrower boxes stand taller, as they really do. */
 export function shelfHeight(box: { w: number; h: number }): number {

@@ -5,16 +5,20 @@ import { createArtifact, deleteArtifact, soldOnShopee, updateArtifact, type Arti
 import { writeDetails } from "@/app/actions/describe-actions";
 import { joinPhotos, splitPhotos } from "@/lib/box";
 import { MAX_PHOTOS } from "@/lib/describe";
-import { toFigure } from "@/lib/figures";
+import { saleNote, toFigure } from "@/lib/figures";
+import { joinNote, MAX_NOTE, splitNote } from "@/lib/note";
 import { linesOf, settledLine, usualPrices } from "@/lib/shop-admin";
 import { BoxTool, StandingBox } from "./box-tool";
 import type { Loaded, Run } from "./page";
 
 type Row = Loaded<typeof fetchArtifacts>[number];
 
-const EMPTY: ArtifactForm = {
+/** The short line is saved with the details, and typed in its own box */
+type Draft = ArtifactForm & { note: string };
+
+const EMPTY: Draft = {
   deploymentId: "V6-", name: "", series: "", category: "COLLECTIBLE", price: "RM ", status: "AVAILABLE", scale: "Non-scale", material: "PVC",
-  highlights: "", imageUrls: "", condition: "MISB", manufacturer: "FuRyu", figureLine: "", inventory: 1,
+  highlights: "", imageUrls: "", condition: "MISB", manufacturer: "FuRyu", figureLine: "", inventory: 1, note: "",
 };
 const STATUSES = { AVAILABLE: "In stock", LIMITED: "In stock, limited", "PRE-ORDER": "Pre-order", "SOLD OUT": "Sold out" };
 const CONDITIONS = {
@@ -46,7 +50,7 @@ async function shrink(url: string): Promise<string> {
 }
 
 /** What the form shows: an existing figure, a blank one, or a copy of another */
-interface Editing { id: string | null; form: ArtifactForm; copyOf?: string }
+interface Editing { id: string | null; form: Draft; copyOf?: string }
 
 export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; nextNumber: string; run: Run; busy: boolean }) {
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -58,12 +62,12 @@ export function Figures({ figures, nextNumber, run, busy }: { figures: Row[]; ne
     setEditing(next);
     window.scrollTo({ top: 0 });
   };
-  // Older figures have their line in lib/figures.ts, so the form shows what shoppers see
-  const formOf = (f: Row) => ({ ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, f[k as keyof ArtifactForm]])), figureLine: toFigure(f).line }) as ArtifactForm;
+  // Older figures have their line and note in lib/figures.ts, so the form shows what shoppers see
+  const formOf = (f: Row) => ({ ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, f[k as keyof ArtifactForm]])), figureLine: toFigure(f).line, highlights: splitNote(f.highlights).details, note: saleNote(f) }) as Draft;
   // A copy is one new figure, whatever became of the first one
   const copy = (f: Row) => open({
     id: null, copyOf: f.name,
-    form: { ...formOf(f), deploymentId: nextNumber, imageUrls: "", inventory: 1, status: f.status === "PRE-ORDER" ? f.status : "AVAILABLE" },
+    form: { ...formOf(f), deploymentId: nextNumber, imageUrls: "", note: "", inventory: 1, status: f.status === "PRE-ORDER" ? f.status : "AVAILABLE" },
   });
 
   if (editing) return <FigureForm {...editing} figures={figures} run={run} busy={busy} close={() => setEditing(null)} />;
@@ -119,7 +123,9 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const [wrote, setWrote] = useState("");
   /** The photo her box is being cut out of */
   const [cutting, setCutting] = useState<string | null>(null);
-  const [replaced, setReplaced] = useState<string | null>(null);
+  const [replaced, setReplaced] = useState<Pick<Draft, "highlights" | "note"> | null>(null);
+  // The last short line the writer made. Any other one was typed by the shop.
+  const drafted = useRef("");
   // What the form says now, for steps that finish later
   const latest = useRef(start);
   const top = useRef<HTMLHeadingElement>(null);
@@ -127,13 +133,13 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
   const { photos, box: ownBox } = splitPhotos(form.imageUrls);
   const shelfBox = toFigure({ id: id ?? "", ...form }).box;
   const onShow = figures.map((f) => toFigure(f));
-  const set = (change: Partial<ArtifactForm>) => {
+  const set = (change: Partial<Draft>) => {
     latest.current = { ...latest.current, ...change };
     setForm(latest.current);
   };
 
-  const write = async (urls: string[]) => {
-    const { name, series, highlights: old } = latest.current;
+  const write = async (urls: string[], onlyNote = false) => {
+    const { name, series } = latest.current;
     setWriting(true);
     setWrote("Looking at her photos. This can take up to a minute, and you can fill in the rest meanwhile.");
     setReplaced(null);
@@ -145,8 +151,12 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
     }
     setWriting(false);
     if (!result.details) return setWrote(result.error ?? "");
-    set({ highlights: result.details });
-    setReplaced(old.trim() ? old : null);
+    const { highlights, note } = latest.current;
+    const fresh = result.note && (onlyNote || !note.trim() || note === drafted.current) ? result.note : note;
+    if (onlyNote && !result.note) return setWrote("The short line could not be written this time. Try again, or type it yourself.");
+    set({ note: fresh, ...(!onlyNote && { highlights: result.details }) });
+    if (fresh === result.note) drafted.current = fresh;
+    setReplaced(highlights.trim() || note.trim() ? { highlights, note } : null);
     setWrote("Written from her photos. Please read it before you save, as it can get small things wrong.");
   };
 
@@ -178,7 +188,10 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const ready = { ...form, figureLine: settledLine(form.figureLine, linesOf(onShow)) };
+    const { note, ...rest } = form;
+    // A line the shop did not change stays where it is
+    const kept = note.trim() === saleNote({ id: id ?? "", ...rest });
+    const ready = { ...rest, highlights: joinNote(rest.highlights, kept ? null : note), figureLine: settledLine(form.figureLine, linesOf(onShow)) };
     if (await run(() => (id ? updateArtifact(id, ready) : createArtifact(ready)), `${form.name} saved.`)) close();
     else {
       if (more.current) more.current.open = true; // the listing number may be the problem
@@ -269,9 +282,14 @@ function FigureForm({ id, form: start, copyOf, figures, run, busy, close }: Form
         <label className="field"><span>Details, one per line</span>
           <textarea value={form.highlights} readOnly={writing} aria-describedby="wrote" placeholder={writing ? "" : "Add photos and this is written for you, or type it yourself."} onChange={(e) => set({ highlights: e.target.value })} />
         </label>
+        <label className="field"><span>Short line under her name</span>
+          <input value={form.note} maxLength={MAX_NOTE} readOnly={writing} placeholder="For example: The moustache stays on." aria-describedby="note-use" onChange={(e) => set({ note: e.target.value })} />
+        </label>
+        <p id="note-use">Shoppers see it in handwriting, in the cabinet and on her page. Leave it empty if you don’t want one.</p>
         <div className="admin-row">
           <button type="button" className="btn-line" disabled={writing || uploading || photos.length === 0} onClick={() => write(photos)}>{writing ? "Writing…" : form.highlights.trim() ? "Write it again from her photos" : "Write it from her photos"}</button>
-          {replaced !== null && !writing && <button type="button" className="btn-line" onClick={() => { set({ highlights: replaced }); setReplaced(null); setWrote("The earlier words are back."); }}>Put the old words back</button>}
+          {form.highlights.trim() && !writing && <button type="button" className="btn-line" disabled={uploading || photos.length === 0} onClick={() => write(photos, true)}>Write only the short line</button>}
+          {replaced !== null && !writing && <button type="button" className="btn-line" onClick={() => { set(replaced); setReplaced(null); setWrote("The earlier words are back."); }}>Put the old words back</button>}
         </div>
         <p id="wrote" role="status">{wrote}</p>
       </div>
