@@ -7,7 +7,8 @@ import { fetchOrders } from "@/app/actions/order-actions";
 import { fetchMembersForAdmin } from "@/app/actions/member-actions";
 import { verifyOmniKey, checkAdminAuth, logoutAdmin, isTOTPConfigured } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
-import { stockTotals } from "@/lib/shop-admin";
+import { SHELF_CODES } from "@/lib/figures";
+import { nextListingNumber, stockTotals } from "@/lib/shop-admin";
 import { Figures } from "./figures";
 import { Members } from "./members";
 import { Orders } from "./orders";
@@ -81,6 +82,12 @@ export default function AdminPage() {
   }, []);
 
   const stock = stockTotals(data?.figures ?? []);
+  // Numbers of deleted figures stay taken: old orders still point at them
+  const nextNumber = nextListingNumber([
+    ...SHELF_CODES,
+    ...(data?.figures ?? []).map((f) => f.deploymentId),
+    ...(data?.orders ?? []).flatMap((o) => o.items.map((i) => i.artifactId)),
+  ]);
   const toSend = data?.orders.filter((o) => o.status === "PAID").length ?? 0;
 
   return (
@@ -115,7 +122,7 @@ export default function AdminPage() {
               ))}
             </nav>
             {tab === "orders" && <Orders orders={data.orders} run={run} busy={busy} />}
-            {tab === "figures" && <Figures figures={data.figures} run={run} busy={busy} />}
+            {tab === "figures" && <Figures figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
             {tab === "members" && <Members members={data.members} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>

@@ -100,6 +100,9 @@ const SHELF: Record<string, ShelfEntry> = {
   "V6-001": { box: [285, 638], note: "She has all the time in the world. Some of it was yours.", name: ["Kurumi Tokisaki (bicute bunnies)", "Kurumi Tokisaki"], series: DATE, version: "red", line: BB },
 };
 
+/** Listing numbers that have a line and a box picture here, so a new figure never takes one over */
+export const SHELF_CODES = Object.keys(SHELF);
+
 const SOLD_NOTE = "She’s gone home with someone. We kept her light on.";
 /** Pre-orders are not limited by the stock on hand. Matches the limit in lib/orders.ts. */
 const MAX_QUANTITY = 20;
