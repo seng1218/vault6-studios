@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useCurrency } from "@/components/currency-provider";
+import { CURRENCIES } from "@/lib/pricing";
 
 // Links here and in the cabinet don’t load ahead: each one costs server time, and the free Cloudflare plan runs out of it
 const LINKS = [
@@ -38,7 +39,7 @@ export function Footer() {
           Registered under the Malaysian Consumer Protection Act 1999 and Electronic Commerce Act 2006.
         </p>
         <div role="group" aria-label="Show prices in" style={{ display: "flex", gap: 8 }}>
-          {(["MYR", "SGD", "USD"] as const).map((c) => (
+          {CURRENCIES.map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>
           ))}
         </div>

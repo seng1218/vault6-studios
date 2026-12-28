@@ -9,6 +9,7 @@ import { PageLights } from "@/components/page-lights";
 import { FestivePieces } from "@/components/festive-pieces";
 import { HOUSE, lookColours } from "@/lib/look";
 import { SITE } from "@/lib/seo";
+import { exchangeRates } from "@/lib/settings";
 import { currentFestival } from "@/lib/theme";
 
 const display = localFont({ variable: "--font-sofia", src: "./fonts/sofia-sans-extra-condensed-600.woff2", weight: "600" });
@@ -40,7 +41,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const theme = await look();
+  const [theme, rates] = await Promise.all([look(), exchangeRates()]);
   return (
     <html lang="en" data-look={theme ?? undefined} style={lookColours(theme)} className={`dark ${display.variable} ${body.variable} ${note.variable}`}>
       <head>
@@ -91,7 +92,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <CurrencyProvider>
+        <CurrencyProvider rates={rates}>
           <CartProvider>
             <PageLights>{children}</PageLights>
           </CartProvider>

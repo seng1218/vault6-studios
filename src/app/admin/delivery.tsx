@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import type { fetchArtifacts } from "@/app/actions/artifact-actions";
-import { saveDhl, savePrices } from "@/app/actions/delivery-actions";
+import { saveDhl, savePrices, saveRates } from "@/app/actions/delivery-actions";
 import { checkChange, dhlPrice, findCountry } from "@/lib/dhl";
 import { toFigure } from "@/lib/figures";
-import { parcelFor, PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter, type DeliveryPrices, type Parcel } from "@/lib/pricing";
+import { cents, checkRates, parcelFor, PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter, showCents, type DeliveryPrices, type Parcel, type Rates } from "@/lib/pricing";
 import type { Loaded, Run } from "./page";
 
 const ZONES = { west: "Peninsular Malaysia", east: "Sabah and Sarawak" };
@@ -18,7 +18,7 @@ const each = <T, U>(prices: Record<Zone, Record<Parcel, T>>, turn: (value: T) =>
 };
 
 /** What shoppers pay for delivery inside Malaysia */
-export function DeliveryTab({ saved, dhl, figures, run, busy }: { saved: DeliveryPrices; dhl: { change: number; paused: boolean }; figures: Loaded<typeof fetchArtifacts>; run: Run; busy: boolean }) {
+export function DeliveryTab({ saved, dhl, rates, figures, run, busy }: { saved: DeliveryPrices; dhl: { change: number; paused: boolean }; rates: Rates; figures: Loaded<typeof fetchArtifacts>; run: Run; busy: boolean }) {
   const [form, setForm] = useState<Typed>(() => each(saved, String));
   // An empty box is a mistake, not free delivery
   const prices = each(form, (typed) => (/\d/.test(typed) ? Number(typed.replace(/^\s*RM/i, "")) : NaN));
@@ -70,6 +70,7 @@ export function DeliveryTab({ saved, dhl, figures, run, busy }: { saved: Deliver
         <div className="admin-row"><button className="btn" disabled={busy || !changed}>Save the prices</button></div>
       </form>
       <DhlForm dhl={dhl} run={run} busy={busy} />
+      <RatesForm saved={rates} paused={dhl.paused} run={run} busy={busy} />
     </section>
   );
 }
@@ -101,6 +102,38 @@ function DhlForm({ dhl, run, busy }: { dhl: { change: number; paused: boolean };
       )}
       <p style={{ fontSize: 15 }}>This counts a boxed figure as 1.5 kg. DHL goes by size when that is more: length × width × height in cm, divided by 5,000. So keep a figure’s parcel under 7,500, such as 27 × 20 × 13 cm. A bigger one costs you more than the buyer paid.</p>
       <div className="admin-row"><button className="btn" disabled={busy || typeof change === "string" || change === dhl.change}>Save the overseas prices</button></div>
+    </form>
+  );
+}
+
+const DOLLARS = { USD: "1 US dollar, in RM", SGD: "1 Singapore dollar, in RM" } as const;
+const CODES = Object.keys(DOLLARS) as (keyof Rates)[];
+const EXAMPLE = 98;
+
+/** The exchange rates that shoppers see and pay by */
+function RatesForm({ saved, paused, run, busy }: { saved: Rates; paused: boolean; run: Run; busy: boolean }) {
+  const [form, setForm] = useState({ USD: String(saved.USD), SGD: String(saved.SGD) });
+  const read = (typed: string) => (/\d/.test(typed) ? Number(typed.replace(/^\s*RM/i, "")) : NaN);
+  const rates = checkRates({ USD: read(form.USD), SGD: read(form.SGD) });
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    return run(() => saveRates(rates as Rates), "Your exchange rates are saved.");
+  };
+  return (
+    <form onSubmit={save} className="admin-card" aria-labelledby="rates-title">
+      <h3 id="rates-title" className="display">Exchange rates</h3>
+      <p>Your prices stay in ringgit. These turn them into dollars, on your pages and when the buyer pays. They don’t follow the market by themselves, so check them about once a month.</p>
+      {paused && <p><strong>Orders outside Malaysia are paused, so for now these only change what visitors see.</strong></p>}
+      <div className="admin-cols" style={{ maxWidth: 560 }}>
+        {CODES.map((code) => (
+          <label key={code} className="field"><span>{DOLLARS[code]}</span>
+            <input required name={`rate-${code}`} inputMode="decimal" maxLength={10} value={form[code]} onChange={(e) => setForm({ ...form, [code]: e.target.value })} />
+          </label>
+        ))}
+      </div>
+      {typeof rates === "string" ? <p role="alert"><strong>{rates}</strong></p> : <p>With these, a RM {EXAMPLE} figure shows as {CODES.map((code) => showCents(cents(EXAMPLE, code, rates), code)).join(" or ")}.</p>}
+      <p style={{ fontSize: 15 }}>To find today’s rate, search “USD to MYR” or “SGD to MYR” on Google. A slightly lower number here brings you a little more, which helps cover Stripe’s fee for changing money: if Google says 4.17, 4.07 leaves you about 2.5%.</p>
+      <div className="admin-row"><button className="btn" disabled={busy || typeof rates === "string" || CODES.every((code) => rates[code] === saved[code])}>Save the rates</button></div>
     </form>
   );
 }

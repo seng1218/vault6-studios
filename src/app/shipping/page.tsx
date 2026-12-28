@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
 import { dhlPrice, findCountry } from "@/lib/dhl";
 import { cents, PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter } from "@/lib/pricing";
-import { deliveryPrices, dhlChange } from "@/lib/settings";
+import { deliveryPrices, dhlChange, exchangeRates } from "@/lib/settings";
 import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
@@ -30,10 +30,10 @@ const DHL_PLACES = [
 ].map(([code, names]) => ({ country: findCountry(code)!, names }));
 
 export default async function ShippingPolicyPage() {
-  const [set, change] = await Promise.all([deliveryPrices(), dhlChange()]), now = new Date();
+  const [set, change, rates] = await Promise.all([deliveryPrices(), dhlChange(), exchangeRates()]), now = new Date();
   const abroad = (figures: number, place: (typeof DHL_PLACES)[number]) => {
     const myr = dhlPrice(place.country, [{ kg: 1.5, quantity: figures }], change);
-    return `RM\u00a0${myr} (USD\u00a0${Math.round(cents(myr, "USD") / 100)})`;
+    return `RM\u00a0${myr} (USD\u00a0${Math.round(cents(myr, "USD", rates) / 100)})`;
   };
   const prices = pricesOn(set, now), rises = risesAfter(set, now);
   return (

@@ -4,11 +4,36 @@
 import { btsKind, heightOf, type BtsKind } from "./bts.ts";
 import { dhlPrice, type Country } from "./dhl.ts";
 
-/** What one ringgit is worth */
-export const RATES = { MYR: 1, SGD: 0.304, USD: 0.24 } as const;
-export type Currency = keyof typeof RATES;
+/** How many ringgit one of each buys, kept as the "rates" setting */
+export type Rates = { SGD: number; USD: number };
+export type Currency = "MYR" | keyof Rates;
+export const CURRENCIES: Currency[] = ["MYR", "SGD", "USD"];
+export const USUAL_RATES: Rates = { SGD: 3.29, USD: 4.17 };
+// Wide enough for years of change, and narrow enough to catch a rate typed the wrong way round
+export const RATE_LIMITS = { SGD: [2, 5], USD: [2.5, 7] } as const;
+
+/** Tidies what the shop typed. A string says what is wrong with it. */
+export function checkRates(form: unknown): Rates | string {
+  const rates = { SGD: NaN, USD: NaN };
+  for (const [code, name] of [["SGD", "Singapore"], ["USD", "US"]] as const) {
+    const n = (form as Partial<Rates> | null)?.[code], [least, most] = RATE_LIMITS[code];
+    if (!(typeof n === "number" && n >= least && n <= most)) return `Type how many ringgit one ${name} dollar buys, such as ${USUAL_RATES[code]}. It needs to be from ${least} to ${most}.`;
+    rates[code] = Math.round(n * 10_000) / 10_000;
+  }
+  return rates;
+}
+
+export function readRates(saved: string | undefined): Rates {
+  try {
+    const rates = checkRates(JSON.parse(saved ?? ""));
+    return typeof rates === "string" ? USUAL_RATES : rates;
+  } catch {
+    return USUAL_RATES;
+  }
+}
+
 /** An amount in MYR, in the smallest unit of a currency. Both the cart and the payment page add these up, so they always agree. */
-export const cents = (myr: number, currency: Currency) => Math.round(myr * RATES[currency] * 100);
+export const cents = (myr: number, currency: Currency, rates: Rates) => Math.round((myr * 100) / (currency === "MYR" ? 1 : rates[currency]));
 export const showCents = (amount: number, currency: Currency) =>
   currency === "MYR" ? `RM ${amount % 100 ? (amount / 100).toFixed(2) : amount / 100}` : `${currency} ${(amount / 100).toFixed(2)}`;
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { checkChange, COUNTRIES, dhlPrice, findCountry, readChange, USUAL_CHANGE } from "../src/lib/dhl.ts";
-import { cents, checkPrices, parcelFor, pricesOn, readPrices, REGIONS, risesAfter, shippingFor, showCents, sizeOfListing, USUAL_PRICES } from "../src/lib/pricing.ts";
+import { cents, checkPrices, checkRates, parcelFor, pricesOn, readPrices, readRates, REGIONS, risesAfter, shippingFor, showCents, sizeOfListing, USUAL_PRICES, USUAL_RATES } from "../src/lib/pricing.ts";
 
 const plush = (cm, quantity = 1) => ({ bts: "BTS PLUSHIE", cm, quantity });
 const chibi = (cm, quantity = 1) => ({ bts: "BTS CHIBI", cm, quantity });
@@ -70,7 +70,8 @@ test("the change to DHL's prices is read safely", () => {
 });
 
 test("the cart and the payment page add up the same amounts", () => {
-  assert.deepEqual([cents(98, "USD"), cents(98, "SGD"), cents(98.5, "MYR")], [2352, 2979, 9850]);
+  const rates = { SGD: 3.2, USD: 4 };
+  assert.deepEqual([cents(98, "USD", rates), cents(98, "SGD", rates), cents(98.5, "MYR", rates)], [2450, 3063, 9850]);
   assert.deepEqual([showCents(2352, "USD"), showCents(2979, "SGD"), showCents(9800, "MYR"), showCents(9850, "MYR")], ["USD 23.52", "SGD 29.79", "RM 98", "RM 98.50"]);
 });
 
@@ -95,4 +96,12 @@ test("higher prices wait for the day the delivery page promised", () => {
   assert.equal(pricesOn(set, after), set);
   assert.deepEqual(risesAfter(set, before).map((r) => [r.zone, r.size, r.price]), [["west", "large", 20], ["east", "standard", 30], ["east", "large", 45]]);
   assert.deepEqual([risesAfter(set, after), risesAfter(USUAL_PRICES, before)], [[], []]);
+});
+
+test("exchange rates are read safely, and one typed the wrong way round is explained", () => {
+  assert.deepEqual(checkRates({ SGD: 3.21, USD: 4.071234, more: 1 }), { SGD: 3.21, USD: 4.0712 });
+  assert.match(checkRates({ SGD: 3.29, USD: 0.24 }), /how many ringgit one US dollar buys, such as 4\.17/);
+  for (const bad of [null, {}, { SGD: 0.3, USD: 4 }, { SGD: "3.2", USD: 4 }, { SGD: NaN, USD: 4 }, { SGD: 3.2, USD: Infinity }]) assert.equal(typeof checkRates(bad), "string");
+  for (const bad of [undefined, "{", "null", '{"SGD":3.2}', '{"SGD":3.2,"USD":0}']) assert.equal(readRates(bad), USUAL_RATES);
+  assert.deepEqual(readRates('{"SGD":3.1,"USD":4.2}'), { SGD: 3.1, USD: 4.2 });
 });

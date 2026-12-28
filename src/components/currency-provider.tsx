@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { cents, parsePrice, RATES, showCents, type Currency } from "@/lib/pricing";
+import { cents, CURRENCIES, parsePrice, showCents, USUAL_RATES, type Currency, type Rates } from "@/lib/pricing";
 
 const STORAGE_KEY = "v6_currency";
 
@@ -9,20 +9,22 @@ interface CurrencyContextType {
   currency: Currency;
   setCurrency: (currency: Currency) => void;
   formatPrice: (price: string) => string;
+  rates: Rates;
 }
 
 const CurrencyContext = createContext<CurrencyContextType>({
   currency: "MYR",
   setCurrency: () => {},
   formatPrice: (price) => price || "—",
+  rates: USUAL_RATES,
 });
 
-export function CurrencyProvider({ children }: { children: React.ReactNode }) {
+export function CurrencyProvider({ rates, children }: { rates: Rates; children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("MYR");
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && saved in RATES) {
+    if (CURRENCIES.includes(saved as Currency)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- what was saved can only be read in the browser
       setCurrencyState(saved as Currency);
       return;
@@ -47,11 +49,11 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     if (!price) return "—";
     const amount = parsePrice(price);
     if (isNaN(amount)) return price.trim() || "—";
-    return showCents(cents(amount, currency), currency);
+    return showCents(cents(amount, currency, rates), currency);
   };
 
   return (
-    <CurrencyContext.Provider value={{ currency, setCurrency, formatPrice }}>
+    <CurrencyContext.Provider value={{ currency, setCurrency, formatPrice, rates }}>
       {children}
     </CurrencyContext.Provider>
   );

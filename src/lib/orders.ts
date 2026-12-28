@@ -4,7 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
 import { orderEmail, type PaidOrder } from "@/lib/order-email";
 import { findCountry, readChange } from "@/lib/dhl";
-import { findRegion, parsePrice, pricesOn, readPrices, shippingFor, sizeOfListing, type Region } from "@/lib/pricing";
+import { cents, findRegion, parsePrice, pricesOn, readPrices, readRates, shippingFor, sizeOfListing, type Rates, type Region } from "@/lib/pricing";
 import { readSetting } from "@/lib/settings";
 import { btsKind } from "@/lib/bts";
 
@@ -31,6 +31,8 @@ export interface PendingOrder {
   region: Region;
   shipping: number;
   total: number;
+  /** The exchange rates the shopper agreed to */
+  rates: Rates;
   items: { artifactId: string; artifactName: string; price: number; quantity: number }[];
 }
 
@@ -79,7 +81,7 @@ export async function createPendingOrder(
   }
 
   const db = await getPrisma();
-  const [artifacts, savedPrices, savedChange] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery"), country && readSetting("dhl")]);
+  const [artifacts, savedPrices, savedChange, savedRates] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery"), country && readSetting("dhl"), readSetting("rates")]);
 
   const items = [...wanted].map(([id, quantity]) => {
     const artifact = artifacts.find((a) => a.deploymentId === id);
@@ -99,7 +101,10 @@ export async function createPendingOrder(
   const sizes = artifacts.map((a) => ({ ...sizeOfListing(a), quantity: wanted.get(a.deploymentId) ?? 0 }));
   const shipping = shippingFor(region, subtotal, sizes, pricesOn(readPrices(savedPrices), new Date()), country && { country, change: readChange(savedChange) });
   const total = subtotal + shipping;
-  if (Math.abs(total - Number(body.total)) > 0.005) {
+  // The cart and the payment page must also agree in the shopper's own currency
+  const rates = readRates(savedRates), { currency } = region;
+  const charge = items.reduce((sum, i) => sum + cents(i.price, currency, rates) * i.quantity, cents(shipping, currency, rates));
+  if (Math.abs(total - Number(body.total)) > 0.005 || (currency !== "MYR" && charge !== body.charge)) {
     throw new CheckoutError("A price has changed since you opened your cart. Please refresh the page and try again.", 409);
   }
 
@@ -141,7 +146,7 @@ export async function createPendingOrder(
     }
   }
 
-  return { orderNumber, customerName, customerEmail, phone, region, shipping, total, items };
+  return { orderNumber, customerName, customerEmail, phone, region, shipping, total, rates, items };
 }
 
 /** Releases the stock held by an order whose payment page never opened. */

@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       price_data: {
         currency: currency.toLowerCase(),
         product_data: { name },
-        unit_amount: cents(myr, currency),
+        unit_amount: cents(myr, currency, order.rates),
       },
       quantity,
     });

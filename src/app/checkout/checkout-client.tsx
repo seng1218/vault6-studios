@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { useCurrency } from "@/components/currency-provider";
 import { useCart, type CartItem } from "@/components/cart-provider";
 import { COUNTRIES, findCountry } from "@/lib/dhl";
 import { cents, findRegion, parcelFor, PARCELS, parsePrice, REGIONS, shippingFor, showCents, type DeliveryPrices } from "@/lib/pricing";
@@ -55,6 +56,7 @@ export function CheckoutClient({
   overseas: boolean;
   initialMember?: InitialMember | null;
 }) {
+  const { rates } = useCurrency();
   const { cart, loaded, removeFromCart, updateQuantity, totalItems, totalPrice } = useCart();
   const [form, setForm] = useState<Form>({
     name: initialMember?.name ?? "",
@@ -83,11 +85,12 @@ export function CheckoutClient({
   const delivery = shippingFor(region, totalPrice, sizes, prices, country && { country, change: dhl });
   const total = totalPrice + delivery;
   const { currency } = region;
-  const money = (n: number) => showCents(cents(n, currency), currency);
+  const money = (n: number) => showCents(cents(n, currency, rates), currency);
   // Added up from the same rounded prices as the payment page
-  const lineCents = (item: CartItem) => cents(parsePrice(item.price), currency) * item.quantity;
+  const lineCents = (item: CartItem) => cents(parsePrice(item.price), currency, rates) * item.quantity;
   const itemsCents = cart.reduce((sum, item) => sum + lineCents(item), 0);
-  const toPay = showCents(itemsCents + cents(delivery, currency), currency);
+  const charge = itemsCents + cents(delivery, currency, rates);
+  const toPay = showCents(charge, currency);
   const left = region.freeFrom - totalPrice;
   const freeProgress = Number.isFinite(region.freeFrom) ? Math.min(100, Math.round((totalPrice / region.freeFrom) * 100)) : 0;
   const one = totalItems === 1;
@@ -134,6 +137,7 @@ export function CheckoutClient({
           zip: form.zip,
           // The server works out the price itself; this only lets it spot an outdated cart
           total,
+          charge,
           items: cart.map((i) => ({ artifactId: i.deploymentId, quantity: i.quantity })),
         }),
       });

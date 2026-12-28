@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { fetchAnnouncementForAdmin } from "@/app/actions/announcement-actions";
 import { fetchLinesForAdmin } from "@/app/actions/home-line-actions";
-import { fetchDhlForAdmin, fetchPricesForAdmin } from "@/app/actions/delivery-actions";
+import { fetchDhlForAdmin, fetchPricesForAdmin, fetchRatesForAdmin } from "@/app/actions/delivery-actions";
 import { fetchThemeForAdmin } from "@/app/actions/theme-actions";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { fetchOrders } from "@/app/actions/order-actions";
@@ -40,6 +40,7 @@ interface Data {
   lines: NonNullable<Awaited<ReturnType<typeof fetchLinesForAdmin>>>;
   prices: NonNullable<Awaited<ReturnType<typeof fetchPricesForAdmin>>>;
   dhl: NonNullable<Awaited<ReturnType<typeof fetchDhlForAdmin>>>;
+  rates: NonNullable<Awaited<ReturnType<typeof fetchRatesForAdmin>>>;
   theme: NonNullable<Awaited<ReturnType<typeof fetchThemeForAdmin>>>;
   twoStep: boolean;
 }
@@ -61,11 +62,11 @@ export default function AdminPage() {
 
   const load = async () => {
     if (!(await checkAdminAuth())) return signOut("You have been logged out. Please log in again.");
-    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin()]);
-    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl)) {
+    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin()]);
+    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates)) {
       return setMessage("Some of the shop’s records could not be loaded. Please press Refresh.");
     }
-    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl });
+    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates });
   };
 
   const run: Run = async (action, done, reload = true) => {
@@ -140,7 +141,7 @@ export default function AdminPage() {
             {tab === "announcement" && <AnnouncementTab key={JSON.stringify(data.announcement)} saved={data.announcement} figures={data.figures} run={run} busy={busy} />}
             {tab === "announcement" && <HomeLinesForm saved={data.lines} figures={data.figures} run={run} busy={busy} />}
             {tab === "theme" && <ThemeTab saved={data.theme} run={run} busy={busy} />}
-            {tab === "delivery" && <DeliveryTab key={JSON.stringify([data.prices, data.dhl])} saved={data.prices} dhl={data.dhl} figures={data.figures} run={run} busy={busy} />}
+            {tab === "delivery" && <DeliveryTab key={JSON.stringify([data.prices, data.dhl, data.rates])} saved={data.prices} dhl={data.dhl} rates={data.rates} figures={data.figures} run={run} busy={busy} />}
             {tab === "members" && <Members members={data.members} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>

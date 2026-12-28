@@ -1,9 +1,9 @@
 import { readChange } from "@/lib/dhl";
-import { pricesOn, readPrices, type DeliveryPrices } from "@/lib/pricing";
+import { pricesOn, readPrices, readRates, type DeliveryPrices, type Rates } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
 
 /** What the shop can change from its admin page. Login secrets share the table, so only these may be read here. */
-type Setting = "announcement" | "bts-sign" | "delivery" | "dhl" | "theme";
+type Setting = "announcement" | "bts-sign" | "delivery" | "dhl" | "rates" | "theme";
 
 export async function readSetting(key: Setting): Promise<string | undefined> {
   const db = await getPrisma();
@@ -19,5 +19,7 @@ export async function saveSetting(key: Setting, content: object) {
 export const deliveryPrices = (): Promise<DeliveryPrices> => readSetting("delivery").catch(() => undefined).then(readPrices);
 /** How far the shop's overseas prices are from DHL's card, in percent */
 export const dhlChange = (): Promise<number> => readSetting("dhl").catch(() => undefined).then(readChange);
+/** The exchange rates shoppers see and pay by */
+export const exchangeRates = (): Promise<Rates> => readSetting("rates").catch(() => undefined).then(readRates);
 /** What shoppers pay now */
 export const deliveryPricesNow = async (): Promise<DeliveryPrices> => pricesOn(await deliveryPrices(), new Date());
