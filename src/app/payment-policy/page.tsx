@@ -45,9 +45,9 @@ export default function PaymentPolicyPage() {
 
           <Section title="2. Currency">
             <p>
-              Our prices are in Malaysian ringgit. You can also look at them in Singapore dollars. Orders to Singapore are
-              charged in Singapore dollars, and all other orders in ringgit. The payment page shows the exact amount
-              before you pay.
+              Our prices are in Malaysian ringgit. You can also look at them in Singapore or US dollars. Orders to
+              Malaysia are charged in ringgit, orders to Singapore in Singapore dollars, and orders to other countries in
+              US dollars. The payment page shows the exact amount before you pay.
             </p>
             <p>
               If your card uses another currency, your bank sets the exchange rate and may add a fee. We can’t control or

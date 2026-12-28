@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
-import { PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter } from "@/lib/pricing";
-import { deliveryPrices } from "@/lib/settings";
+import { dhlPrice, findCountry } from "@/lib/dhl";
+import { cents, PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter } from "@/lib/pricing";
+import { deliveryPrices, dhlChange } from "@/lib/settings";
 import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
@@ -16,21 +17,36 @@ const PLACES: Record<(typeof REGIONS)[number]["label"], string> = {
   "PENINSULAR MALAYSIA": "Peninsular Malaysia",
   "EAST MALAYSIA (SABAH/SARAWAK)": "Sabah and Sarawak",
   "SINGAPORE (FLAT-RATE SECURE)": "Singapore",
-  INTERNATIONAL: "Anywhere else",
+  INTERNATIONAL: "Other countries",
 };
 
+// One country from each of DHL's price groups, with the others most shoppers come from
+const DHL_PLACES = [
+  ["JP", "Japan, Hong Kong, Taiwan, Thailand, Indonesia, the Philippines, South Korea"],
+  ["AU", "Australia, New Zealand"],
+  ["GB", "UK, most of Europe, India, the Gulf"],
+  ["US", "USA, Canada"],
+  ["BR", "South and Central America, most of Africa"],
+].map(([code, names]) => ({ country: findCountry(code)!, names }));
+
 export default async function ShippingPolicyPage() {
-  const set = await deliveryPrices(), now = new Date();
+  const [set, change] = await Promise.all([deliveryPrices(), dhlChange()]), now = new Date();
+  const abroad = (figures: number, place: (typeof DHL_PLACES)[number]) => {
+    const myr = dhlPrice(place.country, [{ kg: 1.5, quantity: figures }], change);
+    return `RM\u00a0${myr} (USD\u00a0${Math.round(cents(myr, "USD") / 100)})`;
+  };
   const prices = pricesOn(set, now), rises = risesAfter(set, now);
   return (
     <InfoPageTemplate
       title="Delivery"
-      subtitle="Updated 26 December 2026"
+      subtitle="Updated 28 December 2026"
       content={
         <>
           <p className="mb-6">
             On 26 December 2026 we changed delivery inside Malaysia to go by the size of your parcel.
-            {rises.length > 0 && ` Some prices go up on ${RISE_DAY}. You can see them below the table.`}
+            {rises.length > 0 && ` Some prices go up on ${RISE_DAY}. You can see them below the table.`}{" "}
+            On 28 December 2026 we changed delivery to countries other than Malaysia and Singapore. It was RM 150, and it
+            now follows DHL’s prices.
           </p>
           <ChangeNotice />
 
@@ -51,7 +67,7 @@ export default async function ShippingPolicyPage() {
                       <td className="py-4 px-1 min-[375px]:px-2 sm:px-4 font-bold">{PLACES[label]}</td>
                       {zone
                         ? PARCEL_SIZES.map((size) => <td key={size} className="py-4 px-1 min-[375px]:px-2 sm:px-4 whitespace-nowrap">RM {prices[zone][size]}</td>)
-                        : <td colSpan={PARCEL_SIZES.length} className="py-4 px-1 min-[375px]:px-2 sm:px-4">RM {fee}, any size</td>}
+                        : <td colSpan={PARCEL_SIZES.length} className="py-4 px-1 min-[375px]:px-2 sm:px-4">{fee === null ? "By DHL, see below" : `RM ${fee}, any size`}</td>}
                       <td className="py-4 px-1 min-[375px]:px-2 sm:px-4">{Number.isFinite(freeFrom) ? `RM\u00a0${freeFrom}` : "Not free"}</td>
                     </tr>
                   ))}
@@ -77,8 +93,44 @@ export default async function ShippingPolicyPage() {
               parcel, so you pay for delivery once. Your cart works this out and shows the price before you pay.
             </p>
             <p>
-              For Labuan, choose Sabah and Sarawak at checkout. If you live outside Malaysia and Singapore and aren’t sure
-              we can reach you, <TextLink href="/contact">ask us</TextLink> before you order.
+              For Labuan, choose Sabah and Sarawak at checkout.
+            </p>
+            <h3 className="display pt-3" style={{ fontSize: 28 }}>Other countries, by DHL Express</h3>
+            <p>
+              The price goes by your country and by how heavy or big your parcel is. It follows DHL’s own price list and
+              includes their fuel charge. Choose your country in the cart to see the price before you pay. For example:
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse bg-foreground/[0.02] border border-foreground/10">
+                <thead>
+                  <tr className="border-b border-foreground/10 text-v6-accent">
+                    {["Where", "One boxed figure", "Two boxed figures"].map((h) => (
+                      <th key={h} className="text-left py-4 px-1 min-[375px]:px-2 sm:px-4 font-bold">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {DHL_PLACES.map((place) => (
+                    <tr key={place.names} className="border-b border-foreground/5">
+                      <td className="py-4 px-1 min-[375px]:px-2 sm:px-4 font-bold">{place.names}</td>
+                      <td className="py-4 px-1 min-[375px]:px-2 sm:px-4">{abroad(1, place)}</td>
+                      <td className="py-4 px-1 min-[375px]:px-2 sm:px-4">{abroad(2, place)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Plushies, chibi figures and keychains cost the same as one boxed figure, unless you buy several or a big
+              plushie.
+            </p>
+            <p>
+              If DHL charges more because your address is in a remote area, we tell you before we post anything. You can pay
+              the extra or have a full refund.
+            </p>
+            <p>
+              We can’t send to a few countries where DHL’s service is limited. If yours isn’t in the list in the cart,{" "}
+              <TextLink href="/contact">ask us</TextLink>.
             </p>
           </Section>
 
@@ -107,8 +159,8 @@ export default async function ShippingPolicyPage() {
               <TextLink href="/tracking">tracking page</TextLink>. Allow about a day for the courier’s first update.
             </p>
             <p>
-              In Malaysia we use couriers such as J&amp;T Express, NinjaVan and PosLaju. For other countries we choose an
-              international courier. How long the journey takes depends on the courier and where you live. Remote areas
+              In Malaysia we use couriers such as J&amp;T Express, NinjaVan and PosLaju. For Singapore we choose an
+              international courier, and for other countries we use DHL Express. How long the journey takes depends on the courier and where you live. Remote areas
               take longer.
             </p>
             <p>If your parcel seems stuck or lost, tell us and we will follow it up with the courier.</p>

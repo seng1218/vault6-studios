@@ -79,7 +79,8 @@ export default function TermsPage() {
           <Section title="5. Prices and payment">
             <p>
               Prices are in Malaysian ringgit and include any Malaysian tax that applies. Delivery is added at checkout,
-              and you see the full amount before you pay. Orders to Singapore are charged in Singapore dollars. Our{" "}
+              and you see the full amount before you pay. Orders to Singapore are charged in Singapore dollars,
+              and orders to other countries outside Malaysia in US dollars. Our{" "}
               <TextLink href="/payment-policy">payment page</TextLink> explains how you can pay.
             </p>
             <p>Prices can change, but not for an order you have already paid for.</p>

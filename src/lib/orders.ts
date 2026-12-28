@@ -3,7 +3,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
 import { orderEmail, type PaidOrder } from "@/lib/order-email";
-import { findRegion, parcelFor, parsePrice, pricesOn, readPrices, shippingFor, sizeOfListing, type Region } from "@/lib/pricing";
+import { findCountry, readChange } from "@/lib/dhl";
+import { findRegion, parsePrice, pricesOn, readPrices, shippingFor, sizeOfListing, type Region } from "@/lib/pricing";
 import { readSetting } from "@/lib/settings";
 import { btsKind } from "@/lib/bts";
 
@@ -54,6 +55,8 @@ export async function createPendingOrder(
 ): Promise<PendingOrder> {
   const region = findRegion(body?.state);
   if (!region || !allowed(region)) throw new CheckoutError("Please choose a valid shipping region.");
+  const country = region.country === "INTERNATIONAL" ? findCountry(body.country) : undefined;
+  if (region.country === "INTERNATIONAL" && !country) throw new CheckoutError("Please choose the country we should deliver to.");
 
   const customerName = text(body.customerName, 200);
   const customerEmail = text(body.customerEmail, 200).toLowerCase();
@@ -61,7 +64,7 @@ export async function createPendingOrder(
   const address = text(body.address, 500);
   const city = text(body.city, 100);
   const zip = text(body.zip, 20);
-  if (!customerName || !phone || !address || !city || !zip || !/^\S+@\S+\.\S+$/.test(customerEmail)) {
+  if (!customerName || !phone || !address || !city || (!zip && !country) || !/^\S+@\S+\.\S+$/.test(customerEmail)) {
     throw new CheckoutError("Please fill in every delivery field with valid details.");
   }
 
@@ -76,7 +79,7 @@ export async function createPendingOrder(
   }
 
   const db = await getPrisma();
-  const [artifacts, savedPrices] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery")]);
+  const [artifacts, savedPrices, savedChange] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery"), country && readSetting("dhl")]);
 
   const items = [...wanted].map(([id, quantity]) => {
     const artifact = artifacts.find((a) => a.deploymentId === id);
@@ -93,8 +96,8 @@ export async function createPendingOrder(
   });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const parcel = parcelFor(artifacts.map((a) => ({ ...sizeOfListing(a), quantity: wanted.get(a.deploymentId) ?? 0 })));
-  const shipping = shippingFor(region, subtotal, parcel, pricesOn(readPrices(savedPrices), new Date()));
+  const sizes = artifacts.map((a) => ({ ...sizeOfListing(a), quantity: wanted.get(a.deploymentId) ?? 0 }));
+  const shipping = shippingFor(region, subtotal, sizes, pricesOn(readPrices(savedPrices), new Date()), country && { country, change: readChange(savedChange) });
   const total = subtotal + shipping;
   if (Math.abs(total - Number(body.total)) > 0.005) {
     throw new CheckoutError("A price has changed since you opened your cart. Please refresh the page and try again.", 409);
@@ -109,7 +112,7 @@ export async function createPendingOrder(
     data: {
       orderNumber, customerName, customerEmail, phone, address, city, zip,
       state: region.label,
-      country: region.country,
+      country: country?.name ?? region.country,
       subtotal, shipping, total,
       userId: member?.id ?? null,
       status: "PENDING",

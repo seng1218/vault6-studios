@@ -108,7 +108,7 @@ export default function AboutPage() {
               </div>
               <div className="flex gap-4">
                 <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Currency</span>
-                <span className="text-foreground/85">Malaysian Ringgit (MYR)</span>
+                <span className="text-foreground/85">Malaysian ringgit, Singapore dollars and US dollars</span>
               </div>
               <div className="flex gap-4">
                 <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Payment</span>

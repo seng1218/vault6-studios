@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { CheckoutError, createPendingOrder, failOrder, PAYMENT_WINDOW_MINUTES, siteOrigin } from "@/lib/orders";
-import { MYR_TO_SGD } from "@/lib/pricing";
+import { cents } from "@/lib/pricing";
 
-// Orders outside Malaysia: Stripe Checkout, charged in SGD for Singapore and MYR elsewhere
+// Orders outside Malaysia: Stripe Checkout, charged in SGD for Singapore and USD elsewhere
 export async function POST(req: NextRequest) {
   // Switched on in wrangler.jsonc. The webhook stays open for payments already made.
   if (process.env.STRIPE_PAUSED === "true") {
@@ -23,12 +23,12 @@ export async function POST(req: NextRequest) {
     const order = await createPendingOrder(await req.json(), (r) => r.country !== "MALAYSIA");
     orderNumber = order.orderNumber;
 
-    const singapore = order.region.country === "SINGAPORE";
+    const { currency } = order.region;
     const line = (name: string, myr: number, quantity: number) => ({
       price_data: {
-        currency: singapore ? "sgd" : "myr",
+        currency: currency.toLowerCase(),
         product_data: { name },
-        unit_amount: Math.round(myr * (singapore ? MYR_TO_SGD : 1) * 100),
+        unit_amount: cents(myr, currency),
       },
       quantity,
     });

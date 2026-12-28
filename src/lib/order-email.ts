@@ -10,7 +10,6 @@ const PLACES: Record<string, string> = {
   "PENINSULAR MALAYSIA": "Peninsular Malaysia",
   "EAST MALAYSIA (SABAH/SARAWAK)": "Sabah or Sarawak",
   "SINGAPORE (FLAT-RATE SECURE)": "Singapore",
-  INTERNATIONAL: "Outside Malaysia and Singapore",
 };
 
 export interface PaidOrder {
@@ -18,6 +17,7 @@ export interface PaidOrder {
   shipping: number;
   total: number;
   state: string;
+  country: string;
   items: { artifactName: string; price: number; quantity: number; preorder: boolean; /** Still in stock after this order */ left: number; /** BTS merchandise, not a figure */ toy?: boolean }[];
 }
 
@@ -37,12 +37,14 @@ export function orderEmail(order: PaidOrder, paidAt: Date) {
   const shopee = stocked.length === 0 ? ""
     : stocked.length > 1 ? "If any of these are on Shopee too, update their stock there now."
     : `If ${items.length > 1 ? `${only.artifactName} is` : toys ? "it’s" : "she’s"} on Shopee too, ${only.left > 0 ? `change ${only.toy ? "its" : "her"} stock there to ${only.left}` : `take ${only.toy ? "it" : "her"} down there`} now.`;
+  const place = PLACES[order.state] ?? (order.state === "INTERNATIONAL" ? order.country : order.state);
+  const dhl = order.state === "INTERNATIONAL";
   const todo = [
     shopee,
     stocked.length > 0 ? `Post ${items.some((i) => i.preorder) ? `the in-stock ${toys ? "items" : "figures"}` : count === 1 ? her : "them"} by ${due}.` : "",
     items.some((i) => i.preorder) ? "There’s a pre-order here. Message the buyer the date you expect to post it." : "",
+    dhl ? `Send it by DHL Express Easy to ${place}. The buyer paid ${rm(order.shipping)} for that.${count > 1 ? " Ask DHL to price it as one box and as separate boxes. The buyer paid the cheaper one." : ""}` : "",
   ].filter(Boolean);
-  const place = PLACES[order.state] ?? order.state;
 
   const rows = [
     ...items.map((i) => [`${i.artifactName}${i.quantity > 1 ? ` × ${i.quantity}` : ""}${i.preorder ? " (pre-order)" : ""}`, rm(i.price * i.quantity)]),

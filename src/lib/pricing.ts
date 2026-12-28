@@ -2,15 +2,22 @@
 // All amounts are in MYR unless stated otherwise.
 
 import { btsKind, heightOf, type BtsKind } from "./bts.ts";
+import { dhlPrice, type Country } from "./dhl.ts";
 
-export const MYR_TO_SGD = 0.304;
+/** What one ringgit is worth */
+export const RATES = { MYR: 1, SGD: 0.304, USD: 0.24 } as const;
+export type Currency = keyof typeof RATES;
+/** An amount in MYR, in the smallest unit of a currency. Both the cart and the payment page add these up, so they always agree. */
+export const cents = (myr: number, currency: Currency) => Math.round(myr * RATES[currency] * 100);
+export const showCents = (amount: number, currency: Currency) =>
+  currency === "MYR" ? `RM ${amount % 100 ? (amount / 100).toFixed(2) : amount / 100}` : `${currency} ${(amount / 100).toFixed(2)}`;
 
-/** Inside Malaysia the price goes by the size of the parcel. Elsewhere it is one price. */
+/** Inside Malaysia the price goes by the size of the parcel. Singapore is one price. Anywhere else it is DHL's price for that country. */
 export const REGIONS = [
-  { label: "PENINSULAR MALAYSIA", country: "MALAYSIA", zone: "west", fee: null, freeFrom: 100 },
-  { label: "EAST MALAYSIA (SABAH/SARAWAK)", country: "MALAYSIA", zone: "east", fee: null, freeFrom: 100 },
-  { label: "SINGAPORE (FLAT-RATE SECURE)", country: "SINGAPORE", zone: null, fee: 40, freeFrom: 400 },
-  { label: "INTERNATIONAL", country: "INTERNATIONAL", zone: null, fee: 150, freeFrom: Infinity },
+  { label: "PENINSULAR MALAYSIA", country: "MALAYSIA", zone: "west", fee: null, freeFrom: 100, currency: "MYR" },
+  { label: "EAST MALAYSIA (SABAH/SARAWAK)", country: "MALAYSIA", zone: "east", fee: null, freeFrom: 100, currency: "MYR" },
+  { label: "SINGAPORE (FLAT-RATE SECURE)", country: "SINGAPORE", zone: null, fee: 40, freeFrom: 400, currency: "SGD" },
+  { label: "INTERNATIONAL", country: "INTERNATIONAL", zone: null, fee: null, freeFrom: Infinity, currency: "USD" },
 ] as const;
 
 export type Region = (typeof REGIONS)[number];
@@ -86,8 +93,10 @@ function chargedKg({ bts, cm }: { bts: BtsKind | null; cm: number | null }): num
   return 1.5; // an anime figure in her box
 }
 
+export type Sized = { bts: BtsKind | null; cm: number | null; quantity: number };
+
 /** The parcel that everything in the cart goes into */
-export function parcelFor(items: { bts: BtsKind | null; cm: number | null; quantity: number }[]): Parcel {
+export function parcelFor(items: Sized[]): Parcel {
   const kg = items.reduce((sum, i) => sum + chargedKg(i) * i.quantity, 0);
   return PARCEL_SIZES.find((size) => kg <= PARCELS[size].upTo + 1e-6)!;
 }
@@ -98,9 +107,13 @@ export const sizeOfListing = (row: { category: string; scale: string }) => {
   return { bts, cm: bts && heightOf(row.scale) };
 };
 
-export function shippingFor(region: Region, subtotal: number, parcel: Parcel, prices: DeliveryPrices): number {
+/** Delivery for a cart, in MYR. `abroad` is only for the INTERNATIONAL region. */
+export function shippingFor(region: Region, subtotal: number, items: Sized[], prices: DeliveryPrices, abroad?: { country: Country; change: number }): number {
   if (subtotal >= region.freeFrom) return 0;
-  return region.zone ? prices[region.zone][parcel] : region.fee;
+  if (region.zone) return prices[region.zone][parcelFor(items)];
+  if (region.fee !== null) return region.fee;
+  if (!abroad) throw new Error("No country to deliver to");
+  return dhlPrice(abroad.country, items.map((i) => ({ kg: chargedKg(i), quantity: i.quantity })), abroad.change);
 }
 
 /** Reads the number out of a stored price such as "RM 98". NaN when there is none. */

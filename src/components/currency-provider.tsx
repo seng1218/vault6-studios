@@ -1,9 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { MYR_TO_SGD, parsePrice } from "@/lib/pricing";
-
-type Currency = "MYR" | "SGD";
+import { cents, parsePrice, RATES, showCents, type Currency } from "@/lib/pricing";
 
 const STORAGE_KEY = "v6_currency";
 
@@ -24,15 +22,18 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "MYR" || saved === "SGD") {
+    if (saved && saved in RATES) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- what was saved can only be read in the browser
-      setCurrencyState(saved);
+      setCurrencyState(saved as Currency);
       return;
     }
+    // Search engines visit from the USA. They keep the ringgit prices that the page itself gives them.
+    if (/bot|crawl|spider/i.test(navigator.userAgent)) return;
     fetch("/api/region")
       .then((res) => res.json())
       .then((data) => {
-        if (data.country === "SG") setCurrencyState("SGD");
+        // Cloudflare says XX or T1 when it cannot tell
+        if (!["MY", "XX", "T1"].includes(data.country)) setCurrencyState(data.country === "SG" ? "SGD" : "USD");
       })
       .catch(() => {});
   }, []);
@@ -46,7 +47,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     if (!price) return "—";
     const amount = parsePrice(price);
     if (isNaN(amount)) return price.trim() || "—";
-    return currency === "SGD" ? `SGD ${(amount * MYR_TO_SGD).toFixed(2)}` : `RM ${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
+    return showCents(cents(amount, currency), currency);
   };
 
   return (

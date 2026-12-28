@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { orderEmail } from "../src/lib/order-email.ts";
 
 const item = (over = {}) => ({ artifactName: "2B Noodle Stopper", price: 68, quantity: 1, preorder: false, left: 0, ...over });
-const order = (over = {}) => ({ orderNumber: "V6-TEST1234", shipping: 10, total: 78, state: "PENINSULAR MALAYSIA", items: [item()], ...over });
+const order = (over = {}) => ({ orderNumber: "V6-TEST1234", shipping: 10, total: 78, state: "PENINSULAR MALAYSIA", country: "MALAYSIA", items: [item()], ...over });
 const paidAt = new Date("2026-12-25T17:00:00Z"); // already the 26th in Malaysia
 
 test("says what sold, for how much and when to post it", () => {
@@ -39,4 +39,12 @@ test("never carries the buyer's details, and names cannot add markup or headers"
   assert.doesNotMatch(subject, /[\r\n]/);
   assert.doesNotMatch(html, /<b>/);
   for (const secret of ["Aisyah", "Jalan Test", "0123456789", "a@example.com"]) assert.ok(!(subject + text + html).includes(secret), secret);
+});
+
+test("says where an overseas parcel goes and what was paid for DHL", () => {
+  const abroad = (...items) => orderEmail(order({ state: "INTERNATIONAL", country: "Japan", shipping: 178, total: 246, items }), paidAt).text;
+  assert.match(abroad(item()), /Send it by DHL Express Easy to Japan\. The buyer paid RM 178 for that\.\n/);
+  assert.match(abroad(item()), /Going to: Japan\n/);
+  assert.match(abroad(item({ quantity: 2 })), /as one box and as separate boxes/);
+  assert.doesNotMatch(orderEmail(order(), paidAt).text, /DHL/);
 });

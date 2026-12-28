@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
               <li>to take payment, send your order and handle returns</li>
               <li>to talk to you about your order</li>
               <li>to run your account, wishlist and member level</li>
-              <li>to show prices in Singapore dollars if you visit from Singapore</li>
+              <li>to show prices in Singapore or US dollars, and to suggest your country in the cart, if you visit from outside Malaysia</li>
               <li>to stop fraud, and to limit repeated sign-in attempts</li>
               <li>to see which pages are visited and how fast they load</li>
               <li>to keep the tax and business records the law asks for</li>

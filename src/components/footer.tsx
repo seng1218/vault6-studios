@@ -38,7 +38,7 @@ export function Footer() {
           Registered under the Malaysian Consumer Protection Act 1999 and Electronic Commerce Act 2006.
         </p>
         <div role="group" aria-label="Show prices in" style={{ display: "flex", gap: 8 }}>
-          {(["MYR", "SGD"] as const).map((c) => (
+          {(["MYR", "SGD", "USD"] as const).map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>
           ))}
         </div>

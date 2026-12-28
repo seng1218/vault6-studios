@@ -6,17 +6,17 @@ import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { useCart, type CartItem } from "@/components/cart-provider";
-import { findRegion, MYR_TO_SGD, parcelFor, PARCELS, REGIONS, shippingFor, type DeliveryPrices } from "@/lib/pricing";
+import { COUNTRIES, findCountry } from "@/lib/dhl";
+import { cents, findRegion, parcelFor, PARCELS, parsePrice, REGIONS, shippingFor, showCents, type DeliveryPrices } from "@/lib/pricing";
 import { pageOf, type Figure } from "@/lib/figures";
 
 const REGION_NAMES: Record<string, string> = {
   "PENINSULAR MALAYSIA": "Peninsular Malaysia",
   "EAST MALAYSIA (SABAH/SARAWAK)": "Sabah and Sarawak",
   "SINGAPORE (FLAT-RATE SECURE)": "Singapore",
-  INTERNATIONAL: "Anywhere else",
 };
 const ON_SHELF = 4;
-const rm = (n: number) => `RM ${Number.isInteger(n) ? n : n.toFixed(2)}`;
+const ABROAD = REGIONS.find((r) => r.country === "INTERNATIONAL")!;
 
 type Form = Record<"name" | "email" | "phone" | "address" | "zip" | "city", string>;
 const FIELDS: { key: keyof Form; label: string; type?: string; autoComplete: string; flex: string }[] = [
@@ -41,11 +41,17 @@ export interface InitialMember {
 export function CheckoutClient({
   figures,
   prices,
+  dhl,
+  from,
   overseas,
   initialMember = null,
 }: {
   figures: Figure[];
   prices: DeliveryPrices;
+  /** How far our overseas prices are from DHL’s card, in percent */
+  dhl: number;
+  /** The country this visit comes from */
+  from: string;
   overseas: boolean;
   initialMember?: InitialMember | null;
 }) {
@@ -60,18 +66,28 @@ export function CheckoutClient({
   });
   const allowedRegions = REGIONS.filter((r) => overseas || r.country === "MALAYSIA");
   const savedRegion = initialMember?.state ? allowedRegions.find((r) => r.label === initialMember.state) : undefined;
-  const [regionLabel, setRegionLabel] = useState<string>(savedRegion?.label ?? REGIONS[0].label);
+  // One of our own delivery areas, or the code of a country DHL takes the parcel to
+  const [place, setPlace] = useState<string>(() => {
+    if (savedRegion || !overseas) return savedRegion?.label ?? REGIONS[0].label;
+    return findCountry(from)?.code ?? REGIONS.find((r) => r.country === "SINGAPORE" && from === "SG")?.label ?? REGIONS[0].label;
+  });
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Where a figure stood when she was put back, so her light can stay on
   const [emptySpots, setEmptySpots] = useState<number[]>([]);
 
-  const region = findRegion(regionLabel) ?? REGIONS[0];
+  const country = findCountry(place);
+  const region = country ? ABROAD : findRegion(place) ?? REGIONS[0];
   const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
-  const parcel = parcelFor(cart.map((item) => ({ bts: listing(item)?.bts ?? null, cm: listing(item)?.cm ?? null, quantity: item.quantity })));
-  const delivery = shippingFor(region, totalPrice, parcel, prices);
+  const sizes = cart.map((item) => ({ bts: listing(item)?.bts ?? null, cm: listing(item)?.cm ?? null, quantity: item.quantity }));
+  const delivery = shippingFor(region, totalPrice, sizes, prices, country && { country, change: dhl });
   const total = totalPrice + delivery;
-  const money = (n: number) => (region.country === "SINGAPORE" ? `SGD ${(n * MYR_TO_SGD).toFixed(2)}` : rm(n));
+  const { currency } = region;
+  const money = (n: number) => showCents(cents(n, currency), currency);
+  // Added up from the same rounded prices as the payment page
+  const lineCents = (item: CartItem) => cents(parsePrice(item.price), currency) * item.quantity;
+  const itemsCents = cart.reduce((sum, item) => sum + lineCents(item), 0);
+  const toPay = showCents(itemsCents + cents(delivery, currency), currency);
   const left = region.freeFrom - totalPrice;
   const freeProgress = Number.isFinite(region.freeFrom) ? Math.min(100, Math.round((totalPrice / region.freeFrom) * 100)) : 0;
   const one = totalItems === 1;
@@ -114,6 +130,7 @@ export function CheckoutClient({
           address: form.address,
           city: form.city,
           state: region.label,
+          country: country?.code,
           zip: form.zip,
           // The server works out the price itself; this only lets it spot an outdated cart
           total,
@@ -157,15 +174,17 @@ export function CheckoutClient({
           <div style={{ display: "flex", flexWrap: "wrap", gap: "18px 16px" }}>
             {FIELDS.map(({ key, label, type, autoComplete, flex }) => (
               <label key={key} className="field" style={{ flex }}>
-                <span>{label}</span>
-                <input required type={type ?? "text"} name={key} autoComplete={autoComplete} value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
+                <span>{country && key === "city" ? "City, and state or province" : country && key === "zip" ? "Postcode, if you have one" : label}</span>
+                <input required={!(country && key === "zip")} type={type ?? "text"} name={key} autoComplete={autoComplete} value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
               </label>
             ))}
             <label className="field" style={{ flex: "1 1 100%" }}>
               <span>Delivery area</span>
-              <select value={regionLabel} onChange={(e) => setRegionLabel(e.target.value)}>
-                {allowedRegions.map((r) => <option key={r.label} value={r.label}>{REGION_NAMES[r.label] ?? r.label}</option>)}
+              <select name="place" value={place} onChange={(e) => setPlace(e.target.value)}>
+                {allowedRegions.filter((r) => r !== ABROAD).map((r) => <option key={r.label} value={r.label}>{REGION_NAMES[r.label] ?? r.label}</option>)}
+                {overseas && <optgroup label="By DHL Express">{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</optgroup>}
               </select>
+              {country && <span style={{ margin: "8px 0 0" }}>Your country may charge import tax, which you pay when the parcel arrives. <Link href="/shipping" className="text-link">More about delivery</Link></span>}
               {!overseas && <span style={{ margin: "8px 0 0" }}>Orders outside Malaysia are paused for now.</span>}
             </label>
           </div>
@@ -196,7 +215,7 @@ export function CheckoutClient({
                   <li key={item.id} style={{ padding: "16px 0", borderBottom: "1px solid rgba(247,235,223,.22)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
                       <Link href={f ? pageOf(f) : `/collection/${item.id}`} className="display" style={{ fontSize: 29, lineHeight: 1 }}>{f?.name ?? item.name}</Link>
-                      <span className="price" style={{ fontSize: 29, lineHeight: 1, whiteSpace: "nowrap" }}>{money(parseFloat(item.price.replace(/[^0-9.]/g, "")) * item.quantity)}</span>
+                      <span className="price" style={{ fontSize: 29, lineHeight: 1, whiteSpace: "nowrap" }}>{showCents(lineCents(item), currency)}</span>
                     </div>
                     {f && <p style={{ fontSize: 16 }}>{f.series}{f.version && `, ${f.version}`}</p>}
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 16px" }}>
@@ -214,14 +233,14 @@ export function CheckoutClient({
                 );
               })}
             </ul>
-            <dl style={{ marginTop: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
-              <dt>{toys ? "Items" : "Figures"}</dt><dd style={{ textAlign: "right" }}>{money(totalPrice)}</dd>
-              <dt>Delivery{region.zone && delivery > 0 && `, ${PARCELS[parcel].name.toLowerCase()}`}</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
+            <dl style={{ margin: "20px 0", display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
+              <dt>{toys ? "Items" : "Figures"}</dt><dd style={{ textAlign: "right" }}>{showCents(itemsCents, currency)}</dd>
+              <dt>Delivery{country ? " by DHL Express" : region.zone && delivery > 0 && `, ${PARCELS[parcelFor(sizes)].name.toLowerCase()}`}</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
               <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
-              <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{money(total)}</dd>
+              <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{toPay}</dd>
             </dl>
             {Number.isFinite(region.freeFrom) && (
-              <div style={{ margin: "16px 0 22px" }}>
+              <div style={{ marginBottom: 22 }}>
                 <p>
                   {left <= 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : `Add ${money(left)} more and delivery is free.`}
                 </p>
@@ -231,7 +250,7 @@ export function CheckoutClient({
               </div>
             )}
             {error && <p role="alert" style={{ marginBottom: 16, padding: "12px 16px", border: "1px solid var(--foreground)", borderRadius: 4, fontWeight: 700 }}>{error}</p>}
-            <button type="submit" className="btn btn-big" style={{ width: "100%" }} disabled={paying || blocked}>{paying ? "Opening the payment page…" : `Pay ${money(total)}`}</button>
+            <button type="submit" className="btn btn-big" style={{ width: "100%" }} disabled={paying || blocked}>{paying ? "Opening the payment page…" : `Pay ${toPay}`}</button>
             <p style={{ marginTop: 14, fontSize: 16 }}>We hold your {toys ? "item" : "figure"}{!one && "s"} for 30 minutes while you pay.</p>
           </div>
         </aside>
