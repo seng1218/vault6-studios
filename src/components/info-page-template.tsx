@@ -37,8 +37,6 @@ export function TextLink({ href, children }: { href: string; children: React.Rea
   return <Link href={href} className="text-v6-accent underline hover:text-foreground transition-colors">{children}</Link>;
 }
 
-export const POLICIES_UPDATED = "Updated 24 December 2026";
-
 /** The terms promise 14 days’ notice of changes, so older promises stay good until then */
 export function ChangeNotice() {
   return (

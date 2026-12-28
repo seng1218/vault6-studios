@@ -17,6 +17,8 @@
   .btn { background: var(--foreground); color: var(--v6-on-light); font-weight: 700; padding: 0 24px; }
   .btn:hover { background: #fff; }
   .btn:disabled { opacity: .55; cursor: default; }
+  /* Pressed before the page was ready. It counts as soon as it is. */
+  [data-waiting] { opacity: .7; cursor: progress; }
   .btn-big { min-height: 58px; padding: 0 30px; font-size: 18px; }
   .btn-line { border: 1px solid rgba(247, 235, 223, .55); padding: 0 20px; }
   .btn-line:hover { border-color: var(--foreground); background: rgba(247, 235, 223, .06); }

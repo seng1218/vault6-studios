@@ -5,8 +5,10 @@ import "./globals.css";
 import "./shop.css";
 import { CartProvider } from "@/components/cart-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
+import { EarlyTaps } from "@/components/early-taps";
 import { PageLights } from "@/components/page-lights";
 import { FestivePieces } from "@/components/festive-pieces";
+import { EARLY_TAPS } from "@/lib/early-taps";
 import { HOUSE, lookColours } from "@/lib/look";
 import { SITE } from "@/lib/seo";
 import { exchangeRates } from "@/lib/settings";
@@ -47,6 +49,7 @@ export default async function RootLayout({
       <head>
         {/* esbuild helper polyfill — OpenNext/reactCompiler can reference __name in RSC boundaries */}
         <script dangerouslySetInnerHTML={{ __html: 'var __name=(t,v)=>Object.defineProperty(t,"name",{value:v,configurable:true});' }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_TAPS }} />
         {/* Organization + WebSite schema — helps AI engines identify and cite us correctly */}
         <script
           type="application/ld+json"
@@ -98,6 +101,7 @@ export default async function RootLayout({
           </CartProvider>
         </CurrencyProvider>
         {theme && <FestivePieces look={theme} />}
+        <EarlyTaps />
       </body>
     </html>
   );

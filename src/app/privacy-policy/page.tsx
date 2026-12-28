@@ -1,5 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
-import { InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
+import { InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/privacy-policy",
@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
   return (
     <InfoPageTemplate
       title="Privacy"
-      subtitle={POLICIES_UPDATED}
+      subtitle="Updated 28 December 2026"
       content={
         <>
           <Section title="1. Who looks after your data">
@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong>Stripe</strong> takes payments from other countries. We send them your email, order number, the
-                figures you are buying and the amount.
+                items you are buying and the amount.
               </li>
               <li>
                 <strong>The courier</strong> gets your name, address and phone number, so they can deliver. For parcels
@@ -91,7 +91,7 @@ export default function PrivacyPolicyPage() {
           <Section title="5. The members page">
             <p>
               Your profile is private unless you turn on “Show me on the members page” in your account. If you do, anyone
-              can see your display name, when you joined, your member level, how many orders you have made, and the figures
+              can see your display name, when you joined, your member level, how many orders you have made, and the items
               and dates of your latest three. If you don’t choose a display name, your real name is shown. We never show
               your address, phone number, email or what you paid.
             </p>
