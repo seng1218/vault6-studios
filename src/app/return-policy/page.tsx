@@ -1,41 +1,48 @@
 import { pageMetadata } from "@/lib/seo";
-import { ChangeNotice, InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
+import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/return-policy",
   title: "Returns",
-  description: "When you can return an anime figure to Vault 6 Studios, how to ask, and how refunds work.",
+  description: "When you can return an anime figure or BTS item to Vault 6 Studios, how to ask, and how refunds work.",
 });
 
 export default function ReturnPolicyPage() {
   return (
     <InfoPageTemplate
       title="Returns"
-      subtitle={POLICIES_UPDATED}
+      subtitle="Updated 28 December 2026"
       content={
         <>
+          <p className="mb-6">
+            On 28 December 2026 we added our BTS items to this page. The rules for figures did not change.
+          </p>
           <ChangeNotice />
 
-          <Section title="1. When you can return a figure">
-            <p>You can return a figure for a full refund if:</p>
+          <Section title="1. When you can return something">
+            <p>You can return a figure or a BTS item for a full refund if:</p>
             <ul>
               <li>it arrived damaged, or it has a fault</li>
-              <li>it is not the figure you ordered, or it is not as its page described</li>
+              <li>it is not the one you ordered, or it is not as its page described</li>
               <li>a part that should be there is missing</li>
-              <li>it is not genuine</li>
+              <li>it is not genuine or, for a BTS item, not official merchandise</li>
             </ul>
-            <p>This covers new, preloved, in-stock and pre-order figures alike.</p>
+            <p>
+              This covers everything we sell: figures, and BTS plushies, chibi figures and keychains. New, preloved,
+              in-stock and pre-order items are all treated the same.
+            </p>
           </Section>
 
-          <Section title="2. When we can’t take one back">
+          <Section title="2. When we can’t take something back">
             <ul>
               <li>You changed your mind. Pre-orders are different: you can cancel one within 14 days of ordering.</li>
-              <li>The wear or missing part was described on the figure’s page before you bought it.</li>
+              <li>The wear or missing part was described on its page before you bought it.</li>
               <li>
-                Tiny paint or finish differences that are normal for prize figures, or light wear to the outer box from
-                its journey.
+                Tiny differences that are normal for how it is made, such as the paint on a prize figure or the stitching
+                on a plushie.
               </li>
-              <li>The damage happened after the figure reached you.</li>
+              <li>Light wear to its outer box or packaging from the journey.</li>
+              <li>The damage happened after it reached you.</li>
             </ul>
           </Section>
 
@@ -45,8 +52,9 @@ export default function ReturnPolicyPage() {
               us as soon as you find it.
             </p>
             <p>
-              Opening a sealed box does not stop you from returning a figure with a fault inside. Your rights under the
-              Consumer Protection Act 1999 may last longer than 7 days, and this policy does not take them away.
+              Opening a sealed box or bag, or taking off a tag, does not stop you from returning something with a fault.
+              Your rights under the Consumer Protection Act 1999 may last longer than 7 days, and this policy does not
+              take them away.
             </p>
           </Section>
 
@@ -58,34 +66,34 @@ export default function ReturnPolicyPage() {
               <li>Send your order number, photos of the problem and a short note about what is wrong.</li>
               <li>We aim to reply within 2 days.</li>
               <li>
-                If we agree the return, we tell you where to send it. Please pack it well, with its box and every part.
+                If we agree the return, we tell you where to send it. Please pack it well, with everything that came with it.
               </li>
             </ol>
             <p>
-              Please keep the figure, its box and the packaging until we have replied. Do not send anything back before
-              then.
+              Until we have replied, please keep the item with its box, tags and packaging, and do not send anything back.
+              Please don’t wash or mend a plushie before then either, so that we can see what is wrong.
             </p>
           </Section>
 
           <Section title="5. Who pays for the return">
             <p>
-              We pay for the return when the fault is ours. That includes a wrong or incomplete figure, a fault, and
+              We pay for the return when the fault is ours. That includes a wrong or incomplete item, a fault, and
               damage that happened on the way to you.
             </p>
           </Section>
 
           <Section title="6. Your refund">
             <ul>
-              <li>We check the figure when it reaches us, and start your refund within 14 days of getting it back.</li>
-              <li>You get back what you paid for the figure and its original delivery.</li>
+              <li>We check the item when it reaches us, and start your refund within 14 days of getting it back.</li>
+              <li>You get back what you paid for the item and its original delivery.</li>
               <li>
                 The money goes back the way you paid. Your bank or e-wallet may need another 3 to 10 working days to show
                 it.
               </li>
-              <li>If the figure comes back in a worse state than it reached you, we may refund less.</li>
+              <li>If it comes back in a worse state than it reached you, we may refund less.</li>
             </ul>
             <p>
-              We don’t do direct swaps, because we often have only one of each figure. We refund you, and you can order
+              We don’t do direct swaps, because we often have only one of each item. We refund you, and you can order
               another.
             </p>
           </Section>
