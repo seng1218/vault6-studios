@@ -1,19 +1,22 @@
 import { pageMetadata } from "@/lib/seo";
-import { ChangeNotice, InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
+import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/terms",
   title: "Terms and conditions",
-  description: "The terms for buying anime figures from Vault 6 Studios: how orders, pre-orders, delays and cancellations work.",
+  description: "The terms for buying anime figures and BTS items from Vault 6 Studios: how orders, pre-orders, delays and cancellations work.",
 });
 
 export default function TermsPage() {
   return (
     <InfoPageTemplate
       title="Terms and conditions"
-      subtitle={POLICIES_UPDATED}
+      subtitle="Updated 28 December 2026"
       content={
         <>
+          <p className="mb-6">
+            On 28 December 2026 we added our BTS items to this page. The rules for figures did not change.
+          </p>
           <ChangeNotice />
 
           <Section title="1. These terms">
@@ -29,20 +32,24 @@ export default function TermsPage() {
 
           <Section title="2. Who we are">
             <p>
-              Vault 6 Studios, by Crafted Legacies, is a private seller of Japanese collectible figures in Malaysia. We
-              sell new and preloved (second-hand) figures. You can reach us through our{" "}
+              Vault 6 Studios, by Crafted Legacies, is a private seller of Japanese collectible figures and official
+              BTS merchandise in Malaysia. Our figures are new or preloved (second-hand). You can reach us through our{" "}
               <TextLink href="/contact">contact page</TextLink>.
             </p>
             <p>
               We are not an authorised distributor of any figure maker. Character names, trademarks and artwork belong to
-              their owners. We use the names only to say what each figure is.
+              their owners. We use the names only to say what each item is.
+            </p>
+            <p>
+              We are an independent shop. We are not connected with BTS or their company.
             </p>
           </Section>
 
-          <Section title="3. Genuine figures, honestly described">
+          <Section title="3. Genuine items, honestly described">
             <p>
-              Every figure we sell is genuine, whether it is new or preloved. We do not sell bootlegs. If you believe a
-              figure from us is not genuine, tell us and we will put it right under our{" "}
+              Every figure we sell is genuine, whether it is new or preloved, and every BTS item is official merchandise. We
+              do not sell bootlegs. If you believe something from us is not genuine, tell us and we will put it right
+              under our{" "}
               <TextLink href="/return-policy">returns policy</TextLink>.
             </p>
             <p>Each figure’s page gives its condition:</p>
@@ -51,15 +58,15 @@ export default function TermsPage() {
               <li><strong>BIB (opened, back in box):</strong> the box has been opened and the figure put back.</li>
             </ul>
             <p>
-              If an opened or preloved figure has visible wear or a missing part, we say so before you buy. Colours can
+              If an opened or preloved item has visible wear or a missing part, we say so before you buy. Colours can
               look a little different on your screen. If you want more photos first, just ask.
             </p>
           </Section>
 
           <Section title="4. Placing an order">
             <ul>
-              <li>Putting a figure in your cart does not hold it for you.</li>
-              <li>When you go to pay, we hold an in-stock figure for you for 30 minutes while you pay.</li>
+              <li>Putting something in your cart does not hold it for you.</li>
+              <li>When you go to pay, we hold an in-stock item for you for 30 minutes while you pay.</li>
               <li>
                 Your order is confirmed, and we have a contract, once Razorpay Curlec or Stripe tells us your payment
                 went through. Your order number appears on the screen after you pay. Please keep it.
@@ -78,9 +85,9 @@ export default function TermsPage() {
             <p>Prices can change, but not for an order you have already paid for.</p>
           </Section>
 
-          <Section title="6. In-stock figures and delays">
+          <Section title="6. In-stock items and delays">
             <p>
-              We post in-stock figures within 7 days of your payment. The{" "}
+              We post in-stock figures and BTS items within 7 days of your payment. The{" "}
               <TextLink href="/shipping">delivery page</TextLink> has the costs and details.
             </p>
             <p>
@@ -92,7 +99,7 @@ export default function TermsPage() {
 
           <Section title="7. Pre-orders">
             <p>
-              Some figures come to us from overseas, usually China, after you order. Their pages say
+              Some items come to us from overseas, usually China, after you order. Their pages say
               “Pre-order”. You pay in full when you order.
             </p>
             <ul>
@@ -115,7 +122,7 @@ export default function TermsPage() {
           <Section title="8. When we may cancel">
             <p>We may cancel an order and refund you in full, including delivery, if:</p>
             <ul>
-              <li>the figure is damaged before we post it</li>
+              <li>the item is damaged before we post it</li>
               <li>it was sold to someone else at the same moment</li>
               <li>the price was clearly a mistake</li>
               <li>we have good reason to suspect fraud</li>
@@ -128,7 +135,7 @@ export default function TermsPage() {
 
           <Section title="9. Returns">
             <p>
-              If your figure arrives damaged, faulty, incomplete or different from its page, our{" "}
+              If something arrives damaged, faulty, incomplete or different from its page, our{" "}
               <TextLink href="/return-policy">returns policy</TextLink> explains what to do.
             </p>
           </Section>
@@ -136,7 +143,7 @@ export default function TermsPage() {
           <Section title="10. Our responsibility to you">
             <p>
               If something goes wrong with an order and it is our fault, the most we pay is what you paid for that order.
-              We are not responsible for losses we could not have expected, or for damage caused after the figure reached
+              We are not responsible for losses we could not have expected, or for damage caused after the item reached
               you. These limits do not apply where the law says we can’t limit what we owe you.
             </p>
           </Section>

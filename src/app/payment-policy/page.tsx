@@ -1,5 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
-import { ChangeNotice, InfoPageTemplate, POLICIES_UPDATED, Section, TextLink } from "@/components/info-page-template";
+import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/payment-policy",
@@ -14,9 +14,12 @@ export default function PaymentPolicyPage() {
   return (
     <InfoPageTemplate
       title="Payment"
-      subtitle={POLICIES_UPDATED}
+      subtitle="Updated 28 December 2026"
       content={
         <>
+          <p className="mb-6">
+            On 28 December 2026 we added our BTS items to this page. The rules for figures did not change.
+          </p>
           <ChangeNotice />
 
           <Section title="1. How you can pay">
@@ -54,7 +57,7 @@ export default function PaymentPolicyPage() {
 
           <Section title="3. When you are charged">
             <p>
-              You pay in full when you order, for in-stock figures and pre-orders alike. We don’t offer deposits or
+              You pay in full when you order, for in-stock items and pre-orders alike. We don’t offer deposits or
               instalments. The <TextLink href="/shipping">delivery page</TextLink> says when we post each kind of order.
             </p>
           </Section>
@@ -62,7 +65,7 @@ export default function PaymentPolicyPage() {
           <Section title="4. If a payment doesn’t go through">
             <p>
               Your order is not confirmed, and your cart is still there if you want to try again. If you had already opened
-              the payment page, the figure may stay on hold for up to 35 minutes.
+              the payment page, the item may stay on hold for up to 35 minutes.
             </p>
             <p>
               If your bank shows the money as taken but you have no confirmed order, don’t pay again. Send us your order
@@ -82,7 +85,7 @@ export default function PaymentPolicyPage() {
               <li>Refunds go back the way you paid.</li>
               <li>If an order is cancelled, or you choose a refund because it is late, we start it within 7 days.</li>
               <li>
-                For a return, we start it within 14 days of getting the figure back. See our{" "}
+                For a return, we start it within 14 days of getting the item back. See our{" "}
                 <TextLink href="/return-policy">returns policy</TextLink>.
               </li>
               <li>Your bank or e-wallet may then need another 3 to 10 working days to show the money.</li>
