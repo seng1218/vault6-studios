@@ -9,7 +9,7 @@ import { fetchDhlForAdmin, fetchPricesForAdmin, fetchRatesForAdmin } from "@/app
 import { fetchThemeForAdmin } from "@/app/actions/theme-actions";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { fetchOrders } from "@/app/actions/order-actions";
-import { fetchMembersForAdmin } from "@/app/actions/member-actions";
+import { fetchMembersForAdmin } from "@/app/actions/member-admin-actions";
 import { verifyOmniKey, checkAdminAuth, logoutAdmin, isTOTPConfigured } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { SHELF_CODES } from "@/lib/figures";
@@ -146,7 +146,7 @@ export default function AdminPage() {
             {tab === "theme" && <ThemeTab saved={data.theme} run={run} busy={busy} />}
             {tab === "delivery" && <DeliveryTab key={JSON.stringify([data.prices, data.dhl, data.rates])} saved={data.prices} dhl={data.dhl} rates={data.rates} figures={data.figures} run={run} busy={busy} />}
             {tab === "hours" && <HoursTab key={JSON.stringify(data.hours)} saved={data.hours} run={run} busy={busy} />}
-            {tab === "members" && <Members members={data.members} />}
+            {tab === "members" && <Members members={data.members} orders={data.orders} run={run} busy={busy} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>
         )}

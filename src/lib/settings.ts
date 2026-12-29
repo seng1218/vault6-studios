@@ -4,7 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { readHours, type Hours } from "@/lib/store";
 
 /** What the shop can change from its admin page. Login secrets share the table, so only these may be read here. */
-type Setting = "announcement" | "bts-sign" | "delivery" | "dhl" | "hours" | "rates" | "theme";
+type Setting = "announcement" | "bts-sign" | "delivery" | "dhl" | "hidden-members" | "hours" | "rates" | "theme";
 
 export async function readSetting(key: Setting): Promise<string | undefined> {
   const db = await getPrisma();
@@ -24,5 +24,10 @@ export const dhlChange = (): Promise<number> => readSetting("dhl").catch(() => u
 export const exchangeRates = (): Promise<Rates> => readSetting("rates").catch(() => undefined).then(readRates);
 /** When people can visit the shop */
 export const openingHours = (): Promise<Hours> => readSetting("hours").catch(() => undefined).then(readHours);
+/** Members the shop keeps off the public page. Not caught: when this can't be read, nobody should be shown. */
+export async function hiddenMembers(): Promise<string[]> {
+  const { ids } = JSON.parse((await readSetting("hidden-members")) ?? "{}");
+  return Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : [];
+}
 /** What shoppers pay now */
 export const deliveryPricesNow = async (): Promise<DeliveryPrices> => pricesOn(await deliveryPrices(), new Date());

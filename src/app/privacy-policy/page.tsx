@@ -98,14 +98,14 @@ export default function PrivacyPolicyPage() {
               and dates of your latest three. If you don’t choose a display name, your real name is shown. We never show
               your address, phone number, email or what you paid.
             </p>
-            <p>You can turn it off again whenever you like.</p>
+            <p>You can turn it off again whenever you like. We may also take a profile off the page ourselves, for example if its name is offensive.</p>
           </Section>
 
           <Section title="6. How long we keep it">
             <ul>
               <li><strong>Orders:</strong> 7 years, for tax and business records.</li>
               <li>
-                <strong>Your account:</strong> until you ask us to delete it. We may keep a limited record for up to 2 years
+                <strong>Your account:</strong> until you ask us to delete it. Your orders stay in our records, as above. We may keep a limited record for up to 2 years
                 in case of a dispute.
               </li>
               <li><strong>Messages:</strong> up to 3 years.</li>

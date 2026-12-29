@@ -3,11 +3,11 @@
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { getMemberId, makeMemberToken, MEMBER_SESSION_SECONDS } from "@/lib/member-session";
+import { getMemberId, memberSecret } from "@/lib/member-session";
+import { isGenuine, makeToken, MEMBER_SESSION_SECONDS, readToken } from "@/lib/member-token";
+import { hiddenMembers } from "@/lib/settings";
 import { profileChange, publicMember, type ProfileChange } from "@/lib/member-profile";
 import { sameSecret } from "@/lib/admin-session";
-import { checkAdminAuth } from "@/app/actions/auth-actions";
-import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { PAID_STATUSES } from "@/lib/shop-admin";
 import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
 
@@ -78,7 +78,7 @@ export async function registerMember(data: { name: string; email: string; passwo
     });
 
     const cookieStore = await cookies();
-    setCookies(cookieStore, await makeMemberToken(user.id), user.name);
+    setCookies(cookieStore, await makeToken("login", memberSecret(), user.id, user.passwordHash), user.name);
     return { success: true };
   } catch (err) {
     console.error("Register error:", err);
@@ -98,11 +98,34 @@ export async function loginMember(data: { email: string; password: string }) {
     if (!valid) return { success: false, error: "Invalid email or password." };
 
     const cookieStore = await cookies();
-    setCookies(cookieStore, await makeMemberToken(user.id), user.name);
+    setCookies(cookieStore, await makeToken("login", memberSecret(), user.id, user.passwordHash), user.name);
     return { success: true };
   } catch (err) {
     console.error("Login error:", err);
     return { success: false, error: "Login failed. Try again." };
+  }
+}
+
+/** Saves a new password for whoever holds a link the shop made. The link then stops working, and so does every older login. */
+export async function choosePassword(token: string, password: string): Promise<{ success: boolean; error?: string }> {
+  const OLD = { success: false, error: "This link has been used or is more than a day old. Please ask us for a new one." };
+  try {
+    if (await tooManyTries("reset")) return { success: false, error: TOO_MANY_TRIES };
+    if (typeof password !== "string" || password.length < 8) return { success: false, error: "The password needs at least 8 characters." };
+    const claim = readToken(token);
+    if (!claim) return OLD;
+    const db = await getPrisma();
+    const user = await db.user.findUnique({ where: { id: claim.userId } });
+    if (!user || !(await isGenuine("reset", memberSecret(), claim, user.passwordHash))) return OLD;
+    const passwordHash = await hashPassword(password);
+    // Only while the old password is still there, so two people with one link can't both use it
+    const { count } = await db.user.updateMany({ where: { id: user.id, passwordHash: user.passwordHash }, data: { passwordHash } });
+    if (!count) return OLD;
+    setCookies(await cookies(), await makeToken("login", memberSecret(), user.id, passwordHash), user.name);
+    return { success: true };
+  } catch (err) {
+    console.error("choosePassword error:", err);
+    return { success: false, error: "The password could not be saved. Please try again." };
   }
 }
 
@@ -241,29 +264,16 @@ const PUBLIC_MEMBER = {
   },
 };
 
-/** Every member, for the shop only: this one has contact details. */
-export async function fetchMembersForAdmin() {
-  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
-  try {
-    const db = await getPrisma();
-    const users = await db.user.findMany({
-      select: {
-        id: true, name: true, email: true, phone: true, city: true, state: true, isPublicProfile: true, createdAt: true,
-        orders: { where: { status: { in: PAID_STATUSES } }, select: { total: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-    return { success: true, data: users };
-  } catch (err) {
-    console.error("fetchMembersForAdmin error:", err);
-    return { success: false, error: "Failed to fetch members." };
-  }
+/** Whether the shop keeps the signed-in member off the public page */
+export async function amIHidden(): Promise<boolean> {
+  const id = await getMemberId();
+  return id !== null && (await hiddenMembers()).includes(id);
 }
 
 export async function fetchAllMembers() {
   try {
     const db = await getPrisma();
-    const users = await db.user.findMany({ where: { isPublicProfile: true }, select: PUBLIC_MEMBER, orderBy: { createdAt: "desc" } });
+    const users = await db.user.findMany({ where: { isPublicProfile: true, id: { notIn: await hiddenMembers() } }, select: PUBLIC_MEMBER, orderBy: { createdAt: "desc" } });
     return { success: true, data: users.map(publicMember) };
   } catch (err) {
     console.error("fetchAllMembers error:", err);
@@ -274,6 +284,7 @@ export async function fetchAllMembers() {
 export async function fetchMemberById(id: string) {
   try {
     const db = await getPrisma();
+    if ((await hiddenMembers()).includes(id)) return { success: false, error: "Member not found." };
     const user = await db.user.findUnique({ where: { id, isPublicProfile: true }, select: PUBLIC_MEMBER });
     if (!user) return { success: false, error: "Member not found." };
     return { success: true, data: publicMember(user) };

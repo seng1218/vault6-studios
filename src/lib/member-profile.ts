@@ -17,6 +17,18 @@ export function profileChange(input: unknown): ProfileChange {
   return change;
 }
 
+export interface Contact { name: string; email: string; phone: string }
+
+/** Tidies the details the shop corrected for a member. A string says what is wrong with them. */
+export function checkContact(form: unknown): Contact | string {
+  const from = (form ?? {}) as Record<string, unknown>;
+  const [name, email, phone] = ["name", "email", "phone"].map((field) => (typeof from[field] === "string" ? (from[field] as string).replace(/\s+/g, " ").trim() : ""));
+  if (!name || name.length > 100) return "Please give a name of up to 100 letters.";
+  if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 200) return "That email doesn’t look right.";
+  if (phone.length > TEXT_LIMITS.phone) return "That phone number is too long.";
+  return { name, email: email.toLowerCase(), phone };
+}
+
 export function computeTier(paid: { total: number }[]): string {
   const spend = paid.reduce((sum, o) => sum + o.total, 0);
   if (paid.length >= 10 || spend >= 800) return "DIRECTOR";

@@ -71,6 +71,8 @@ interface WishlistItemData {
 }
 
 interface Props {
+  /** The shop keeps them off the public page */
+  hidden: boolean;
   user: UserData;
   orders: OrderData[];
   wishlist: WishlistItemData[];
@@ -96,7 +98,7 @@ function fmt(amount: number): string {
 
 type Tab = "profile" | "orders" | "watchlist";
 
-export function MemberDashboard({ user, orders, wishlist: initialWishlist, firstTab }: Props) {
+export function MemberDashboard({ hidden, user, orders, wishlist: initialWishlist, firstTab }: Props) {
   const router = useRouter();
   const { cart, takeHome } = useCart();
   const [tab, setTab] = useState<Tab>(firstTab);
@@ -311,6 +313,7 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
                       <div className="space-y-1">
                         <p className="text-sm font-bold">Show me on the members page</p>
                         <p className="text-sm opacity-85 leading-relaxed max-w-[300px]">Anyone who visits can see your profile and what you’ve ordered.</p>
+                        {hidden && <p className="text-sm font-bold leading-relaxed max-w-[300px]">We’ve taken your profile off that page for now. Please message us if you’d like to know why.</p>}
                       </div>
                       <button 
                         type="button"

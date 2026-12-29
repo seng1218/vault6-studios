@@ -12,14 +12,16 @@ const PICKUP_STATUS: Record<string, string> = { SHIPPED: "Ready to collect", COM
 export const isPickup = (order: { state: string }) => order.state === PICKUP.label;
 export const statusText = (status: string, pickup: boolean) => (pickup && PICKUP_STATUS[status]) || ORDER_STATUS[status] || status;
 
-/** WhatsApp to a buyer whose order is ready, already written. Null when the phone number can't be one. */
-export function readyMessage(order: { customerName: string; orderNumber: string; phone: string }): string | null {
+/** WhatsApp to a customer, already written. Null when the phone number can't be one. */
+export function whatsapp(phone: string, text: string): string | null {
   // People type 012-345 6789, +60 12 345 6789 or 6012 3456789
-  const digits = order.phone.replace(/\D/g, "").replace(/^00/, "").replace(/^(?:0(?=1)|(?=1\d{8,9}$))/, "60");
-  if (!/^[1-9]\d{7,14}$/.test(digits)) return null;
-  const text = `Hi ${order.customerName}, your order ${order.orderNumber} is ready to collect from Vault 6 Studios. We’re at ${ADDRESS_LINE}. Please show your order number at the counter. We’ll keep your order for ${KEEP_DAYS} days. Opening hours and map: ${SITE}/visit`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  const digits = phone.replace(/\D/g, "").replace(/^00/, "").replace(/^(?:0(?=1)|(?=1\d{8,9}$))/, "60");
+  return /^[1-9]\d{7,14}$/.test(digits) ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : null;
 }
+
+/** Tells a buyer their order is ready */
+export const readyMessage = (order: { customerName: string; orderNumber: string; phone: string }) =>
+  whatsapp(order.phone, `Hi ${order.customerName}, your order ${order.orderNumber} is ready to collect from Vault 6 Studios. We’re at ${ADDRESS_LINE}. Please show your order number at the counter. We’ll keep your order for ${KEEP_DAYS} days. Opening hours and map: ${SITE}/visit`);
 
 /** The statuses of an order the shop has the money for */
 export const PAID_STATUSES = ["PAID", "SHIPPED", "COMPLETED"];

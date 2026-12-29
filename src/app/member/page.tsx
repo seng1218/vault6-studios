@@ -2,7 +2,7 @@ import { isPickup } from "@/lib/shop-admin";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { getMemberSession, getMemberOrders, getMemberWishlist } from "@/app/actions/member-actions";
+import { amIHidden, getMemberSession, getMemberOrders, getMemberWishlist } from "@/app/actions/member-actions";
 import { HIDDEN } from "@/lib/seo";
 import { MemberDashboard } from "@/components/member-dashboard";
 
@@ -16,9 +16,10 @@ export default async function MemberPage({ searchParams }: Props) {
   const user = await getMemberSession();
   if (!user) redirect("/login?next=/member");
 
-  const [ordersRes, wishlistRes] = await Promise.all([
+  const [ordersRes, wishlistRes, hidden] = await Promise.all([
     getMemberOrders(),
     getMemberWishlist(),
+    amIHidden(),
   ]);
 
   const orders = (ordersRes.success ? ordersRes.data ?? [] : []).map(o => ({
@@ -62,6 +63,7 @@ export default async function MemberPage({ searchParams }: Props) {
       <div className="flex-1 pt-12 md:pt-14 pb-20 px-4 md:px-6">
         <div className="max-w-5xl mx-auto">
           <MemberDashboard
+            hidden={hidden}
             user={{
               id: user.id,
               name: user.name,

@@ -6,6 +6,7 @@ import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isSignedIn, loginMember } from "@/app/actions/member-actions";
+import { chatLink } from "@/lib/store";
 import { maybeSignedIn, nextPage } from "@/lib/next-page";
 
 function LoginForm() {
@@ -47,6 +48,7 @@ function LoginForm() {
         <input type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
       </label>
       <button type="submit" className="btn btn-big" disabled={loading}>{loading ? "Logging in…" : "Log in"}</button>
+      <p>Forgot your password? <a className="text-link" href={chatLink("Hi Vault 6, I forgot the password for my account. My email is: ")} target="_blank" rel="noopener noreferrer">Ask us for a new one on WhatsApp</a></p>
       <p>New here? <Link href={search ? `/join?${search}` : "/join"} className="text-link">Make an account</Link></p>
     </form>
   );
