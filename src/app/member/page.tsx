@@ -1,3 +1,4 @@
+import { isPickup } from "@/lib/shop-admin";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -27,6 +28,7 @@ export default async function MemberPage({ searchParams }: Props) {
     subtotal: o.subtotal,
     shipping: o.shipping,
     status: o.status,
+    pickup: isPickup(o),
     trackingNumber: o.trackingNumber,
     createdAt: o.createdAt.toISOString(),
     items: o.items.map(i => ({

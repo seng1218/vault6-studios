@@ -45,10 +45,13 @@ export const REGIONS = [
   { label: "INTERNATIONAL", country: "INTERNATIONAL", zone: null, fee: null, freeFrom: Infinity, currency: "USD" },
 ] as const;
 
-export type Region = (typeof REGIONS)[number];
+/** Not a place we send to: the buyer collects from the shop. It is saved as the order's state, like the areas above. */
+export const PICKUP = { label: "STORE PICKUP", country: "MALAYSIA", zone: null, fee: 0, freeFrom: 0, currency: "MYR" } as const;
+
+export type Region = (typeof REGIONS)[number] | typeof PICKUP;
 
 export function findRegion(label: unknown): Region | undefined {
-  return REGIONS.find((r) => r.label === label);
+  return [...REGIONS, PICKUP].find((r) => r.label === label);
 }
 
 export const PARCELS = {

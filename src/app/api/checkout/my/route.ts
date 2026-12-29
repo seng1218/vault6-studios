@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     const data = await res.json();
     if (!res.ok || !data.short_url) throw new Error(data?.error?.description ?? `Razorpay HTTP ${res.status}`);
 
-    return NextResponse.json({ paymentUrl: data.short_url });
+    return NextResponse.json({ paymentUrl: data.short_url, orderNumber });
   } catch (error) {
     if (error instanceof CheckoutError) {
       return NextResponse.json({ error: error.message }, { status: error.status });

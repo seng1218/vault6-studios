@@ -150,7 +150,7 @@ export async function getMemberOrders() {
     const orders = await db.order.findMany({
       where: { userId },
       select: {
-        id: true, orderNumber: true, subtotal: true, shipping: true, total: true, status: true, trackingNumber: true, createdAt: true,
+        id: true, orderNumber: true, subtotal: true, shipping: true, total: true, status: true, state: true, trackingNumber: true, createdAt: true,
         items: { select: { id: true, artifactId: true, artifactName: true, price: true, quantity: true } },
       },
       orderBy: { createdAt: "desc" },

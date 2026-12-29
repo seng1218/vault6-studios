@@ -69,6 +69,7 @@ export default async function VisitPage() {
             <div className="gutter" style={{ paddingTop: 26, paddingBottom: 34 }}>
               <h2 id="waiting" className="display" style={{ fontSize: 40, lineHeight: 1 }}>Waiting on the shelf today</h2>
               <p style={{ marginTop: 8, maxWidth: "36em" }}>Everything on this site that has a photo is in the shop too, until it’s sold. That’s {here.length} right now. Pre-orders come later, from overseas.</p>
+              <p style={{ marginTop: 8, maxWidth: "36em" }}>You can also buy online and collect here for free. Choose it in your cart, and wait for our message before you come.</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0 26px" }}>
                 <Link prefetch={false} href="/collection" className="text-link">See the figures</Link>
                 <Link prefetch={false} href="/bts" className="text-link">See the BTS corner</Link>

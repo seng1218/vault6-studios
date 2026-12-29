@@ -7,6 +7,9 @@ export const ADDRESS_LINE = `${ADDRESS.street}, ${ADDRESS.postcode} ${ADDRESS.ar
 export const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ADDRESS_LINE}, Malaysia`)}`;
 export const WAZE = `https://waze.com/ul?q=${encodeURIComponent(`${ADDRESS_LINE}, Malaysia`)}&navigate=yes`;
 
+/** How long an order waits at the counter after the buyer hears it's ready */
+export const KEEP_DAYS = 14;
+
 /** Opens WhatsApp with the message already written */
 export const chatLink = (text: string) => `https://wa.me/${PHONE.digits}?text=${encodeURIComponent(text)}`;
 

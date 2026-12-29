@@ -58,7 +58,8 @@ export default function PaymentPolicyPage() {
           <Section title="3. When you are charged">
             <p>
               You pay in full when you order, for in-stock items and pre-orders alike. We don’t offer deposits or
-              instalments. The <TextLink href="/shipping">delivery page</TextLink> says when we post each kind of order.
+              instalments. The <TextLink href="/shipping">delivery page</TextLink> says when we post each kind of order, or have it
+              ready to collect.
             </p>
           </Section>
 

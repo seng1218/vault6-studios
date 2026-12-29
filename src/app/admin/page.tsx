@@ -129,7 +129,7 @@ export default function AdminPage() {
         {data && (
           <>
             <div className="admin-cols">
-              <Count value={toSend} label={toSend === 1 ? "paid order to send" : "paid orders to send"} />
+              <Count value={toSend} label={toSend === 1 ? "paid order to do" : "paid orders to do"} />
               <Count value={stock.units} label={`items in stock, across ${stock.listings} listings`} />
               <Count value={`RM ${stock.value.toLocaleString("en-MY")}`} label="worth of stock" />
             </div>

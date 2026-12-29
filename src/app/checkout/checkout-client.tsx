@@ -8,8 +8,9 @@ import { Footer } from "@/components/footer";
 import { useCurrency } from "@/components/currency-provider";
 import { useCart, type CartItem } from "@/components/cart-provider";
 import { COUNTRIES, findCountry } from "@/lib/dhl";
-import { cents, findRegion, parcelFor, PARCELS, parsePrice, REGIONS, shippingFor, showCents, type DeliveryPrices } from "@/lib/pricing";
+import { cents, findRegion, parcelFor, PARCELS, parsePrice, PICKUP, REGIONS, shippingFor, showCents, type DeliveryPrices } from "@/lib/pricing";
 import { pageOf, type Figure } from "@/lib/figures";
+import { ADDRESS_LINE, KEEP_DAYS, MAPS } from "@/lib/store";
 
 const REGION_NAMES: Record<string, string> = {
   "PENINSULAR MALAYSIA": "Peninsular Malaysia",
@@ -43,6 +44,7 @@ export function CheckoutClient({
   figures,
   prices,
   dhl,
+  hours,
   from,
   overseas,
   initialMember = null,
@@ -51,6 +53,8 @@ export function CheckoutClient({
   prices: DeliveryPrices;
   /** How far our overseas prices are from DHL’s card, in percent */
   dhl: number;
+  /** When the shop is open, in words */
+  hours: { weekday: string; weekend: string; away: string | null };
   /** The country this visit comes from */
   from: string;
   overseas: boolean;
@@ -73,13 +77,14 @@ export function CheckoutClient({
     if (savedRegion || !overseas) return savedRegion?.label ?? REGIONS[0].label;
     return findCountry(from)?.code ?? REGIONS.find((r) => r.country === "SINGAPORE" && from === "SG")?.label ?? REGIONS[0].label;
   });
+  const [pickup, setPickup] = useState(false);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Where a figure stood when she was put back, so her light can stay on
   const [emptySpots, setEmptySpots] = useState<number[]>([]);
 
-  const country = findCountry(place);
-  const region = country ? ABROAD : findRegion(place) ?? REGIONS[0];
+  const country = pickup ? undefined : findCountry(place);
+  const region = pickup ? PICKUP : country ? ABROAD : findRegion(place) ?? REGIONS[0];
   const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
   const sizes = cart.map((item) => ({ bts: listing(item)?.bts ?? null, cm: listing(item)?.cm ?? null, quantity: item.quantity }));
   const delivery = shippingFor(region, totalPrice, sizes, prices, country && { country, change: dhl });
@@ -96,7 +101,8 @@ export function CheckoutClient({
   const one = totalItems === 1;
 
   // Anime figures are "she" in this shop. BTS items are things.
-  const toys = cart.some((item) => listing(item)?.bts), it = one && toys ? "it" : one ? "her" : "them";
+  const toys = cart.some((item) => listing(item)?.bts), it = one && toys ? "it" : one ? "her" : "them", they = { it: "it", her: "she", them: "they" }[it];
+  const preorder = pickup && cart.some((item) => listing(item)?.preorder);
   const problem = (item: CartItem) => {
     if (figures.length === 0) return null; // the shop could not be read just now; the server checks again before payment
     const f = listing(item);
@@ -130,11 +136,8 @@ export function CheckoutClient({
           customerName: form.name,
           customerEmail: form.email,
           customerPhone: form.phone,
-          address: form.address,
-          city: form.city,
           state: region.label,
-          country: country?.code,
-          zip: form.zip,
+          ...(!pickup && { address: form.address, city: form.city, zip: form.zip, country: country?.code }),
           // The server works out the price itself; this only lets it spot an outdated cart
           total,
           charge,
@@ -143,6 +146,10 @@ export function CheckoutClient({
       });
       const data = await res.json();
       if (!res.ok || !data.paymentUrl) throw new Error(data.error ?? "Could not start the payment. Please try again.");
+      // So the thank-you page can say “collect” instead of “courier”
+      try {
+        if (pickup && data.orderNumber) localStorage.setItem("v6_collect", data.orderNumber);
+      } catch { /* the page then thanks them without it */ }
       // The cart is cleared on /payment/return once the payment has gone through
       window.location.assign(data.paymentUrl);
     } catch (err) {
@@ -173,16 +180,28 @@ export function CheckoutClient({
       <form onSubmit={pay} className="gutter fill" style={{ paddingTop: 30, paddingBottom: 64, display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "40px 64px" }}>
         <div style={{ flex: "1.3 1 330px", minWidth: 0 }}>
           <h1 className="display big-title" style={{ marginBottom: 34 }}>Taking {it} home</h1>
-          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: initialMember ? 8 : 18 }}>Where should we send {it}?</h2>
-          {initialMember && <p style={{ marginBottom: 18, fontSize: 15, opacity: 0.85 }}>Filled in from your account — edit anything if it needs to go elsewhere.</p>}
+          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: 18 }}>How will {they} get home?</h2>
+          <fieldset className="choices" style={{ marginBottom: 40 }}>
+            <legend className="sr-only">Delivery or pickup</legend>
+            <label>
+              <input type="radio" name="how" checked={!pickup} onChange={() => { setPickup(false); setError(null); }} />
+              <span><strong>Send {it} to me</strong>By courier, to your door</span>
+            </label>
+            <label>
+              <input type="radio" name="how" checked={pickup} onChange={() => { setPickup(true); setError(null); }} />
+              <span><strong>I’ll collect {it}</strong>Free, from our shop in Cheras</span>
+            </label>
+          </fieldset>
+          <h2 className="display" style={{ fontSize: 36, lineHeight: 1, marginBottom: initialMember ? 8 : 18 }}>{pickup ? `Who’s collecting ${it}?` : `Where should we send ${it}?`}</h2>
+          {initialMember && <p style={{ marginBottom: 18, fontSize: 15, opacity: 0.85 }}>Filled in from your account — {pickup ? "change anything you need to." : "edit anything if it needs to go elsewhere."}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "18px 16px" }}>
-            {FIELDS.map(({ key, label, type, autoComplete, flex }) => (
+            {(pickup ? FIELDS.slice(0, 3) : FIELDS).map(({ key, label, type, autoComplete, flex }) => (
               <label key={key} className="field" style={{ flex }}>
                 <span>{country && key === "city" ? "City, and state or province" : country && key === "zip" ? "Postcode, if you have one" : label}</span>
                 <input required={!(country && key === "zip")} type={type ?? "text"} name={key} autoComplete={autoComplete} value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
               </label>
             ))}
-            <label className="field" style={{ flex: "1 1 100%" }}>
+            {!pickup && <label className="field" style={{ flex: "1 1 100%" }}>
               <span>Delivery area</span>
               <select name="place" value={place} onChange={(e) => setPlace(e.target.value)}>
                 {allowedRegions.filter((r) => r !== ABROAD).map((r) => <option key={r.label} value={r.label}>{REGION_NAMES[r.label] ?? r.label}</option>)}
@@ -190,8 +209,18 @@ export function CheckoutClient({
               </select>
               {country && <span style={{ margin: "8px 0 0" }}>Your country may charge import tax, which you pay when the parcel arrives. <Link href="/shipping" className="text-link">More about delivery</Link></span>}
               {!overseas && <span style={{ margin: "8px 0 0" }}>Orders outside Malaysia are paused for now.</span>}
-            </label>
+            </label>}
           </div>
+          {pickup && (
+            <div className="collect">
+              <address>{ADDRESS_LINE}</address>
+              <p>Monday to Friday: {hours.weekday}<br />Saturday and Sunday: {hours.weekend}</p>
+              {hours.away && <p><strong>{hours.away}</strong></p>}
+              <a className="text-link" href={MAPS} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+              <p><strong>Please wait for our message before you come.</strong> We’ll contact you when {they === "they" ? "they’re" : `${they}’s`} ready. Show your order number at the counter, and we’ll hand {it} over. We’ll keep {it} for {KEEP_DAYS} days.</p>
+              {preorder && <p>Pre-orders come from overseas first, so we’ll tell you the date we expect to have yours.</p>}
+            </div>
+          )}
           <h2 className="display" style={{ fontSize: 36, lineHeight: 1, margin: "44px 0 18px" }}>How you’ll pay</h2>
           <p style={{ maxWidth: "34em" }}>
             {region.country === "MALAYSIA"
@@ -239,11 +268,11 @@ export function CheckoutClient({
             </ul>
             <dl style={{ margin: "20px 0", display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
               <dt>{toys ? "Items" : "Figures"}</dt><dd style={{ textAlign: "right" }}>{showCents(itemsCents, currency)}</dd>
-              <dt>Delivery{country ? " by DHL Express" : region.zone && delivery > 0 && `, ${PARCELS[parcelFor(sizes)].name.toLowerCase()}`}</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
+              <dt>{pickup ? "Pickup" : "Delivery"}{country ? " by DHL Express" : region.zone && delivery > 0 && `, ${PARCELS[parcelFor(sizes)].name.toLowerCase()}`}</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
               <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
               <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{toPay}</dd>
             </dl>
-            {Number.isFinite(region.freeFrom) && (
+            {!pickup && Number.isFinite(region.freeFrom) && (
               <div style={{ marginBottom: 22 }}>
                 <p>
                   {left <= 0 ? `You’ve reached ${money(region.freeFrom)}, so delivery is free.` : `Add ${money(left)} more and delivery is free.`}

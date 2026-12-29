@@ -9,7 +9,7 @@ import {
   Package, Heart, User, Shield, Loader2, CheckCircle2, MapPin
 } from "lucide-react";
 import { computeTier, TIER_NAMES } from "@/lib/member-profile";
-import { ORDER_STATUS, PAID_STATUSES } from "@/lib/shop-admin";
+import { PAID_STATUSES, statusText } from "@/lib/shop-admin";
 import { logoutMember, toggleWishlist, updateMemberProfile } from "@/app/actions/member-actions";
 import { useCart } from "@/components/cart-provider";
 
@@ -45,6 +45,8 @@ interface OrderData {
   subtotal: number;
   shipping: number;
   status: string;
+  /** Collected from the shop, not posted */
+  pickup: boolean;
   trackingNumber: string | null;
   createdAt: string;
   items: OrderItemData[];
@@ -78,7 +80,6 @@ interface Props {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const STATUS_NAMES: Record<string, string> = {
-  ...ORDER_STATUS,
   AVAILABLE: "In stock", LIMITED: "In stock", "PRE-ORDER": "Pre-order", "SOLD OUT": "Sold",
 };
 
@@ -458,7 +459,7 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
                              <span className="font-bold text-base md:text-base">{order.orderNumber}</span>
                           </div>
                           <span className={`text-sm font-bold px-3 py-1 rounded border flex-shrink-0 border-foreground/30`}>
-                            {STATUS_NAMES[order.status] ?? order.status}
+                            {statusText(order.status, order.pickup)}
                           </span>
                         </div>
                         <div className="flex items-center gap-6 flex-shrink-0">
@@ -511,10 +512,10 @@ export function MemberDashboard({ user, orders, wishlist: initialWishlist, first
                                    )}
                                 </div>
                                 <Link 
-                                  href={`/tracking?id=${order.trackingNumber ?? order.orderNumber}`} 
+                                  href={order.pickup ? "/visit" : `/tracking?id=${order.trackingNumber ?? order.orderNumber}`}
                                   className="w-full sm:w-auto px-8 py-3 bg-v6-accent text-background rounded text-sm font-bold transition-all text-center"
                                 >
-                                  Track my order
+                                  {order.pickup ? "Where to collect it" : "Track my order"}
                                 </Link>
                               </div>
                             </div>

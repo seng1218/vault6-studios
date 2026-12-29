@@ -22,7 +22,7 @@ test("every page gives the same limit for free delivery", () => {
 
 test("in-stock items are posted within the same number of days everywhere", () => {
   const claims = [...find(/in-stock[^.]{0,80}?within (\d+) days/gi)];
-  assert.ok(claims.length >= 3);
+  assert.ok(claims.length >= 5);
   assert.deepEqual(claims.filter((c) => c.n !== 7), []);
 });
 

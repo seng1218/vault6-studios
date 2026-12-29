@@ -16,7 +16,8 @@ export default function TermsPage() {
       content={
         <>
           <p className="mb-6">
-            On 28 December 2026 we added our BTS items to this page. The rules for figures did not change.
+            On 28 December 2026 we added our BTS items to this page. On 29 December 2026 we added free pickup from our
+            shop. The rules for figures did not change.
           </p>
           <ChangeNotice />
 
@@ -74,7 +75,7 @@ export default function TermsPage() {
                 went through. Your order number appears on the screen after you pay. Please keep it.
               </li>
               <li>We also confirm your order by WhatsApp or email.</li>
-              <li>Please check your address and phone number. If something is wrong, tell us before we post the order.</li>
+              <li>Please check your phone number, and your address if we are sending your order. If something is wrong, tell us before we post the order.</li>
             </ul>
           </Section>
 
@@ -92,11 +93,12 @@ export default function TermsPage() {
             <p>
               We post in-stock figures and BTS items within 7 days of your payment. The{" "}
               <TextLink href="/shipping">delivery page</TextLink> has the costs and details.
+              If you chose to collect from our shop, we get your in-stock items ready within 7 days instead, and message you.
             </p>
             <p>
-              If we can’t post your order in the time we promised, we will tell you by WhatsApp or email. You can then
+              If we can’t post your order, or have it ready to collect, in the time we promised, we will tell you by WhatsApp or email. You can then
               choose to <strong>wait</strong> for a new date, or <strong>cancel for a full refund</strong>, including
-              delivery. If you choose to wait, you can still change your mind until we post the order.
+              delivery. If you choose to wait, you can still change your mind until we post the order or you collect it.
             </p>
           </Section>
 

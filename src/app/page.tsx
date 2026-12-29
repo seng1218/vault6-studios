@@ -50,7 +50,7 @@ const faqSchema = {
       "name": "Does Vault 6 Studios have a physical shop?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": `Yes, in Cheras: ${ADDRESS_LINE}. Our Visit us page has the opening hours.`
+        "text": `Yes, in Cheras: ${ADDRESS_LINE}. You can also buy online and collect there for free. Our Visit us page has the opening hours.`
       }
     },
     {

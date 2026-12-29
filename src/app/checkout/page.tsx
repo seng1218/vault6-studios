@@ -5,14 +5,15 @@ import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { getMemberSession } from "@/app/actions/member-actions";
 import { Announcement } from "@/components/announcement";
 import { toFigure } from "@/lib/figures";
-import { deliveryPricesNow, dhlChange } from "@/lib/settings";
+import { deliveryPricesNow, dhlChange, openingHours } from "@/lib/settings";
+import { awayText, spanText } from "@/lib/store";
 import { CheckoutClient } from "./checkout-client";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your cart | Vault 6 Studios", robots: HIDDEN };
 
 export default async function CheckoutPage() {
-  const [res, member, prices, change, visit] = await Promise.all([fetchArtifacts(), getMemberSession(), deliveryPricesNow(), dhlChange(), headers()]);
+  const [res, member, prices, change, hours, visit] = await Promise.all([fetchArtifacts(), getMemberSession(), deliveryPricesNow(), dhlChange(), openingHours(), headers()]);
   const initialMember = member
     ? {
         name: member.name ?? "",
@@ -30,6 +31,7 @@ export default async function CheckoutPage() {
       <CheckoutClient
         prices={prices}
         dhl={change}
+        hours={{ weekday: spanText(hours.weekday), weekend: spanText(hours.weekend), away: awayText(hours, new Date()) }}
         from={visit.get("cf-ipcountry") ?? "MY"}
         figures={(res.data ?? []).map(toFigure)}
         overseas={process.env.STRIPE_PAUSED !== "true"}

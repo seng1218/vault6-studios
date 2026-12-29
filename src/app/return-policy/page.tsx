@@ -11,18 +11,19 @@ export default function ReturnPolicyPage() {
   return (
     <InfoPageTemplate
       title="Returns"
-      subtitle="Updated 28 December 2026"
+      subtitle="Updated 29 December 2026"
       content={
         <>
           <p className="mb-6">
-            On 28 December 2026 we added our BTS items to this page. The rules for figures did not change.
+            On 28 December 2026 we added our BTS items to this page. On 29 December 2026 we added orders
+            collected from our shop. The rules for figures did not change.
           </p>
           <ChangeNotice />
 
           <Section title="1. When you can return something">
             <p>You can return a figure or a BTS item for a full refund if:</p>
             <ul>
-              <li>it arrived damaged, or it has a fault</li>
+              <li>it arrived or was handed to you damaged, or it has a fault</li>
               <li>it is not the one you ordered, or it is not as its page described</li>
               <li>a part that should be there is missing</li>
               <li>it is not genuine or, for a BTS item, not official merchandise</li>
@@ -42,13 +43,13 @@ export default function ReturnPolicyPage() {
                 on a plushie.
               </li>
               <li>Light wear to its outer box or packaging from the journey.</li>
-              <li>The damage happened after it reached you.</li>
+              <li>The damage happened after it reached you or you collected it.</li>
             </ul>
           </Section>
 
           <Section title="3. How long you have">
             <p>
-              Please tell us within <strong>7 days</strong> of delivery. If a fault could not be seen in that time, tell
+              Please tell us within <strong>7 days</strong> of delivery, or of collecting it from our shop. If a fault could not be seen in that time, tell
               us as soon as you find it.
             </p>
             <p>
@@ -80,12 +81,13 @@ export default function ReturnPolicyPage() {
               We pay for the return when the fault is ours. That includes a wrong or incomplete item, a fault, and
               damage that happened on the way to you.
             </p>
+            <p>If you collected your order, you can also bring it back to our shop. Please message us first.</p>
           </Section>
 
           <Section title="6. Your refund">
             <ul>
               <li>We check the item when it reaches us, and start your refund within 14 days of getting it back.</li>
-              <li>You get back what you paid for the item and its original delivery.</li>
+              <li>You get back what you paid for the item and for its original delivery, if you paid any.</li>
               <li>
                 The money goes back the way you paid. Your bank or e-wallet may need another 3 to 10 working days to show
                 it.
@@ -100,7 +102,7 @@ export default function ReturnPolicyPage() {
 
           <Section title="7. Late or cancelled orders">
             <p>
-              If we can’t post your order in the time we promised, you can choose a full refund instead of waiting. See
+              If we can’t post your order, or have it ready to collect, in the time we promised, you can choose a full refund instead of waiting. See
               sections 6 to 8 of our <TextLink href="/terms">terms</TextLink>.
             </p>
           </Section>

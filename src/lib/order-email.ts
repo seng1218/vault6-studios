@@ -1,6 +1,9 @@
 // The email the shop gets when someone pays. It leaves out the buyer's name, address and contact details:
 // those stay behind the admin login.
 
+import { PICKUP } from "./pricing.ts";
+import { KEEP_DAYS } from "./store.ts";
+
 const ADMIN = "https://www.vault6studios.com/admin";
 /** The delivery policy: posted within this many days of payment */
 const POST_WITHIN_DAYS = 7;
@@ -38,17 +41,20 @@ export function orderEmail(order: PaidOrder, paidAt: Date) {
     : stocked.length > 1 ? "If any of these are on Shopee too, update their stock there now."
     : `If ${items.length > 1 ? `${only.artifactName} is` : toys ? "it’s" : "she’s"} on Shopee too, ${only.left > 0 ? `change ${only.toy ? "its" : "her"} stock there to ${only.left}` : `take ${only.toy ? "it" : "her"} down there`} now.`;
   const place = PLACES[order.state] ?? (order.state === "INTERNATIONAL" ? order.country : order.state);
+  const pickup = order.state === PICKUP.label;
   const dhl = order.state === "INTERNATIONAL";
   const todo = [
     shopee,
-    stocked.length > 0 ? `Post ${items.some((i) => i.preorder) ? `the in-stock ${toys ? "items" : "figures"}` : count === 1 ? her : "them"} by ${due}.` : "",
-    items.some((i) => i.preorder) ? "There’s a pre-order here. Message the buyer the date you expect to post it." : "",
+    stocked.length > 0 ? `${pickup ? "The buyer will collect from your shop. Get" : "Post"} ${items.some((i) => i.preorder) ? `the in-stock ${toys ? "items" : "figures"}` : count === 1 ? her : "them"} ${pickup ? "ready " : ""}by ${due}.` : pickup ? "The buyer will collect from your shop." : "",
+    items.some((i) => i.preorder) ? `There’s a pre-order here. Message the buyer the date you expect ${pickup ? "to have it in your shop" : "to post it"}.` : "",
+    pickup ? `Then open the order in admin, press “Ready to collect” and message the buyer. Keep it for ${KEEP_DAYS} days.` : "",
     dhl ? `Send it by DHL Express Easy to ${place}. The buyer paid ${rm(order.shipping)} for that.${count > 1 ? " Ask DHL to price it as one box and as separate boxes. The buyer paid the cheaper one." : ""}` : "",
   ].filter(Boolean);
 
+  const goingTo = pickup ? "Collecting from your shop" : `Going to: ${place}`;
   const rows = [
     ...items.map((i) => [`${i.artifactName}${i.quantity > 1 ? ` × ${i.quantity}` : ""}${i.preorder ? " (pre-order)" : ""}`, rm(i.price * i.quantity)]),
-    ["Delivery", order.shipping > 0 ? rm(order.shipping) : "Free"],
+    [pickup ? "Pickup" : "Delivery", order.shipping > 0 ? rm(order.shipping) : "Free"],
     ["Total", rm(order.total)],
   ];
   const first = items[0]?.artifactName ?? "Order";
@@ -57,8 +63,8 @@ export function orderEmail(order: PaidOrder, paidAt: Date) {
   const text = [
     `Someone just paid. ${todo.join(" ")}`, "",
     ...rows.map(([name, amount]) => `${name}: ${amount}`), "",
-    `Order number: ${order.orderNumber}`, `Going to: ${place}`, "",
-    `Name, address and phone number are in admin: ${ADMIN}`,
+    `Order number: ${order.orderNumber}`, goingTo, "",
+    `Name${pickup ? "" : ", address"} and phone number are in admin: ${ADMIN}`,
   ].join("\n");
 
   const cell = "padding:10px 0;border-bottom:1px solid #e6d9d2;font-size:16px";
@@ -72,9 +78,9 @@ ${rows.map(([name, amount], i) => {
     return `<tr><td style="${cell}${weight}">${escape(name)}</td><td align="right" style="${cell}${weight};white-space:nowrap">${amount}</td></tr>`;
   }).join("\n")}
 </table>
-<p style="margin:0 0 22px;font-size:16px">Order number: <strong>${escape(order.orderNumber)}</strong><br>Going to: ${escape(place)}</p>
+<p style="margin:0 0 22px;font-size:16px">Order number: <strong>${escape(order.orderNumber)}</strong><br>${escape(goingTo)}</p>
 <p style="margin:0 0 14px"><a href="${ADMIN}" style="display:inline-block;padding:13px 22px;border-radius:4px;background:#5a0e20;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">Open the order in admin</a></p>
-<p style="margin:0;font-size:14px">The buyer’s name, address and phone number are there.</p>
+<p style="margin:0;font-size:14px">The buyer’s name${pickup ? "" : ", address"} and phone number are there.</p>
 </div></body></html>`;
 
   return { subject, text, html };

@@ -30,7 +30,8 @@ export default function PrivacyPolicyPage() {
             <ul>
               <li>
                 <strong>When you order:</strong> your name, email, phone number and delivery address, what you bought, what
-                you paid, the payment reference and your tracking number. We need these to send your order. If you don’t
+                you paid, the payment reference and your tracking number. We need these to send your order. If you collect
+                it from our shop, we don’t ask for your address. If you don’t
                 give them, we can’t.
               </li>
               <li>
@@ -73,7 +74,8 @@ export default function PrivacyPolicyPage() {
                 items you are buying and the amount.
               </li>
               <li>
-                <strong>The courier</strong> gets your name, address and phone number, so they can deliver. For parcels
+                <strong>The courier</strong> gets your name, address and phone number, so they can deliver. If you collect your order, no
+                courier is involved. For parcels
                 leaving Malaysia, customs also sees what is inside and its value.
               </li>
               <li><strong>Cloudflare</strong> runs our website, stores our data, protects the site and counts visits.</li>

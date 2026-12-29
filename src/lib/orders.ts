@@ -4,7 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
 import { orderEmail, type PaidOrder } from "@/lib/order-email";
 import { findCountry, readChange } from "@/lib/dhl";
-import { cents, findRegion, parsePrice, pricesOn, readPrices, readRates, shippingFor, sizeOfListing, type Rates, type Region } from "@/lib/pricing";
+import { cents, findRegion, parsePrice, PICKUP, pricesOn, readPrices, readRates, shippingFor, sizeOfListing, type Rates, type Region } from "@/lib/pricing";
 import { readSetting } from "@/lib/settings";
 import { btsKind } from "@/lib/bts";
 
@@ -63,11 +63,13 @@ export async function createPendingOrder(
   const customerName = text(body.customerName, 200);
   const customerEmail = text(body.customerEmail, 200).toLowerCase();
   const phone = text(body.customerPhone, 40);
-  const address = text(body.address, 500);
-  const city = text(body.city, 100);
-  const zip = text(body.zip, 20);
-  if (!customerName || !phone || !address || !city || (!zip && !country) || !/^\S+@\S+\.\S+$/.test(customerEmail)) {
-    throw new CheckoutError("Please fill in every delivery field with valid details.");
+  // Someone who collects has no need to leave an address, so none is kept
+  const pickup = region === PICKUP;
+  const address = pickup ? "" : text(body.address, 500);
+  const city = pickup ? "" : text(body.city, 100);
+  const zip = pickup ? "" : text(body.zip, 20);
+  if (!customerName || !phone || !/^\S+@\S+\.\S+$/.test(customerEmail) || (!pickup && (!address || !city || (!zip && !country)))) {
+    throw new CheckoutError(pickup ? "Please fill in your name, email and phone number." : "Please fill in every delivery field with valid details.");
   }
 
   const lines = Array.isArray(body.items) ? body.items : [];

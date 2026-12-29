@@ -28,6 +28,7 @@ We are an independent shop. We are not connected with BTS or their company, and 
 
 - Delivery: free inside Malaysia from ${FREE}, Sabah and Sarawak included. Under that, it goes by the size of the parcel.
 - In-stock items are posted within 7 days.
+- Pickup: free from the shop in Cheras. Pay online, then wait for our message that the order is ready.
 - Payment in Malaysia: FPX, credit or debit card, e-wallet, through Razorpay Curlec
 - Payment from other countries: card, through Stripe. The delivery page says if overseas orders are open.
 - Membership: free, with four levels (New, Regular, Collector, Curator)
@@ -64,6 +65,8 @@ Free from ${FREE}. Under that:
 |--------|------|------|
 ${PARCEL_SIZES.map((size) => `| ${PARCELS[size].name} | RM ${today.west[size]} | RM ${today.east[size]} |`).join("\n")}
 ${rises.length ? `\nFrom ${RISE_DAY}:\n\n${rises.map(({ zone, size, price }) => `- ${PARCELS[size].name}, ${zones[zone]}: RM ${price}`).join("\n")}\n` : ""}
+Collecting from the shop in Cheras is free.
+
 The delivery page (/shipping) has the prices for other countries.
 
 ## Membership

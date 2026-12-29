@@ -2,12 +2,13 @@ import { pageMetadata } from "@/lib/seo";
 import { dhlPrice, findCountry } from "@/lib/dhl";
 import { cents, PARCEL_SIZES, PARCELS, pricesOn, REGIONS, RISE_DAY, risesAfter } from "@/lib/pricing";
 import { deliveryPrices, dhlChange, exchangeRates } from "@/lib/settings";
+import { ADDRESS_LINE, KEEP_DAYS } from "@/lib/store";
 import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/shipping",
-  title: "Delivery",
-  description: "What delivery costs, when we post your order, how we pack it, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
+  title: "Delivery and pickup",
+  description: "What delivery costs, how to collect for free in Cheras, when we post your order, how we pack it, and how to follow your parcel. Free delivery in Malaysia from RM 100.",
 });
 
 // Read on each visit, so the notice below follows the shop’s settings
@@ -39,14 +40,14 @@ export default async function ShippingPolicyPage() {
   return (
     <InfoPageTemplate
       title="Delivery"
-      subtitle="Updated 28 December 2026"
+      subtitle="Updated 29 December 2026"
       content={
         <>
           <p className="mb-6">
             On 26 December 2026 we changed delivery inside Malaysia to go by the size of your parcel.
             {rises.length > 0 && ` Some prices go up on ${RISE_DAY}. You can see them below the table.`}{" "}
             On 28 December 2026 we changed delivery to countries other than Malaysia and Singapore. It was RM 150, and it
-            now follows DHL’s prices.
+            now follows DHL’s prices. On 29 December 2026 we added free pickup from our shop.
           </p>
           <ChangeNotice />
 
@@ -152,7 +153,26 @@ export default async function ShippingPolicyPage() {
             </p>
           </Section>
 
-          <Section title="3. Following your parcel">
+          <Section title="3. Collecting from our shop">
+            <p>
+              You can collect for free from our shop in Cheras: {ADDRESS_LINE}. The <TextLink href="/visit">visit page</TextLink>{" "}
+              has our opening hours and a map.
+            </p>
+            <ol>
+              <li>In your cart, choose to collect, and pay online as usual.</li>
+              <li>We get in-stock items ready within 7 days of your payment, and message you by WhatsApp or email. Please wait for that message before you come.</li>
+              <li>Show your order number at the counter. Someone else can collect for you if you give them the number.</li>
+            </ol>
+            <p>
+              Pre-orders can be collected too. We tell you the date we expect to have yours, and message you when it is ready.
+            </p>
+            <p>
+              We keep your order for {KEEP_DAYS} days after that message. If you need longer, tell us. If you can’t come after
+              all, we can post it once you have paid for delivery. If the {KEEP_DAYS} days pass, we contact you before we do anything else.
+            </p>
+          </Section>
+
+          <Section title="4. Following your parcel">
             <p>
               We send you a tracking number by WhatsApp or email when we post your order. If you were signed in when you
               ordered, it also appears in your account. You can use it on our{" "}
@@ -166,7 +186,7 @@ export default async function ShippingPolicyPage() {
             <p>If your parcel seems stuck or lost, tell us and we will follow it up with the courier.</p>
           </Section>
 
-          <Section title="4. Customs and import tax">
+          <Section title="5. Customs and import tax">
             <p>
               This is only for parcels leaving Malaysia. Your country may charge import tax, duty or a handling fee. These
               are not in our prices, and you pay them to the courier or customs. The rules change often, so please check
@@ -174,7 +194,7 @@ export default async function ShippingPolicyPage() {
             </p>
           </Section>
 
-          <Section title="5. How we pack">
+          <Section title="6. How we pack">
             <p>
               Each figure is wrapped against damp, cushioned with bubble wrap, and sent in a strong, sealed outer box.
               Larger or more fragile figures get extra corner protection.
@@ -189,14 +209,14 @@ export default async function ShippingPolicyPage() {
             </p>
           </Section>
 
-          <Section title="6. If something is wrong when it arrives">
+          <Section title="7. If something is wrong when it arrives">
             <p>
               Take photos, keep all the packaging, and tell us within 7 days. Our{" "}
               <TextLink href="/return-policy">returns policy</TextLink> explains the rest.
             </p>
           </Section>
 
-          <Section title="7. Parcels that come back to us">
+          <Section title="8. Parcels that come back to us">
             <p>
               If a parcel comes back because the address was wrong, nobody collected it, or the import tax was not paid,
               we will contact you. We can send it again if you pay the new delivery cost.
