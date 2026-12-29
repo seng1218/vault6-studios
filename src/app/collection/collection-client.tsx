@@ -28,13 +28,14 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
   const filtered = Boolean(filters.q.trim() || filters.series || filters.line);
   const more = !filtered && !showAll && found.length > FIRST;
   const shown = more ? found.slice(0, FIRST) : found;
-  const sold = found.filter((f) => f.sold).length;
+  const sold = found.filter((f) => f.sold).length, here = found.length - sold;
+  const standing = shown.filter((f) => !f.sold), gone = shown.filter((f) => f.sold);
   const allSeries = [...new Set(figures.map((f) => f.series))].sort();
   const allLines = [...new Set(figures.map((f) => f.line).filter(Boolean))];
 
   const count = [
-    found.length === 0 ? "No figures found" : `${found.length} figure${found.length === 1 ? "" : "s"}`,
-    sold > 0 && `, ${sold} already sold`,
+    found.length === 0 ? "No figures found" : `${here} figure${here === 1 ? "" : "s"} here`,
+    sold > 0 && `, ${sold} gone home`,
     more && `. Showing the ${filters.sort === "new" ? "newest" : "first"} ${FIRST}.`,
   ].filter(Boolean).join("");
 
@@ -44,7 +45,7 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
       <section className="gutter" style={{ paddingTop: 22, paddingBottom: 22 }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "12px 40px" }}>
           <h1 className="display big-title">One of each</h1>
-          <p style={{ maxWidth: "24em" }}>Most of our figures are the only one we have. When she sells, her light stays on and her spot stays empty.</p>
+          <p style={{ maxWidth: "24em" }}>Most of our figures are the only one we have. When she sells, she joins the Gone home shelf at the end, and we keep her light on.</p>
         </div>
         <div className="filter-bar">
           <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
@@ -96,7 +97,7 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
           </div>
         ) : (
           <div className="cabinet" data-dark={chosen !== null}>
-            {shown.map((f) => <Cell key={f.id} figure={f} chosen={f.id === chosen} onOpen={() => open(f)} />)}
+            {standing.map((f) => <Cell key={f.id} figure={f} chosen={f.id === chosen} onOpen={() => open(f)} />)}
             {!more && (
               <div className="cell">
                 <div className="cell-top lit"><p className="note" style={{ marginBottom: 130, fontSize: 25, lineHeight: 1.45, textAlign: "center", maxWidth: "7em" }}>Who should stand here?</p></div>
@@ -111,6 +112,17 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
             )}
           </div>
         )}
+        {gone.length > 0 && (
+          <section aria-labelledby="gone">
+            <div className="gutter" style={{ paddingTop: 44, paddingBottom: 24 }}>
+              <h2 id="gone" className="display" style={{ fontSize: 46, lineHeight: 1 }}>Gone home</h2>
+              <p style={{ marginTop: 8, maxWidth: "32em" }}>These have found someone. If you wanted one, ask us and we’ll look for another.</p>
+            </div>
+            <div className="cabinet" data-short="true" data-dark={chosen !== null}>
+              {gone.map((f) => <Cell key={f.id} figure={f} chosen={f.id === chosen} onOpen={() => open(f)} />)}
+            </div>
+          </section>
+        )}
         {more && (
           <div className="gutter" style={{ paddingTop: 34, paddingBottom: 44, display: "flex", justifyContent: "center" }}>
             <button type="button" className="btn btn-big" onClick={() => setShowAll(true)}>Show the other {found.length - FIRST}</button>
@@ -122,7 +134,7 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
   );
 }
 
-function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: boolean; onOpen: () => void }) {
+export function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: boolean; onOpen?: () => void }) {
   const { formatPrice } = useCurrency();
   const href = `/collection/${f.id}`;
   const h = f.box ? shelfHeight(f.box) : 0;

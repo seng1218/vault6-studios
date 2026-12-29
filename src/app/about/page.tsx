@@ -1,139 +1,85 @@
-import React from "react";
-import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { InfoPageTemplate } from "@/components/info-page-template";
+import { ADDRESS_LINE, COMPANY, EMAIL, PHONE } from "@/lib/store";
+import { InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/about",
   title: "About us",
-  description: "Who we are: a small anime figure shop in Malaysia. How we choose, check and grade every figure we sell.",
+  description: "Who we are: a small anime figure and BTS merch shop in Cheras, Malaysia. How we check and describe everything we sell.",
 });
 
-const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
-  <div className="border-b border-foreground/10 pb-10 mb-10">
-    <h2 className="text-4xl md:text-5xl leading-none v6-accent-text mb-4">{title}</h2>
-    <div className="space-y-4 text-foreground/85 text-base leading-relaxed">{children}</div>
-  </div>
-);
+const DETAILS = [
+  ["Company", COMPANY.name],
+  ["Company number", COMPANY.number],
+  ["Shop name", "Vault 6 Studios"],
+  ["Opened", "2023"],
+  ["Address", `${ADDRESS_LINE}, Malaysia`],
+  ["WhatsApp", PHONE.shown],
+  ["Email", EMAIL],
+  ["Payment", "Razorpay Curlec in Malaysia, Stripe elsewhere"],
+];
 
 export default function AboutPage() {
   return (
-    <InfoPageTemplate 
-      title="About us" 
-      subtitle="Vault 6 Studios · Established 2023 · Malaysia"
+    <InfoPageTemplate
+      title="About us"
+      subtitle="A small shop in Cheras, open since 2023"
       content={
         <>
-          <Section title="Who We Are">
+          <Section title="Who we are">
             <p>
-              <strong className="text-foreground">Vault 6 Studios</strong> is a Malaysia-based private seller of Japanese collectible figures and related merchandise, operating under the brand <strong className="text-foreground">Crafted Legacies</strong>. We were established in 2023 with a focus on making premium anime and pop-culture collectibles accessible to Malaysian collectors through a transparent, trust-first approach.
+              Vault 6 Studios is a small shop for anime figures and official BTS merchandise. We’re in Cheras, Malaysia,
+              and we sell here on our website too. The company behind it is {COMPANY.name}
             </p>
             <p>
-              We operate exclusively within Malaysia and conduct all transactions through our online storefront at <strong className="text-foreground">vault6studios.com</strong>. Malaysian payments are processed by <strong className="text-foreground">Razorpay Curlec</strong>, and payments from other countries by <strong className="text-foreground">Stripe</strong>.
-            </p>
-            <p className="text-foreground/85 text-sm border border-foreground/10 p-4 rounded">
-              <strong className="text-foreground">Business Type:</strong> Private individual seller &nbsp;·&nbsp; <strong className="text-foreground">Country of Operation:</strong> Malaysia &nbsp;·&nbsp; <strong className="text-foreground">Industry:</strong> Collectibles & Merchandise Retail &nbsp;·&nbsp; <strong className="text-foreground">Established:</strong> 2023
+              You can <TextLink href="/visit">come and see everything in person</TextLink> before you buy.
             </p>
           </Section>
 
-          <Section title="What We Sell">
+          <Section title="What we sell">
             <p>
-              We sell <strong className="text-foreground">genuine Japanese collectible figures, both new and preloved</strong>, from licensed manufacturers, including but not limited to:
+              <strong>Anime figures, new and preloved.</strong> They come from makers such as Taito, FuRyu, Banpresto,
+              Kotobukiya, Alter and Good Smile Company. Most are the only one we have. A preloved figure has had an owner
+              before you. We check her the same way as a new one, and describe her condition on her page.
             </p>
-            <ul className="list-disc list-inside space-y-1 text-foreground/85 columns-2">
-              <li className="text-foreground/85">Taito Corporation</li>
-              <li className="text-foreground/85">FuRyu Corporation</li>
-              <li className="text-foreground/85">Banpresto Co. Ltd.</li>
-              <li className="text-foreground/85">Kotobukiya Co. Ltd.</li>
-              <li className="text-foreground/85">Alter Co. Ltd.</li>
-              <li className="text-foreground/85">Good Smile Company</li>
-              <li className="text-foreground/85">Animester</li>
-              <li className="text-foreground/85">Bear Panda</li>
-            </ul>
             <p>
-              Our inventory includes figures from popular anime, game, and manga franchises, covering prize figures, scale figures, non-scale figures, and licensed merchandise. Preloved figures have had an owner before you. We check them the same way as new ones and describe their condition on their page.
+              <strong>Official BTS merchandise.</strong> Plushies, chibi figures and keychains, in our own photos and with
+              their real size.
             </p>
-            <p className="text-foreground/85 text-sm">
-              Vault 6 Studios is not an authorised distributor of any of the manufacturers listed above. All character intellectual property belongs to the respective rights holders. Product names are used for descriptive identification purposes only.
+            <p>
+              We’re an independent shop. We’re not an authorised distributor of any figure maker, and we’re not connected
+              with BTS or their company. Characters and names belong to their owners. We use them only to say what each item
+              is.
             </p>
           </Section>
 
           <Section title="Genuine, and honestly described">
             <p>
-              <strong className="text-foreground">We do not sell bootlegs.</strong> Every figure we sell is genuine, whether it is new or preloved. We check the maker’s seals, markings and packaging.
+              <strong>We do not sell bootlegs.</strong> We check the maker’s seals, markings and packaging before we list
+              anything.
             </p>
             <p>
-              Each figure’s page gives its condition. MISB means the factory seal has never been broken. BIB means the box has been opened and the figure put back. If an opened or preloved figure has visible wear, we say so before you buy.
+              Each figure’s page gives the condition of her box. MISB means the factory seal has never been broken. BIB
+              means the box has been opened and the figure put back. If you’ll see wear on an opened or preloved figure, we
+              say so before you buy.
             </p>
-            <p>Pre-order figures come to us from overseas after you order. We check each one when it arrives, before we post it to you.</p>
+            <p>Pre-orders come to us from overseas after you order. We check each one when it arrives, before we post it to you.</p>
             <p>If you’d like more photos before you decide, just ask.</p>
           </Section>
 
-          <Section title="Our Ethos">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="border border-foreground/10 p-5 rounded">
-                <p className="text-foreground font-bold text-sm mb-3">Curation</p>
-                <p className="text-foreground/85 text-sm leading-relaxed">Every piece is hand-selected and meticulously assessed. We prioritise accurate reporting over market hype.</p>
-              </div>
-              <div className="border border-foreground/10 p-5 rounded">
-                <p className="text-foreground font-bold text-sm mb-3">Authenticity</p>
-                <p className="text-foreground/85 text-sm leading-relaxed">Genuine figures only. We check seals, markings and packaging before a figure goes to you.</p>
-              </div>
-              <div className="border border-foreground/10 p-5 rounded">
-                <p className="text-foreground font-bold text-sm mb-3">Integrity</p>
-                <p className="text-foreground/85 text-sm leading-relaxed">Precision condition reporting. We aim for transparency so the figure you receive matches your expectations.</p>
-              </div>
-            </div>
-          </Section>
-
-          <Section title="Business Information">
+          <Section title="Company details">
+            <dl className="space-y-3">
+              {DETAILS.map(([name, value]) => (
+                <div key={name} className="flex flex-wrap gap-x-4">
+                  <dt className="font-bold w-40 shrink-0">{name}</dt>
+                  <dd className="text-foreground min-w-0 break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
             <p>
-              The following information is provided in accordance with Malaysian e-commerce transparency requirements and our payment service provider’s compliance guidelines.
-            </p>
-            <div className="border border-foreground/10 p-6 rounded space-y-3 text-base">
-              <div className="flex gap-4">
-                <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Business Name</span>
-                <span className="text-foreground">Vault 6 Studios (Crafted Legacies)</span>
-              </div>
-              <div className="flex gap-4">
-                <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Business Type</span>
-                <span className="text-foreground/85">Private seller — collectibles retail</span>
-              </div>
-              <div className="flex gap-4">
-                <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Established</span>
-                <span className="text-foreground/85">2023</span>
-              </div>
-              <div className="flex gap-4">
-                <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Country</span>
-                <span className="text-foreground/85">Malaysia</span>
-              </div>
-              <div className="flex gap-4">
-                <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Currency</span>
-                <span className="text-foreground/85">Malaysian ringgit, Singapore dollars and US dollars</span>
-              </div>
-              <div className="flex gap-4">
-                <span className="text-foreground/85 font-bold text-sm w-32 shrink-0">Payment</span>
-                <span className="text-foreground/85">Razorpay Curlec in Malaysia, Stripe elsewhere</span>
-              </div>
-            </div>
-            <p className="text-foreground/85 text-sm mt-4">
-              For full contact details, trading address, and direct communication channels, see our <Link href="/contact" className="text-v6-accent hover:text-foreground transition-colors">Contact Us</Link> page.
-            </p>
-          </Section>
-
-          <Section title="Legal & Compliance">
-            <p>
-              Vault 6 Studios operates in compliance with applicable Malaysian consumer protection and e-commerce legislation, including:
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-foreground/85">
-              <li>Consumer Protection Act 1999 (Act 599)</li>
-              <li>Electronic Commerce Act 2006 (Act 658)</li>
-              <li>Personal Data Protection Act 2010 (Act 709)</li>
-              <li>Sale of Goods Act 1957 (Act 382)</li>
-              <li>Trade Marks Act 2019 (Act 815)</li>
-              <li>Copyright Act 1987 (Act 332)</li>
-            </ul>
-            <p className="mt-4">
-              Our full legal terms, policies, and buyer rights are documented in the links below.
+              Your rights and our promises are in our <TextLink href="/terms">terms</TextLink>,{" "}
+              <TextLink href="/return-policy">returns</TextLink>, <TextLink href="/shipping">delivery</TextLink>,{" "}
+              <TextLink href="/payment-policy">payment</TextLink> and <TextLink href="/privacy-policy">privacy</TextLink> pages.
             </p>
           </Section>
         </>

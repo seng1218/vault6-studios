@@ -25,7 +25,7 @@ const vsSchema = {
       "name": "Is Vault 6 Studios better than ToyPanic?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It depends on what you collect. Vault 6 Studios is better for waifu and anime figure collectors — it specialises exclusively in those figures, offers free shipping from RM100 (vs ToyPanic's RM200), and hand-inspects every piece. ToyPanic is better if you want a wide range of products including Hot Toys, Gundam kits, TCG, and video games."
+        "text": "It depends on what you collect. Vault 6 Studios is better for waifu and anime figure collectors — they are most of what we sell. It offers free shipping from RM100 (vs ToyPanic's RM200), and hand-inspects every piece. ToyPanic is better if you want a wide range of products including Hot Toys, Gundam kits, TCG, and video games."
       }
     },
     {
@@ -73,7 +73,7 @@ export default function VsToypanic() {
         <div className="v6-surface border border-foreground/10 rounded p-8 md:p-12 space-y-4">
           <span className="text-sm font-bold v6-accent-text">TL;DR</span>
           <p className="text-base md:text-lg font-medium leading-relaxed opacity-85">
-            <strong>Vault 6</strong> is for collectors who want waifu and anime figures only — with hand-inspected stock, free shipping from RM100, and a dedicated community. <strong>ToyPanic</strong> is a general-purpose toy marketplace carrying everything from Gundam kits to video games — good if you want variety under one roof.
+            <strong>Vault 6</strong> is for collectors who want anime figures, checked by hand, with free delivery from RM100 and a shop in Cheras to visit. <strong>ToyPanic</strong> is a general-purpose toy marketplace carrying everything from Gundam kits to video games — good if you want variety under one roof.
           </p>
         </div>
 
@@ -93,13 +93,13 @@ export default function VsToypanic() {
               </thead>
               <tbody className="divide-y divide-foreground/5">
                 {[
-                  ["Specialisation",        "Waifu & anime figures only",           "All toys — figures, games, kits, TCG"],
+                  ["Specialisation",        "Anime figures and BTS merch",          "All toys — figures, games, kits, TCG"],
                   ["Free shipping",         "RM 100+",                              "RM 200+"],
                   ["Stock curation",        "Hand-inspected, curated selection",    "Large open marketplace catalogue"],
                   ["Authenticity guarantee","Every piece verified before listing",  "Genuine brands stocked"],
                   ["Membership & loyalty",  "Tiered membership", "No public loyalty programme"],
                   ["Wishlist",              "Save & track figures you want",        "Not available"],
-                  ["Physical store",        "Online only",                          "Penang (2 locations)"],
+                  ["Physical store",        "Cheras, near Kuala Lumpur",            "Penang (2 locations)"],
                   ["Site experience",       "Modern, mobile-first",                 "Legacy ASP.NET site"],
                   ["Pre-orders",            "Available for select figures",         "Available"],
                   ["Payment (Malaysia)",    "FPX, credit/debit, e-wallets",        "Various methods"],
@@ -125,12 +125,12 @@ export default function VsToypanic() {
           {[
             {
               title: "Specialisation",
-              v6: { label: "Vault 6 wins", icon: CHECK, text: "Every figure in the Vault 6 catalogue is a waifu or anime character piece. No Gundam kits, no Hot Wheels, no trading cards. If you collect anime figures, you are looking at a store built entirely around your hobby — not a corner of a general toy shop." },
+              v6: { label: "Vault 6 wins", icon: CHECK, text: "Our cabinet holds only anime figures, and BTS merch has its own corner. No Gundam kits, no Hot Wheels, no trading cards." },
               tp: { label: "ToyPanic wins for variety", icon: CHECK, text: "ToyPanic stocks Hot Toys, Bandai, Kotobukiya, Sideshow, die-cast, TCG, and video games. If you collect across multiple categories, ToyPanic gives you everything in one place." },
             },
             {
               title: "Shipping & Cost",
-              v6: { label: "Vault 6 wins", icon: CHECK, text: "Free shipping kicks in at RM100 — the lowest free-shipping threshold of any major Malaysian figure store. Most waifu figures cross this easily. No flat-rate P&P surprises on small orders." },
+              v6: { label: "Vault 6 wins", icon: CHECK, text: "Free delivery starts at RM100, anywhere in Malaysia. Under that, you pay by the size of your parcel, and you see the price in your cart before you pay." },
               tp: { label: "Higher threshold", icon: CROSS, text: "ToyPanic's free shipping starts at RM200. Buyers report frustration with the flat-rate P&P on smaller orders — the cost can be as much as the item itself when buying a single RM50–80 figure." },
             },
             {
@@ -145,8 +145,8 @@ export default function VsToypanic() {
             },
             {
               title: "Physical Presence",
-              v6: { label: "ToyPanic wins", icon: CROSS, text: "Vault 6 is online-only. If you want to walk in, handle the box, and buy in person — Vault 6 is not for you (yet)." },
-              tp: { label: "ToyPanic wins", icon: CHECK, text: "Two physical stores in Penang. Great for Penang-based collectors who want to browse and buy in person. Also adds trust for buyers skeptical of online-only stores." },
+              v6: { label: "One shop, in Cheras", icon: CHECK, text: "Our shop is in Taman Bukit Angsana, Cheras. Come and look at the box before you decide. The opening hours are on our Visit us page." },
+              tp: { label: "Two shops, in Penang", icon: CHECK, text: "Two physical stores in Penang. Great for Penang-based collectors who want to browse and buy in person." },
             },
           ].map(({ title, v6, tp }) => (
             <div key={title} className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -181,7 +181,7 @@ export default function VsToypanic() {
                 "You want stock that has been checked before it ships",
                 "Your orders are usually RM100–200 and you want free shipping",
                 "You want a wishlist and loyalty rewards",
-                "You prefer a clean, fast online shopping experience",
+                "You are near Cheras and want to see her before you buy",
               ].map(item => (
                 <li key={item} className="flex items-start gap-3 text-base leading-relaxed">
                   {CHECK}

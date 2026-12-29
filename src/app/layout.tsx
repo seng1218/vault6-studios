@@ -9,6 +9,7 @@ import { EarlyTaps } from "@/components/early-taps";
 import { PageLights } from "@/components/page-lights";
 import { FestivePieces } from "@/components/festive-pieces";
 import { EARLY_TAPS } from "@/lib/early-taps";
+import { COMPANY, EMAIL, PHONE, postalAddress } from "@/lib/store";
 import { HOUSE, lookColours } from "@/lib/look";
 import { SITE } from "@/lib/seo";
 import { exchangeRates } from "@/lib/settings";
@@ -63,11 +64,12 @@ export default async function RootLayout({
                   "name": "Vault 6 Studios",
                   "url": "https://www.vault6studios.com",
                   "logo": "https://www.vault6studios.com/logo.png",
-                  "description": "Malaysia's dedicated waifu and anime figure store. Every figure hand-inspected before listing. Free shipping on orders RM100 and above.",
-                  "address": {
-                    "@type": "PostalAddress",
-                    "addressCountry": "MY"
-                  },
+                  "legalName": COMPANY.name,
+                  "identifier": COMPANY.number,
+                  "email": EMAIL,
+                  "telephone": `+${PHONE.digits}`,
+                  "description": "An anime figure and official BTS merch shop in Cheras, Malaysia, and online. Every item is genuine and checked by hand.",
+                  "address": postalAddress(),
                   "areaServed": "MY",
                   "currenciesAccepted": "MYR",
                   "paymentAccepted": "FPX, Credit Card, Debit Card, E-wallet",
@@ -78,7 +80,7 @@ export default async function RootLayout({
                   "@id": "https://www.vault6studios.com/#website",
                   "url": "https://www.vault6studios.com",
                   "name": "Vault 6 Studios",
-                  "description": "Malaysia's dedicated waifu and anime figure store",
+                  "description": "Anime figures and official BTS merch in Malaysia",
                   "publisher": { "@id": "https://www.vault6studios.com/#organization" },
                   "potentialAction": {
                     "@type": "SearchAction",

@@ -1,9 +1,10 @@
 import { readChange } from "@/lib/dhl";
 import { pricesOn, readPrices, readRates, type DeliveryPrices, type Rates } from "@/lib/pricing";
 import { getPrisma } from "@/lib/prisma";
+import { readHours, type Hours } from "@/lib/store";
 
 /** What the shop can change from its admin page. Login secrets share the table, so only these may be read here. */
-type Setting = "announcement" | "bts-sign" | "delivery" | "dhl" | "rates" | "theme";
+type Setting = "announcement" | "bts-sign" | "delivery" | "dhl" | "hours" | "rates" | "theme";
 
 export async function readSetting(key: Setting): Promise<string | undefined> {
   const db = await getPrisma();
@@ -21,5 +22,7 @@ export const deliveryPrices = (): Promise<DeliveryPrices> => readSetting("delive
 export const dhlChange = (): Promise<number> => readSetting("dhl").catch(() => undefined).then(readChange);
 /** The exchange rates shoppers see and pay by */
 export const exchangeRates = (): Promise<Rates> => readSetting("rates").catch(() => undefined).then(readRates);
+/** When people can visit the shop */
+export const openingHours = (): Promise<Hours> => readSetting("hours").catch(() => undefined).then(readHours);
 /** What shoppers pay now */
 export const deliveryPricesNow = async (): Promise<DeliveryPrices> => pricesOn(await deliveryPrices(), new Date());

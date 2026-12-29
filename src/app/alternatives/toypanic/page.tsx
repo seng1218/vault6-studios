@@ -73,7 +73,7 @@ export default function ToypancAlternative() {
               Vault 6 Studios
             </h2>
             <p className="opacity-85 text-base leading-relaxed max-w-xl font-medium">
-              Malaysia&apos;s dedicated waifu and anime figure store. Every piece in the catalogue is an anime or character figure — no distractions, no filler.
+              An anime figure shop in Cheras and online, with a corner for official BTS merch.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -110,12 +110,12 @@ export default function ToypancAlternative() {
               </thead>
               <tbody className="divide-y divide-foreground/5">
                 {[
-                  ["Focus",             "Waifu & anime figures",        "All toys, games, kits"],
+                  ["Focus",             "Anime figures and BTS merch",  "All toys, games, kits"],
                   ["Free shipping",     "RM 100+",                      "RM 200+"],
                   ["Stock inspection",  "Every piece checked",          "Brand-level QA"],
                   ["Loyalty programme", "Yes — tiered rewards",         "None publicly"],
                   ["Wishlist",          "Yes",                          "No"],
-                  ["Physical store",    "Online only",                  "Penang (2 locations)"],
+                  ["Physical store",    "Cheras, near Kuala Lumpur",    "Penang (2 locations)"],
                 ].map(([f, v6, tp]) => (
                   <tr key={f} className="hover:v6-surface transition-colors">
                     <td className="p-5 font-bold text-sm opacity-85">{f}</td>

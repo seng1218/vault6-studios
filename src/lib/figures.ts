@@ -8,6 +8,7 @@
  */
 
 import { splitPhotos, type Box } from "./box.ts";
+import { chatLink } from "./store.ts";
 import { btsKind, heightOf, type BtsKind } from "./bts.ts";
 import { splitNote } from "./note.ts";
 
@@ -195,6 +196,15 @@ export function gashaponLineup(figures: Figure[]): Figure[] {
   return pictured.length > 0 ? pictured : ready;
 }
 
+/** Everything with a photo stands in the shop as well, until it sells */
+export const inStore = (f: Figure) => !f.sold && !f.preorder && f.photos.length > 0;
+
+/** Up to four figures still here who are most like one who has gone */
+export function similarTo(gone: Figure, figures: Figure[]): Figure[] {
+  const like = (f: Figure) => (f.series === gone.series ? 4 : 0) + (gone.line && f.line === gone.line ? 2 : 0) + (f.maker === gone.maker ? 1 : 0);
+  return figures.filter((f) => !f.bts && !f.sold && f.id !== gone.id).sort((a, b) => like(b) - like(a)).slice(0, 4);
+}
+
 export interface Filters {
   q: string;
   series: string;
@@ -212,7 +222,8 @@ export function searchFigures(figures: Figure[], { q, series, line, sort }: Filt
   });
   if (sort === "low") found.sort((a, b) => amount(a) - amount(b));
   if (sort === "high") found.sort((a, b) => amount(b) - amount(a));
-  return found;
+  // Those who have gone home stand after the ones still here
+  return found.sort((a, b) => Number(a.sold) - Number(b.sold));
 }
 
 export function conditionText(condition: string): string {
@@ -221,10 +232,8 @@ export function conditionText(condition: string): string {
   return condition;
 }
 
-const WHATSAPP = "60103581396";
-
 /** Opens WhatsApp with the question already written. */
 export function askLink(name?: string): string {
   const text = name ? `Hi Vault 6, can you find ${name} for me?` : "Hi Vault 6, I’m looking for a figure: ";
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+  return chatLink(text);
 }

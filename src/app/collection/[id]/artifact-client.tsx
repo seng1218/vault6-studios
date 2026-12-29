@@ -9,6 +9,8 @@ import { Footer } from "@/components/footer";
 import { LIFT, calm, useCart } from "@/components/cart-provider";
 import { useCurrency } from "@/components/currency-provider";
 import { toggleWishlist } from "@/app/actions/member-actions";
+import { AskAbout } from "@/components/ask-about";
+import { Cell } from "@/app/collection/collection-client";
 import { useWayBack } from "@/lib/cabinet-view";
 import { askLink, conditionText, pageOf, type Figure } from "@/lib/figures";
 
@@ -25,6 +27,8 @@ interface Props {
   figure: Figure;
   /** Null when nobody is signed in */
   watching: boolean | null;
+  /** Shown when she has sold */
+  similar?: Figure[];
 }
 
 /** Puts a figure in the cart and opens it, after her box has left the light */
@@ -46,7 +50,7 @@ export function useTake(f: Figure) {
   return { inCart, leaving, take };
 }
 
-export default function ArtifactClient({ figure: f, watching }: Props) {
+export default function ArtifactClient({ figure: f, watching, similar = [] }: Props) {
   const { formatPrice } = useCurrency();
   const { inCart, leaving, take } = useTake(f);
   const her = f.version === "set of two" ? "them" : "her";
@@ -72,6 +76,7 @@ export default function ArtifactClient({ figure: f, watching }: Props) {
         <div style={{ flex: "1 1 230px" }}>
           <p style={{ fontWeight: 700, fontSize: 19 }}>{f.series}{f.version && `, ${f.version}`}</p>
           <p style={{ marginTop: 2 }}>By {f.maker}. {stockText(f)}</p>
+          <AskAbout figure={f} her={her} />
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 18px" }}>
           {f.sold ? (
@@ -89,7 +94,14 @@ export default function ArtifactClient({ figure: f, watching }: Props) {
         </div>
       </section>
 
-      <section className="gutter fill" style={{ background: "var(--v6-wine)", paddingBottom: 52 }}>
+      {similar.length > 0 && (
+        <section aria-labelledby="similar">
+          <h2 id="similar" className="gutter display" style={{ paddingTop: 34, paddingBottom: 22, fontSize: 40, lineHeight: 1 }}>Still here</h2>
+          <div className="cabinet" data-short="true">{similar.map((s) => <Cell key={s.id} figure={s} chosen={false} />)}</div>
+        </section>
+      )}
+
+      <section className="gutter fill" style={{ background: "var(--v6-wine)", paddingTop: similar.length > 0 ? 42 : 0, paddingBottom: 52 }}>
         <dl className="facts">
           {facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd className="display">{value}</dd></div>)}
         </dl>
@@ -99,8 +111,8 @@ export default function ArtifactClient({ figure: f, watching }: Props) {
           </ul>
         )}
         <p style={{ marginTop: 26, maxWidth: "42em" }}>
-          {sealed && "Factory sealed means the box has never been opened. Look it over to check the corners and edges before you buy. "}
-          {opened && "The box has been opened and the figure put back inside. Look through the photos to check her before you buy. "}
+          {sealed && !f.sold && "Factory sealed means the box has never been opened. Look it over to check the corners and edges before you buy. "}
+          {opened && !f.sold && "The box has been opened and the figure put back inside. Look through the photos to check her before you buy. "}
           <Link prefetch={false} href="/collection" scroll={!cameFromCabinet} className="text-link">Back to the cabinet</Link>
         </p>
       </section>

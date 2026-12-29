@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { chatLink } from "@/lib/store";
 
 export const metadata = pageMetadata({
   path: "/kits",
@@ -9,7 +10,7 @@ export const metadata = pageMetadata({
     "Custom head sculpts, kitbash parts and print-ready 3D files from Vault 6 Studios. Coming soon.",
 });
 
-const ASK = `https://wa.me/60103581396?text=${encodeURIComponent("Hi Vault 6, please tell me when the 3D kits are ready.")}`;
+const ASK = chatLink("Hi Vault 6, please tell me when the 3D kits are ready.");
 
 export default function KitsPage() {
   return (

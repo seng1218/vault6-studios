@@ -18,6 +18,7 @@ export function Header() {
     { name: "Home", href: "/" },
     { name: "Cabinet", href: "/collection" },
     { name: "BTS", href: "/bts" },
+    { name: "Visit", href: "/visit" },
     { name: "Delivery", href: "/shipping" },
     isMember ? { name: "My vault", href: "/member" } : { name: "Log in", href: "/login" },
     { name: totalItems > 0 ? `Cart (${totalItems})` : "Cart", href: "/checkout" },

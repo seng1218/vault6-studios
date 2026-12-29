@@ -4,10 +4,12 @@ import React from "react";
 import Link from "next/link";
 import { useCurrency } from "@/components/currency-provider";
 import { CURRENCIES } from "@/lib/pricing";
+import { ADDRESS_LINE, chatLink, COMPANY, EMAIL, PHONE } from "@/lib/store";
 
 // Links here and in the cabinet don’t load ahead: each one costs server time, and the free Cloudflare plan runs out of it
 const LINKS = [
   ["Delivery", "/shipping"],
+  ["Visit us", "/visit"],
   ["Track a parcel", "/tracking"],
   ["Returns", "/return-policy"],
   ["Payment", "/payment-policy"],
@@ -34,10 +36,12 @@ export function Footer() {
         </nav>
       </div>
       <div className="row" style={{ marginTop: 26, alignItems: "center" }}>
-        <p style={{ fontSize: 15 }}>
-          © {new Date().getFullYear()} Vault 6 Studios by Crafted Legacies, Malaysia.<br />
-          Registered under the Malaysian Consumer Protection Act 1999 and Electronic Commerce Act 2006.
-        </p>
+        <address style={{ fontSize: 15, fontStyle: "normal", overflowWrap: "anywhere" }}>
+          © {new Date().getFullYear()} Vault 6 Studios, run by {COMPANY.name}, company number {COMPANY.number}.<br />
+          <Link prefetch={false} href="/visit" className="text-link">{ADDRESS_LINE}</Link><br />
+          <a href={chatLink("Hi Vault 6, ")} target="_blank" rel="noopener noreferrer" className="text-link" style={{ marginRight: 22 }}>WhatsApp {PHONE.shown}</a>
+          <a href={`mailto:${EMAIL}`} className="text-link">{EMAIL}</a>
+        </address>
         <div role="group" aria-label="Show prices in" style={{ display: "flex", gap: 8 }}>
           {CURRENCIES.map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>

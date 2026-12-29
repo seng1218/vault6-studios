@@ -119,7 +119,7 @@ export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { 
             <span className="admin-tag">{f.status === "SOLD OUT" ? "Sold out" : `${STATUSES[f.status as keyof typeof STATUSES] ?? f.status}: ${f.inventory}`}</span>
             <div className="admin-row">
               {(f.status === "AVAILABLE" || f.status === "LIMITED") && f.inventory > 0 && (
-                <button type="button" className="btn-line" aria-label={`Sold on Shopee: ${f.name}`} disabled={busy} onClick={() => { if (confirm(`Did ${f.name} (${f.deploymentId}) sell on Shopee? This takes one off your website stock.`)) run(() => soldOnShopee(f.id), `${f.name} updated.`); }}>Sold on Shopee</button>
+                <button type="button" className="btn-line" aria-label={`Sold on Shopee or in the shop: ${f.name}`} disabled={busy} onClick={() => { if (confirm(`Did ${f.name} (${f.deploymentId}) sell on Shopee or in your shop? This takes one off your website stock.`)) run(() => soldOnShopee(f.id), `${f.name} updated.`); }}>Sold on Shopee or in the shop</button>
               )}
               <button type="button" className="btn-line" aria-label={`Edit ${f.name}`} onClick={() => open({ id: f.id, form: formOf(f) })}>Edit</button>
               <button type="button" className="btn-line" aria-label={`Copy ${f.name}`} onClick={() => copy(f)}>Copy</button>

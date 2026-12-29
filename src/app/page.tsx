@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HomeLineStrip } from "@/components/home-line";
 import { Announcement } from "@/components/announcement";
 import { Header } from "@/components/header";
@@ -7,7 +8,9 @@ import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { gashaponLineup, toFigure } from "@/lib/figures";
 import { pickLine, readLines } from "@/lib/home-line";
-import { readSetting } from "@/lib/settings";
+import { openingHours, readSetting } from "@/lib/settings";
+import { ADDRESS_LINE, openNow } from "@/lib/store";
+import { REGIONS } from "@/lib/pricing";
 import { currentFestival } from "@/lib/theme";
 
 // The gashapon only holds ready-stock figures, so it is built on every visit
@@ -31,7 +34,7 @@ const faqSchema = {
       "name": "What does Vault 6 Studios sell?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Genuine anime figures for collectors in Malaysia: scale figures and prize figures from Japanese makers such as Banpresto, FuRyu and Taito. We check every figure by hand before we list it."
+        "text": "Genuine anime figures, new and preloved: scale figures and prize figures from Japanese makers such as Banpresto, FuRyu and Taito. We also sell official BTS plushies, chibi figures and keychains. We check everything by hand before we list it."
       }
     },
     {
@@ -39,7 +42,15 @@ const faqSchema = {
       "name": "Does Vault 6 Studios offer free shipping?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. We offer free shipping on Malaysian orders RM100 and above, and Singaporean orders RM400 and above."
+        "text": `Yes. Delivery is free anywhere in Malaysia from RM ${REGIONS[0].freeFrom}, Sabah and Sarawak included. Under that, it goes by the size of your parcel.`
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Vault 6 Studios have a physical shop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": `Yes, in Cheras: ${ADDRESS_LINE}. Our Visit us page has the opening hours.`
       }
     },
     {
@@ -70,7 +81,7 @@ const faqSchema = {
 };
 
 export default async function Home() {
-  const [res, saved] = await Promise.all([fetchArtifacts(), readSetting("bts-sign").catch(() => undefined)]);
+  const [res, saved, hours] = await Promise.all([fetchArtifacts(), readSetting("bts-sign").catch(() => undefined), openingHours()]);
   const figures = (res.data ?? []).map(toFigure);
   const line = pickLine(readLines(saved), figures);
   return (
@@ -81,6 +92,7 @@ export default async function Home() {
         <Header />
         <GashaponMachine figures={gashaponLineup(figures)} festival={await currentFestival()} />
         {line && <HomeLineStrip line={line} />}
+        <p className="gutter store-line"><strong>Our shop in Cheras.</strong> {openNow(hours, new Date()).text}. <Link prefetch={false} href="/visit" className="text-link">Come and see them</Link></p>
         <Footer />
       </main>
     </>

@@ -1,13 +1,15 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Mail, MapPin, Clock } from "lucide-react";
+import { ArrowRight, MessageCircle, Mail, Clock } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
+import { openingHours } from "@/lib/settings";
+import { ADDRESS_LINE, awayText, chatLink, COMPANY, EMAIL, PHONE, spanText } from "@/lib/store";
 import { InfoPageTemplate } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
   path: "/contact",
   title: "Contact us",
-  description: "Ask Vault 6 Studios about a figure, an order or a return, on WhatsApp or by email.",
+  description: "Ask Vault 6 Studios about a figure, an order or a return, on WhatsApp, by email, or at our shop in Cheras.",
 });
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
@@ -17,40 +19,36 @@ const Section = ({ title, children }: { title: string, children: React.ReactNode
   </div>
 );
 
-export default function ContactPage() {
-  const whatsapp = "+60103581396";
-  const email = "support@vault6studios.com";
-  const address = "Kuala Lumpur, Malaysia";
+// Follows the opening hours the shop has set
+export const dynamic = "force-dynamic";
+
+export default async function ContactPage() {
+  const hours = await openingHours(), away = awayText(hours, new Date());
 
   return (
     <InfoPageTemplate 
       title="Contact us" 
-      subtitle="Vault 6 Studios · Malaysia"
+      subtitle="On WhatsApp, by email, or at our shop in Cheras"
       content={
         <>
-          <Section title="Company Details">
-            <div className="border border-foreground/10 p-6 rounded space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="w-8 h-8 bg-background border border-foreground/10 rounded-full flex items-center justify-center shrink-0 mt-0.5">
-                  <MapPin size={14} className="v6-accent-text" />
-                </div>
-                <div>
-                  <p className="text-foreground font-bold text-sm mb-1">
-                    Vault 6 Studios
-                  </p>
-                  <p className="text-foreground/85 text-sm">
-                    by Crafted Legacies
-                  </p>
-                  <p className="text-foreground/85 text-base mt-1">{address}</p>
-                </div>
-              </div>
-            </div>
+          <Section title="Our shop">
+            <p className="text-foreground">
+              <strong>Vault 6 Studios</strong><br />
+              {ADDRESS_LINE}
+            </p>
+            <p>
+              Monday to Friday: {spanText(hours.weekday)}<br />
+              Saturday and Sunday: {spanText(hours.weekend)}
+            </p>
+            {away && <p><strong className="text-foreground">{away}</strong></p>}
+            <p><Link href="/visit" className="text-v6-accent underline hover:text-foreground transition-colors">Directions and what’s on the shelf</Link></p>
+            <p className="text-sm">Vault 6 Studios is run by {COMPANY.name}, company number {COMPANY.number}.</p>
           </Section>
 
           <Section title="Contact Channels">
             <div className="space-y-4">
               <a
-                href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
+                href={chatLink("Hi Vault 6, ")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-5 border border-foreground/10 hover:border-v6-accent/50 bg-foreground/5 hover:bg-v6-accent/10 p-5 rounded transition-all group"
@@ -60,14 +58,14 @@ export default function ContactPage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-foreground font-bold text-sm mb-1">WhatsApp</p>
-                  <p className="text-foreground/85 text-base">{whatsapp}</p>
+                  <p className="text-foreground/85 text-base">{PHONE.shown}</p>
                   <p className="text-foreground/85 text-sm mt-1">Preferred channel — fastest response</p>
                 </div>
                 <ArrowRight size={14} className="text-foreground/85 group-hover:text-v6-accent transition-colors" />
               </a>
 
               <a
-                href={`mailto:${email}`}
+                href={`mailto:${EMAIL}`}
                 className="flex items-center gap-5 border border-foreground/10 hover:border-v6-accent/50 bg-foreground/5 hover:bg-v6-accent/10 p-5 rounded transition-all group"
               >
                 <div className="w-10 h-10 bg-v6-accent/10 border border-v6-accent/20 rounded-full flex items-center justify-center shrink-0">
@@ -75,7 +73,7 @@ export default function ContactPage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-foreground font-bold text-sm mb-1">Email</p>
-                  <p className="text-foreground/85 text-base">{email}</p>
+                  <p className="text-foreground/85 text-base">{EMAIL}</p>
                   <p className="text-foreground/85 text-sm mt-1">For formal enquiries, PDPA requests, and written correspondence</p>
                 </div>
                 <ArrowRight size={14} className="text-foreground/85 group-hover:text-v6-accent transition-colors" />
@@ -91,15 +89,12 @@ export default function ContactPage() {
               <div className="space-y-3">
                 <div>
                   <p className="text-foreground font-bold text-sm mb-1">WhatsApp</p>
-                  <p className="text-foreground/85 text-sm">Typically within <strong className="text-foreground">a few hours</strong> during business hours. We aim to respond to all messages within 24 hours.</p>
+                  <p className="text-foreground/85 text-sm">Typically within <strong className="text-foreground">a few hours</strong> while the shop is open. We aim to respond to all messages within 24 hours.</p>
                 </div>
                 <div>
                   <p className="text-foreground font-bold text-sm mb-1">Email</p>
                   <p className="text-foreground/85 text-sm">We aim to reply within <strong className="text-foreground">2 days</strong>. For urgent matters, WhatsApp is recommended.</p>
                 </div>
-                <p className="text-foreground/85 text-sm border-t border-foreground/10 pt-3 mt-3">
-                  Business hours: Saturday and Sunday, 10:00 AM – 10:00 PM (Malaysia Time, UTC+8). We may respond outside these hours but cannot guarantee it.
-                </p>
               </div>
             </div>
           </Section>

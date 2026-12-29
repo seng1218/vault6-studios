@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { fetchAnnouncementForAdmin } from "@/app/actions/announcement-actions";
 import { fetchLinesForAdmin } from "@/app/actions/home-line-actions";
+import { fetchHoursForAdmin } from "@/app/actions/hours-actions";
 import { fetchDhlForAdmin, fetchPricesForAdmin, fetchRatesForAdmin } from "@/app/actions/delivery-actions";
 import { fetchThemeForAdmin } from "@/app/actions/theme-actions";
 import { fetchArtifacts } from "@/app/actions/artifact-actions";
@@ -15,6 +16,7 @@ import { SHELF_CODES } from "@/lib/figures";
 import { nextListingNumber, stockTotals } from "@/lib/shop-admin";
 import { AnnouncementTab } from "./announcement";
 import { DeliveryTab } from "./delivery";
+import { HoursTab } from "./hours";
 import { HomeLinesForm } from "./home-lines";
 import { Figures } from "./figures";
 import { Members } from "./members";
@@ -29,7 +31,7 @@ type Result = { success: boolean; error?: string; /** Shown instead of the usual
 /** Runs an admin action, says how it went, and reloads the lists. True when it worked. */
 export type Run = (action: () => Promise<Result>, done: string, reload?: boolean) => Promise<boolean>;
 
-const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", theme: "Festive theme", delivery: "Delivery", members: "Members", security: "Login security" };
+const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", theme: "Festive theme", delivery: "Delivery", hours: "Opening hours", members: "Members", security: "Login security" };
 type Tab = keyof typeof TABS;
 
 interface Data {
@@ -42,6 +44,7 @@ interface Data {
   dhl: NonNullable<Awaited<ReturnType<typeof fetchDhlForAdmin>>>;
   rates: NonNullable<Awaited<ReturnType<typeof fetchRatesForAdmin>>>;
   theme: NonNullable<Awaited<ReturnType<typeof fetchThemeForAdmin>>>;
+  hours: NonNullable<Awaited<ReturnType<typeof fetchHoursForAdmin>>>;
   twoStep: boolean;
 }
 
@@ -62,11 +65,11 @@ export default function AdminPage() {
 
   const load = async () => {
     if (!(await checkAdminAuth())) return signOut("You have been logged out. Please log in again.");
-    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin()]);
-    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates)) {
+    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates, hours] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin(), fetchHoursForAdmin()]);
+    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates && hours)) {
       return setMessage("Some of the shop’s records could not be loaded. Please press Refresh.");
     }
-    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates });
+    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates, hours });
   };
 
   const run: Run = async (action, done, reload = true) => {
@@ -142,6 +145,7 @@ export default function AdminPage() {
             {tab === "announcement" && <HomeLinesForm saved={data.lines} figures={data.figures} run={run} busy={busy} />}
             {tab === "theme" && <ThemeTab saved={data.theme} run={run} busy={busy} />}
             {tab === "delivery" && <DeliveryTab key={JSON.stringify([data.prices, data.dhl, data.rates])} saved={data.prices} dhl={data.dhl} rates={data.rates} figures={data.figures} run={run} busy={busy} />}
+            {tab === "hours" && <HoursTab key={JSON.stringify(data.hours)} saved={data.hours} run={run} busy={busy} />}
             {tab === "members" && <Members members={data.members} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>

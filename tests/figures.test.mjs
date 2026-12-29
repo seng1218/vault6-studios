@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
-import { clawLineup, gashaponLineup, saleNote, searchFigures, toFigure } from "../src/lib/figures.ts";
+import { clawLineup, gashaponLineup, inStore, saleNote, searchFigures, similarTo, toFigure } from "../src/lib/figures.ts";
 import { joinNote, splitNote } from "../src/lib/note.ts";
 
 const row = (over = {}) => ({
@@ -107,4 +107,20 @@ test("the shop can change or remove the line of an older figure", () => {
   assert.equal(toFigure(row()).note, "Would rather be in the medicine room than at this party.");
   assert.equal(toFigure(row({ highlights: joinNote("", "Busy.") })).note, "Busy.");
   assert.equal(toFigure(row({ highlights: joinNote("", "") })).note, "");
+});
+
+test("those who have gone home stand last, and point to others like them", () => {
+  const list = [row({ id: "a", status: "SOLD OUT", price: "RM 10" }), row({ id: "b", price: "RM 98" }), row({ id: "c", series: "Nikke", price: "RM 20" }), row({ id: "d", series: "Nikke", status: "SOLD OUT" })].map(toFigure);
+  const all = { q: "", series: "", line: "", sort: "new" };
+  assert.deepEqual(searchFigures(list, all).map((f) => f.id), ["b", "c", "a", "d"]);
+  assert.deepEqual(searchFigures(list, { ...all, sort: "low" }).slice(0, 2).map((f) => f.id), ["c", "b"]);
+  assert.deepEqual(similarTo(list[3], list).map((f) => f.id), ["c", "b"]);
+});
+
+test("only what has a photo and is really here can be seen in the shop", () => {
+  const here = (over) => inStore(toFigure(row({ imageUrls: "/api/images/a.png", ...over })));
+  assert.equal(here({}), true);
+  assert.equal(here({ imageUrls: "" }), false);
+  assert.equal(here({ status: "PRE-ORDER" }), false);
+  assert.equal(here({ status: "SOLD OUT" }), false);
 });

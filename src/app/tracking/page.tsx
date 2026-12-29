@@ -4,14 +4,13 @@ import React, { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-
-const WHATSAPP = "https://wa.me/60103581396";
+import { chatLink } from "@/lib/store";
 
 function TrackingForm() {
   const [number, setNumber] = useState(useSearchParams().get("id")?.toUpperCase() ?? "");
   // Our own order numbers mean nothing to a courier
   const isOrder = /^V6-/i.test(number.trim());
-  const ask = `${WHATSAPP}?text=${encodeURIComponent(`Hi Vault 6, where is my order ${number.trim()}?`)}`;
+  const ask = chatLink(`Hi Vault 6, where is my order ${number.trim()}?`);
 
   const track = (e: React.FormEvent) => {
     e.preventDefault();

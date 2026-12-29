@@ -32,7 +32,7 @@ export function BtsClient({ toys, prices }: { toys: Figure[]; prices: DeliveryPr
     window.history.replaceState(null, "", next.size ? `/bts?${next}` : "/bts");
   };
 
-  const found = toys.filter((t) => (!kind || t.bts === kind) && isOf(t.series, member));
+  const found = toys.filter((t) => (!kind || t.bts === kind) && isOf(t.series, member)).sort((a, b) => Number(a.sold) - Number(b.sold));
   const of = (k: BtsKind) => found.filter((t) => t.bts === k);
   const plushies = of("BTS PLUSHIE"), chibis = of("BTS CHIBI"), keychains = of("BTS KEYCHAIN");
   const sold = found.filter((t) => t.sold).length;

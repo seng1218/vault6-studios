@@ -5,6 +5,7 @@ import React from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { AskAbout } from "@/components/ask-about";
 import { useCurrency } from "@/components/currency-provider";
 import { PhotoStage, useTake, WatchButton } from "@/app/collection/[id]/artifact-client";
 import { BTS_KINDS, EVERYONE } from "@/lib/bts";
@@ -43,6 +44,7 @@ export function ToyClient({ toy: t, watching }: { toy: Figure; watching: boolean
         <div style={{ flex: "1 1 230px" }}>
           <p style={{ fontWeight: 700, fontSize: 19 }}>BTS {kind.toLowerCase()}, {t.series === EVERYONE ? "all seven members" : t.series}{t.cm && `, ${t.cm} cm`}</p>
           <p style={{ marginTop: 2 }}>Official. {stockText(t)}</p>
+          <AskAbout figure={t} her="it" />
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 18px" }}>
           {t.sold ? (

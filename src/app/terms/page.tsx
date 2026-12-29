@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
+import { COMPANY } from "@/lib/store";
 import { ChangeNotice, InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
@@ -11,7 +12,7 @@ export default function TermsPage() {
   return (
     <InfoPageTemplate
       title="Terms and conditions"
-      subtitle="Updated 28 December 2026"
+      subtitle="Updated 29 December 2026"
       content={
         <>
           <p className="mb-6">
@@ -32,8 +33,9 @@ export default function TermsPage() {
 
           <Section title="2. Who we are">
             <p>
-              Vault 6 Studios, by Crafted Legacies, is a private seller of Japanese collectible figures and official
-              BTS merchandise in Malaysia. Our figures are new or preloved (second-hand). You can reach us through our{" "}
+              Vault 6 Studios is run by {COMPANY.name}, a company registered in Malaysia (company number{" "}
+              {COMPANY.number}). We sell Japanese collectible figures and official BTS merchandise, here and at our{" "}
+              <TextLink href="/visit">shop in Cheras</TextLink>. Our figures are new or preloved (second-hand). You can reach us through our{" "}
               <TextLink href="/contact">contact page</TextLink>.
             </p>
             <p>

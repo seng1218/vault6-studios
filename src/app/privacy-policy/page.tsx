@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
+import { COMPANY } from "@/lib/store";
 import { InfoPageTemplate, Section, TextLink } from "@/components/info-page-template";
 
 export const metadata = pageMetadata({
@@ -11,12 +12,12 @@ export default function PrivacyPolicyPage() {
   return (
     <InfoPageTemplate
       title="Privacy"
-      subtitle="Updated 28 December 2026"
+      subtitle="Updated 29 December 2026"
       content={
         <>
           <Section title="1. Who looks after your data">
             <p>
-              Vault 6 Studios, by Crafted Legacies, in Malaysia. We follow the Personal Data Protection Act 2010 (PDPA).
+              Vault 6 Studios, run by {COMPANY.name} (company number {COMPANY.number}) in Malaysia. We follow the Personal Data Protection Act 2010 (PDPA).
               If you live in the EU, we also respect the rights the GDPR gives you.
             </p>
             <p>

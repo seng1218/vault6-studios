@@ -20,16 +20,16 @@ const stores = [
     external: false,
     tag: "Best for waifu & anime figures",
     tagColor: "bg-v6-accent text-background",
-    desc: "Malaysia's dedicated waifu and anime figure store. Every piece is hand-inspected before it is listed — new or preloved, no fakes. Free shipping kicks in at RM100 (the lowest threshold of any major store), and a tiered loyalty programme rewards collectors who keep coming back.",
+    desc: "An anime figure shop in Cheras and online, with a corner for official BTS merch. Every piece is checked by hand before it is listed, new or preloved, no fakes. Free delivery in Malaysia starts at RM100.",
     pros: [
-      "Waifu & anime figures only — no filler products",
+      "A shop in Cheras where you can see the figures",
       "Free shipping from RM100",
       "Every figure hand-inspected before listing",
       "Wishlist + member loyalty programme",
       "Clean, mobile-friendly site",
     ],
     cons: [
-      "Online only — no physical store",
+      "One shop, so less handy outside the Klang Valley",
       "Smaller catalogue than general marketplaces",
     ],
     shipping: "Free from RM100",
@@ -298,6 +298,7 @@ export default function ToypancAlternatives() {
               { use: "You want Good Smile Company Nendoroids", pick: "Shirotoys", reason: "Official GSC partner — widest GSC stock and best supply on Nendoroids." },
               { use: "You want figures as fast as possible after release", pick: "FigFind", reason: "3–12 days post-release with money-back guarantee. Fastest in Malaysia." },
               { use: "You are in KL / PJ and want to shop in person", pick: "Oh! Gatcha", reason: "Physical stores in IOI Mall, IOI City Mall, and PJ. Official licensed." },
+              { use: "You are near Cheras and want to see a figure first", pick: "Vault 6 Studios", reason: "Our shop is in Taman Bukit Angsana. The opening hours are on our Visit us page." },
               { use: "You buy across many categories — figures, games, kits", pick: "ToyPanic", reason: "Unmatched catalogue breadth. Best for multi-category collectors." },
             ].map(({ use, pick, reason }) => (
               <div key={use} className="v6-surface border border-foreground/10 rounded p-6 grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
