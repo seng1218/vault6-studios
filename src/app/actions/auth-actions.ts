@@ -4,19 +4,16 @@ import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { ADMIN_SESSION_SECONDS, isAdminToken, makeAdminToken, sameSecret } from "@/lib/admin-session";
-import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
+import { TOO_MANY_TRIES, tooManyInAll, tooManyTries } from "@/lib/try-limit";
 import { verifyTOTP, generateTOTPSecret, getOtpAuthUri } from "@/lib/totp";
 
 const ADMIN_KEY = process.env.ADMIN_OMNI_KEY ?? "";
 
+/** Not caught here: when this can't be read, nobody should get in without their code. */
 async function readTOTPSecret(): Promise<string | null> {
-  try {
-    const db = await getPrisma();
-    const row = await db.siteSetting.findUnique({ where: { key: "totp_secret" } });
-    return row?.value ?? null;
-  } catch {
-    return null;
-  }
+  const db = await getPrisma();
+  const row = await db.siteSetting.findUnique({ where: { key: "totp_secret" } });
+  return row?.value ?? null;
 }
 
 export async function isTOTPConfigured(): Promise<boolean> {
@@ -57,11 +54,19 @@ export async function verifyOmniKey(key: string, totpCode?: string) {
     return { success: false, error: "That admin key is not right." };
   }
 
-  const totpSecret = await readTOTPSecret();
+  let totpSecret: string | null;
+  try {
+    totpSecret = await readTOTPSecret();
+  } catch (error) {
+    console.error("Two-step login:", error);
+    return { success: false, error: "The login could not be checked. Please try again in a minute." };
+  }
   if (totpSecret) {
     if (!totpCode) {
       return { success: false, requireTOTP: true, error: "Authenticator code required." };
     }
+    // Only someone who knows the admin key gets this far, so strangers can't use this to lock the shop out
+    if (await tooManyInAll("admin-code")) return { success: false, error: TOO_MANY_TRIES };
     const valid = await verifyTOTP(totpSecret, totpCode);
     if (!valid) {
       return { success: false, error: "That code is not right. Please try the newest one." };

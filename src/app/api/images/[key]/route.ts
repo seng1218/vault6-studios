@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
+import { pictureEnding } from "@/lib/pictures";
 
 export async function GET(
   _request: NextRequest,
@@ -22,6 +23,11 @@ export async function GET(
 
     const headers = new Headers();
     object.writeHttpMetadata(headers);
+    // Anything that isn't a plain picture is only ever downloaded, never opened as a page of this site
+    if (!pictureEnding(headers.get("Content-Type"))) {
+      headers.set("Content-Type", "application/octet-stream");
+      headers.set("Content-Disposition", "attachment");
+    }
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
 
     return new Response(object.body, { headers });

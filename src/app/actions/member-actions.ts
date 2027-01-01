@@ -6,43 +6,10 @@ import { revalidatePath } from "next/cache";
 import { getMemberId, memberSecret } from "@/lib/member-session";
 import { isGenuine, makeToken, MEMBER_SESSION_SECONDS, readToken } from "@/lib/member-token";
 import { hiddenMembers } from "@/lib/settings";
-import { profileChange, publicMember, type ProfileChange } from "@/lib/member-profile";
-import { sameSecret } from "@/lib/admin-session";
+import { checkContact, profileChange, publicMember, type ProfileChange } from "@/lib/member-profile";
+import { checkPassword, hashPassword } from "@/lib/password";
 import { PAID_STATUSES } from "@/lib/shop-admin";
 import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
-
-// ─── Password hashing — PBKDF2 via Web Crypto (edge-compatible) ───────────────
-
-async function hashPassword(password: string): Promise<string> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]
-  );
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations: 50000, hash: "SHA-256" },
-    key, 256
-  );
-  const hex = (b: Uint8Array) => Array.from(b).map(n => n.toString(16).padStart(2, "0")).join("");
-  return `${hex(salt)}:${hex(new Uint8Array(bits))}`;
-}
-
-async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  try {
-    const [saltHex, _hashHex] = stored.split(":");
-    const salt = new Uint8Array((saltHex.match(/.{2}/g) ?? []).map(b => parseInt(b, 16)));
-    const key = await crypto.subtle.importKey(
-      "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]
-    );
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations: 50000, hash: "SHA-256" },
-      key, 256
-    );
-    const newHash = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
-    return sameSecret(newHash, _hashHex);
-  } catch {
-    return false;
-  }
-}
 
 function setCookies(cookieStore: Awaited<ReturnType<typeof cookies>>, token: string, name: string) {
   const opts = {
@@ -65,17 +32,16 @@ function setCookies(cookieStore: Awaited<ReturnType<typeof cookies>>, token: str
 export async function registerMember(data: { name: string; email: string; password: string }) {
   try {
     if (await tooManyTries("join")) return { success: false, error: TOO_MANY_TRIES };
-    if (!data.name.trim() || !data.email.trim() || data.password.length < 8) {
-      return { success: false, error: "Please fill in every field. The password needs at least 8 characters." };
-    }
+    const contact = checkContact(data);
+    if (typeof contact === "string") return { success: false, error: contact };
+    if (typeof data.password !== "string" || data.password.length < 8) return { success: false, error: "The password needs at least 8 characters." };
+    const { name, email } = contact;
     const db = await getPrisma();
-    const existing = await db.user.findUnique({ where: { email: data.email.toLowerCase().trim() } });
+    const existing = await db.user.findUnique({ where: { email } });
     if (existing) return { success: false, error: "Email already registered." };
 
     const passwordHash = await hashPassword(data.password);
-    const user = await db.user.create({
-      data: { email: data.email.toLowerCase().trim(), name: data.name.trim(), passwordHash },
-    });
+    const user = await db.user.create({ data: { email, name, passwordHash } });
 
     const cookieStore = await cookies();
     setCookies(cookieStore, await makeToken("login", memberSecret(), user.id, user.passwordHash), user.name);
@@ -88,17 +54,20 @@ export async function registerMember(data: { name: string; email: string; passwo
 
 export async function loginMember(data: { email: string; password: string }) {
   try {
-    const email = data.email.toLowerCase().trim();
+    const email = String(data.email).toLowerCase().trim().slice(0, 200);
     if (await tooManyTries("login", email)) return { success: false, error: TOO_MANY_TRIES };
     const db = await getPrisma();
     const user = await db.user.findUnique({ where: { email } });
-    if (!user) return { success: false, error: "Invalid email or password." };
+    const { right, weak } = await checkPassword(data.password, user?.passwordHash);
+    if (!user || !right) return { success: false, error: "Invalid email or password." };
 
-    const valid = await verifyPassword(data.password, user.passwordHash);
-    if (!valid) return { success: false, error: "Invalid email or password." };
-
-    const cookieStore = await cookies();
-    setCookies(cookieStore, await makeToken("login", memberSecret(), user.id, user.passwordHash), user.name);
+    let { passwordHash } = user;
+    if (weak) {
+      const stronger = await hashPassword(data.password);
+      const { count } = await db.user.updateMany({ where: { id: user.id, passwordHash }, data: { passwordHash: stronger } });
+      if (count) passwordHash = stronger;
+    }
+    setCookies(await cookies(), await makeToken("login", memberSecret(), user.id, passwordHash), user.name);
     return { success: true };
   } catch (err) {
     console.error("Login error:", err);

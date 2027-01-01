@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { CheckoutError, createPendingOrder, failOrder, PAYMENT_WINDOW_MINUTES, siteOrigin } from "@/lib/orders";
+import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
 import { cents } from "@/lib/pricing";
 
 // Orders outside Malaysia: Stripe Checkout, charged in SGD for Singapore and USD elsewhere
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest) {
 
   let orderNumber: string | null = null;
   try {
+    if (await tooManyTries("checkout")) throw new CheckoutError(TOO_MANY_TRIES, 429);
     const order = await createPendingOrder(await req.json(), (r) => r.country !== "MALAYSIA");
     orderNumber = order.orderNumber;
 
