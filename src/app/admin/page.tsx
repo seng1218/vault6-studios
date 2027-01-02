@@ -7,12 +7,12 @@ import { fetchLinesForAdmin } from "@/app/actions/home-line-actions";
 import { fetchHoursForAdmin } from "@/app/actions/hours-actions";
 import { fetchDhlForAdmin, fetchPricesForAdmin, fetchRatesForAdmin } from "@/app/actions/delivery-actions";
 import { fetchThemeForAdmin } from "@/app/actions/theme-actions";
-import { fetchArtifacts } from "@/app/actions/artifact-actions";
+import { fetchArtifacts, fetchTagsForAdmin } from "@/app/actions/artifact-actions";
 import { fetchOrders } from "@/app/actions/order-actions";
 import { fetchMembersForAdmin } from "@/app/actions/member-admin-actions";
 import { verifyOmniKey, checkAdminAuth, logoutAdmin, isTOTPConfigured } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
-import { SHELF_CODES } from "@/lib/figures";
+import { SHELF_CODES, toFigure } from "@/lib/figures";
 import { nextListingNumber, stockTotals } from "@/lib/shop-admin";
 import { AnnouncementTab } from "./announcement";
 import { DeliveryTab } from "./delivery";
@@ -45,6 +45,7 @@ interface Data {
   rates: NonNullable<Awaited<ReturnType<typeof fetchRatesForAdmin>>>;
   theme: NonNullable<Awaited<ReturnType<typeof fetchThemeForAdmin>>>;
   hours: NonNullable<Awaited<ReturnType<typeof fetchHoursForAdmin>>>;
+  tags: NonNullable<Awaited<ReturnType<typeof fetchTagsForAdmin>>>;
   twoStep: boolean;
 }
 
@@ -65,11 +66,11 @@ export default function AdminPage() {
 
   const load = async () => {
     if (!(await checkAdminAuth())) return signOut("You have been logged out. Please log in again.");
-    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates, hours] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin(), fetchHoursForAdmin()]);
-    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates && hours)) {
+    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates, hours, tags] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin(), fetchHoursForAdmin(), fetchTagsForAdmin()]);
+    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates && hours && tags)) {
       return setMessage("Some of the shop’s records could not be loaded. Please press Refresh.");
     }
-    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates, hours });
+    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates, hours, tags });
   };
 
   const run: Run = async (action, done, reload = true) => {
@@ -98,7 +99,7 @@ export default function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, when the page opens
   }, []);
 
-  const stock = stockTotals(data?.figures ?? []);
+  const stock = stockTotals((data?.figures ?? []).map((f) => ({ ...f, price: toFigure(f).price })));
   // Numbers of deleted figures stay taken: old orders still point at them
   const nextNumber = nextListingNumber([
     ...SHELF_CODES,
@@ -139,8 +140,8 @@ export default function AdminPage() {
               ))}
             </nav>
             {tab === "orders" && <Orders orders={data.orders} run={run} busy={busy} />}
-            {tab === "figures" && <Figures figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
-            {tab === "bts" && <Figures bts figures={data.figures} nextNumber={nextNumber} run={run} busy={busy} />}
+            {tab === "figures" && <Figures figures={data.figures} tags={data.tags} nextNumber={nextNumber} run={run} busy={busy} />}
+            {tab === "bts" && <Figures bts figures={data.figures} tags={data.tags} nextNumber={nextNumber} run={run} busy={busy} />}
             {tab === "announcement" && <AnnouncementTab key={JSON.stringify(data.announcement)} saved={data.announcement} figures={data.figures} run={run} busy={busy} />}
             {tab === "announcement" && <HomeLinesForm saved={data.lines} figures={data.figures} run={run} busy={busy} />}
             {tab === "theme" && <ThemeTab saved={data.theme} run={run} busy={busy} />}

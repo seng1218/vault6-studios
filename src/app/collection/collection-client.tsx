@@ -5,7 +5,7 @@ import { useState, ViewTransition } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { useCurrency } from "@/components/currency-provider";
+import { Price } from "@/components/price-tag";
 import { rememberCabinet, useRememberedCabinet } from "@/lib/cabinet-view";
 import { askLink, searchFigures, shelfHeight, type Figure, type Filters } from "@/lib/figures";
 
@@ -135,7 +135,6 @@ export function CollectionClient({ figures, initialQuery }: { figures: Figure[];
 }
 
 export function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: boolean; onOpen?: () => void }) {
-  const { formatPrice } = useCurrency();
   const href = `/collection/${f.id}`;
   const h = f.box ? shelfHeight(f.box) : 0;
   return (
@@ -160,7 +159,7 @@ export function Cell({ figure: f, chosen, onOpen }: { figure: Figure; chosen: bo
       </div>
       <div className="shelf-edge" />
       <div className="cell-info">
-        <p className={`${f.sold ? "display" : "price"} cell-price`}>{f.sold ? "Sold" : formatPrice(f.price)}</p>
+        <Price figure={f} className="cell-price" />
         <h2 className="display"><Link prefetch={false} href={href} onNavigate={onOpen}>{f.name}</Link></h2>
         <p style={{ marginTop: 4, fontSize: 15, lineHeight: 1.4 }}>{f.series}{f.version && `, ${f.version}`}{f.preorder && ". Pre-order"}</p>
         {f.note && <p className="note" style={{ marginTop: 10, lineHeight: 1.5 }}>{f.note}</p>}

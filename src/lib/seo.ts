@@ -77,6 +77,7 @@ export function figureSchema(f: Figure): object {
             url,
             price: price.toFixed(2),
             priceCurrency: "MYR",
+            ...(f.tag?.was && { priceValidUntil: f.tag.until }),
             availability: `https://schema.org/${f.sold ? "SoldOut" : f.preorder ? "PreOrder" : "InStock"}`,
             // An opened box counts as used, even if nobody has owned her before
             ...(stateOf(f.condition) && { itemCondition: `https://schema.org/${stateOf(f.condition)}` }),

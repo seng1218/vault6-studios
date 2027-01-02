@@ -5,7 +5,8 @@ import { getPrisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getMemberId, memberSecret } from "@/lib/member-session";
 import { isGenuine, makeToken, MEMBER_SESSION_SECONDS, readToken } from "@/lib/member-token";
-import { hiddenMembers } from "@/lib/settings";
+import { hiddenMembers, shopTags } from "@/lib/settings";
+import { withTags } from "@/lib/tags";
 import { checkContact, profileChange, publicMember, type ProfileChange } from "@/lib/member-profile";
 import { checkPassword, hashPassword } from "@/lib/password";
 import { PAID_STATUSES } from "@/lib/shop-admin";
@@ -160,12 +161,8 @@ export async function getMemberWishlist() {
     if (!userId) return { success: false, error: "Not authenticated." };
 
     const db = await getPrisma();
-    const items = await db.wishlist.findMany({
-      where: { userId },
-      include: { artifact: true },
-      orderBy: { createdAt: "desc" },
-    });
-    return { success: true, data: items };
+    const [items, tags] = await Promise.all([db.wishlist.findMany({ where: { userId }, include: { artifact: true }, orderBy: { createdAt: "desc" } }), shopTags()]);
+    return { success: true, data: items.map((i) => ({ ...i, artifact: withTags([i.artifact], tags, new Date())[0] })) };
   } catch (err) {
     console.error("getMemberWishlist error:", err);
     return { success: false, error: "Failed to fetch wishlist." };

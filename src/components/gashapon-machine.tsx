@@ -7,7 +7,7 @@ import { LIFT, calm, useCart } from "@/components/cart-provider";
 import type { Festival, Look } from "@/lib/festivals";
 import { inLook } from "@/lib/look";
 import { FestiveOrnament } from "./festive-ornament";
-import { useCurrency } from "@/components/currency-provider";
+import { Price } from "@/components/price-tag";
 import { conditionText, shelfHeight, type Figure } from "@/lib/figures";
 
 type Phase = "idle" | "turning" | "dropping" | "sealed" | "cracking" | "revealed" | "gone";
@@ -126,7 +126,6 @@ function buildShuffledDeck(length: number, avoidIndex: number | null): number[] 
 export function GashaponMachine({ figures, festival = null }: { figures: Figure[]; festival?: Festival | null }) {
   const router = useRouter();
   const { takeHome } = useCart();
-  const { formatPrice } = useCurrency();
 
   // Strictly enforce ready stock only — never allow sold-out or pre-order items to be drawn.
   const ready = useMemo(
@@ -423,9 +422,7 @@ export function GashaponMachine({ figures, festival = null }: { figures: Figure[
                       {chosen.note}
                     </p>
                   )}
-                  <p className="price" style={{ marginBottom: 18, fontSize: 42, lineHeight: 1 }}>
-                    {formatPrice(chosen.price)}
-                  </p>
+                  <div style={{ marginBottom: 18 }}><Price figure={chosen} size={42} /></div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                     <button type="button" className="btn" onClick={take}>Take her home</button>
                     <button type="button" className="btn-line" onClick={turnDial}>Turn again</button>

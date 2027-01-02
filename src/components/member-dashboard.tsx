@@ -58,6 +58,8 @@ interface ArtifactData {
   name: string;
   category: string;
   price: string;
+  /** The usual price while a special one is on, or "" */
+  was: string;
   status: string;
   imageUrls: string;
   series: string;
@@ -564,7 +566,7 @@ export function MemberDashboard({ hidden, user, orders, wishlist: initialWishlis
                           <p className="text-sm font-bold leading-tight truncate group-hover:text-v6-accent transition-colors">{item.artifact.name}</p>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-base font-bold">{item.artifact.price}</span>
+                          <span className="text-base font-bold">{item.artifact.was && <><s className="font-normal opacity-85"><span className="sr-only">Usual price </span>{item.artifact.was}</s> </>}{item.artifact.price}</span>
                         </div>
                         <div className="flex gap-2">
                           <button

@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { amIHidden, getMemberSession, getMemberOrders, getMemberWishlist } from "@/app/actions/member-actions";
 import { HIDDEN } from "@/lib/seo";
+import { toFigure } from "@/lib/figures";
 import { MemberDashboard } from "@/components/member-dashboard";
 
 export const metadata = { title: "My Vault | Vault 6 Studios", robots: HIDDEN };
@@ -50,7 +51,8 @@ export default async function MemberPage({ searchParams }: Props) {
       deploymentId: w.artifact.deploymentId,
       name: w.artifact.name,
       category: w.artifact.category,
-      price: w.artifact.price,
+      price: toFigure(w.artifact).price,
+      was: toFigure(w.artifact).tag?.was ?? "",
       status: w.artifact.status,
       imageUrls: w.artifact.imageUrls,
       series: w.artifact.series,

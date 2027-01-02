@@ -25,6 +25,7 @@ type CartContextType = {
   takeHome: (item: Omit<CartItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
+  updatePrice: (id: string, price: string) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
@@ -73,6 +74,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart((prev) => prev.filter((i) => i.id !== id));
   };
 
+  /** The shopper agreed to what it costs now */
+  const updatePrice = (id: string, price: string) => setCart((prev) => prev.map((item) => (item.id === id ? { ...item, price } : item)));
+
   const updateQuantity = (id: string, delta: number) => {
     setCart((prev) =>
       prev.map((item) => {
@@ -100,7 +104,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, 0);
 
   return (
-    <CartContext.Provider value={{ cart, loaded, justAdded, takeHome, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
+    <CartContext.Provider value={{ cart, loaded, justAdded, takeHome, removeFromCart, updateQuantity, updatePrice, clearCart, totalItems, totalPrice }}>
       {children}
     </CartContext.Provider>
   );

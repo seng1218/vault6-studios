@@ -11,6 +11,7 @@ import { splitPhotos, type Box } from "./box.ts";
 import { chatLink } from "./store.ts";
 import { btsKind, heightOf, type BtsKind } from "./bts.ts";
 import { splitNote } from "./note.ts";
+import { priceNow, ringgit, USUAL_WORDS, type Tag } from "./tags.ts";
 
 type Tidied = [listed: string, shown: string];
 
@@ -44,6 +45,8 @@ export interface Listing {
   manufacturer: string;
   figureLine: string;
   inventory: number;
+  /** The tag that hangs on it now */
+  tag?: Tag | null;
 }
 
 export interface Figure {
@@ -53,7 +56,10 @@ export interface Figure {
   version: string;
   series: string;
   line: string;
+  /** What a shopper pays now */
   price: string;
+  /** The paper tag on the shelf. "was" is the usual price, or "" when the tag has words only. */
+  tag: { words: string; was: string; until: string } | null;
   sold: boolean;
   preorder: boolean;
   /** How many one shopper can take home */
@@ -137,6 +143,7 @@ export function toFigure(row: Listing): Figure {
   const sold = row.status === "SOLD OUT" || (!preorder && row.inventory <= 0);
   const { photos, box } = splitPhotos(row.imageUrls);
   const bts = btsKind(row.category);
+  const tag = sold ? null : row.tag ?? null, special = tag !== null && tag.price !== null;
   const renamed = Boolean(extra.name && extra.name[0] !== row.name.trim());
   return {
     id: row.id,
@@ -145,7 +152,8 @@ export function toFigure(row: Listing): Figure {
     version: renamed ? "" : extra.version ?? "",
     series: tidy(row.series, extra.series),
     line: row.figureLine.trim() || extra.line || "",
-    price: row.price,
+    price: special ? ringgit(priceNow(row)) : row.price,
+    tag: tag && { words: tag.words || USUAL_WORDS, was: special ? row.price : "", until: tag.until },
     sold,
     preorder,
     stock: sold ? 0 : Math.min(preorder ? MAX_QUANTITY : row.inventory, MAX_QUANTITY),

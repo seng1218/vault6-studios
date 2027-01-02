@@ -12,6 +12,8 @@ import { linesOf, settledLine, usualPrices } from "@/lib/shop-admin";
 import { BoxTool, StandingBox } from "./box-tool";
 import { cutOut, ToyPreview } from "./cut-tool";
 import type { Loaded, Run } from "./page";
+import type { Tags } from "@/lib/tags";
+import { TagForm, tagSays } from "./tag-form";
 
 type Row = Loaded<typeof fetchArtifacts>[number];
 
@@ -57,18 +59,23 @@ async function shrink(url: string): Promise<string> {
 interface Editing { id: string | null; form: Draft; copyOf?: string }
 
 /** One section of the admin page: the anime figures, or the BTS merch. Each has its own list, words and add form. */
-export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { figures: Row[]; bts?: boolean; nextNumber: string; run: Run; busy: boolean }) {
+export function Figures({ figures: all, tags, bts = false, nextNumber, run, busy }: { figures: Row[]; tags: Tags; bts?: boolean; nextNumber: string; run: Run; busy: boolean }) {
   const figures = all.filter((f) => Boolean(btsKind(f.category)) === bts);
   const [kind, setKind] = useState<BtsKind | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [search, setSearch] = useState("");
+  /** The listing whose tag is being written, and whether only tagged ones are listed */
+  const [tagging, setTagging] = useState<string | null>(null);
+  const [onlyTagged, setOnlyTagged] = useState(false);
+  const tagged = figures.filter((f) => tags[f.id]);
   const words = search.trim().toLowerCase();
-  const shown = figures.filter((f) => (!kind || f.category === kind) && `${f.deploymentId} ${f.name} ${f.series}`.toLowerCase().includes(words));
+  const shown = figures.filter((f) => (!kind || f.category === kind) && (!onlyTagged || tagged.length === 0 || tags[f.id]) && `${f.deploymentId} ${f.name} ${f.series}`.toLowerCase().includes(words));
 
   const open = (next: Editing) => {
     if (!next.id) { // so that the new one is in view once it is saved
       setKind(null);
       setSearch("");
+      setOnlyTagged(false);
     }
     setEditing(next);
     window.scrollTo({ top: 0 });
@@ -105,6 +112,7 @@ export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { 
           {KINDS.map((k) => <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{BTS_KINDS[k].many} ({figures.filter((f) => f.category === k).length})</button>)}
         </div>
       )}
+      {tagged.length > 0 && <div><button type="button" className="chip" aria-pressed={onlyTagged} onClick={() => setOnlyTagged(!onlyTagged)}>With a tag ({tagged.length})</button></div>}
       {shown.length === 0 && <p>{bts && figures.length === 0 ? "No BTS merch yet. Press one of the buttons above to add your first item." : bts ? "No items found." : "No figures found."}</p>}
       {shown.map((f) => (
         <article key={f.id} className="admin-card" data-figure={f.deploymentId}>
@@ -114,6 +122,7 @@ export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { 
               <div style={{ minWidth: 0 }}>
                 <h3 className="display">{f.name}</h3>
                 <p>{[f.deploymentId, bts && BTS_KINDS[btsKind(f.category)!].one, f.series, bts && f.scale, f.price].filter(Boolean).join(" · ")}</p>
+                {tags[f.id] && <p><strong>{tagSays(tags[f.id], f.price)}</strong></p>}
               </div>
             </div>
             <span className="admin-tag">{f.status === "SOLD OUT" ? "Sold out" : `${STATUSES[f.status as keyof typeof STATUSES] ?? f.status}: ${f.inventory}`}</span>
@@ -121,11 +130,13 @@ export function Figures({ figures: all, bts = false, nextNumber, run, busy }: { 
               {(f.status === "AVAILABLE" || f.status === "LIMITED") && f.inventory > 0 && (
                 <button type="button" className="btn-line" aria-label={`Sold on Shopee or in the shop: ${f.name}`} disabled={busy} onClick={() => { if (confirm(`Did ${f.name} (${f.deploymentId}) sell on Shopee or in your shop? This takes one off your website stock.`)) run(() => soldOnShopee(f.id), `${f.name} updated.`); }}>Sold on Shopee or in the shop</button>
               )}
+              {(f.status !== "SOLD OUT" || tags[f.id]) && <button type="button" className="btn-line" aria-label={`Tag for ${f.name}`} aria-expanded={tagging === f.id} onClick={() => setTagging(tagging === f.id ? null : f.id)}>{tags[f.id] ? "Change the tag" : "Add a tag"}</button>}
               <button type="button" className="btn-line" aria-label={`Edit ${f.name}`} onClick={() => open({ id: f.id, form: formOf(f) })}>Edit</button>
               <button type="button" className="btn-line" aria-label={`Copy ${f.name}`} onClick={() => copy(f)}>Copy</button>
               <button type="button" className="btn-line" aria-label={`Delete ${f.name}`} disabled={busy} onClick={() => { if (confirm(`Delete ${f.name} (${f.deploymentId}) for good?`)) run(() => deleteArtifact(f.id), `${f.name} deleted.`); }}>Delete</button>
             </div>
           </div>
+          {tagging === f.id && <TagForm id={f.id} name={f.name} usual={f.price} last={f.status !== "PRE-ORDER" && f.inventory === 1} tag={tags[f.id]} run={run} busy={busy} close={() => setTagging(null)} />}
         </article>
       ))}
     </section>

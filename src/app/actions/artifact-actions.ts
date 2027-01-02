@@ -6,6 +6,8 @@ import { checkAdminAuth } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { HOLD_MINUTES } from "@/lib/orders";
 import { btsKind } from "@/lib/bts";
+import { readSetting, saveSetting, shopTags } from "@/lib/settings";
+import { checkTag, readTags, withTags, type Tags } from "@/lib/tags";
 
 type ArtifactText = "deploymentId" | "name" | "series" | "category" | "price" | "status" | "scale" | "material" | "highlights" | "imageUrls" | "condition" | "manufacturer" | "figureLine";
 export type ArtifactForm = Record<ArtifactText, string> & { inventory: number };
@@ -13,10 +15,8 @@ export type ArtifactForm = Record<ArtifactText, string> & { inventory: number };
 export async function fetchArtifacts() {
   try {
     const db = await getPrisma();
-    const artifacts = await db.artifact.findMany({
-      orderBy: { createdAt: "desc" },
-    });
-    return { success: true, data: artifacts };
+    const [artifacts, tags] = await Promise.all([db.artifact.findMany({ orderBy: { createdAt: "desc" } }), shopTags()]);
+    return { success: true, data: withTags(artifacts, tags, new Date()) };
   } catch (error) {
     console.error("Database Error:", error);
     return { success: false, error: "Failed to fetch artifacts." };
@@ -26,11 +26,9 @@ export async function fetchArtifacts() {
 export async function fetchArtifactById(id: string) {
   try {
     const db = await getPrisma();
-    const artifact = await db.artifact.findUnique({
-      where: { id },
-    });
+    const [artifact, tags] = await Promise.all([db.artifact.findUnique({ where: { id } }), shopTags()]);
     if (!artifact) return { success: false, error: "Artifact not found." };
-    return { success: true, data: artifact };
+    return { success: true, data: withTags([artifact], tags, new Date())[0] };
   } catch (error) {
     console.error("Database Error:", error);
     return { success: false, error: "Failed to fetch artifact." };
@@ -143,10 +141,39 @@ export async function deleteArtifact(id: string): Promise<{ success: boolean; er
     await db.artifact.delete({
       where: { id },
     });
+    await saveTag(id, null);
     try { revalidatePath("/collection"); revalidatePath("/admin"); } catch {}
     return { success: true };
   } catch (error) {
     console.error("Database Error:", error);
     return { success: false, error: "The figure could not be deleted. Please try again." };
+  }
+}
+
+/** Every tag, also those that have ended, so the shop can use them again */
+export async function fetchTagsForAdmin(): Promise<Tags | null> {
+  return (await checkAdminAuth()) ? readTags(await readSetting("tags")) : null;
+}
+
+/** Hangs a tag on a listing, or takes it off when there is none */
+export async function saveTag(id: string, form: { price: string; words: string; until: string } | null): Promise<{ success: boolean; error?: string }> {
+  if (!(await checkAdminAuth())) return { ...ADMIN_DENIED };
+  if (typeof id !== "string") return { success: false, error: "That listing could not be found." };
+  try {
+    const { [id]: old, ...others } = readTags(await readSetting("tags"));
+    if (form === null) {
+      if (old) await saveSetting("tags", others);
+      return { success: true };
+    }
+    const db = await getPrisma();
+    const listing = await db.artifact.findUnique({ where: { id }, select: { price: true } });
+    if (!listing) return { success: false, error: "That listing could not be found. Press Refresh and try again." };
+    const tag = checkTag(form, listing.price, new Date());
+    if (typeof tag === "string") return { success: false, error: tag };
+    await saveSetting("tags", { ...others, [id]: tag });
+    return { success: true };
+  } catch (error) {
+    console.error("Price tag:", error);
+    return { success: false, error: "The tag could not be saved. Please try again." };
   }
 }

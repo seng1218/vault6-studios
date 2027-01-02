@@ -61,7 +61,7 @@ export function CheckoutClient({
   initialMember?: InitialMember | null;
 }) {
   const { rates } = useCurrency();
-  const { cart, loaded, removeFromCart, updateQuantity, totalItems, totalPrice } = useCart();
+  const { cart, loaded, removeFromCart, updateQuantity, updatePrice, totalItems, totalPrice } = useCart();
   const [form, setForm] = useState<Form>({
     name: initialMember?.name ?? "",
     email: initialMember?.email ?? "",
@@ -109,7 +109,7 @@ export function CheckoutClient({
     if (!f) return "She’s no longer in the shop. Put her back to carry on.";
     if (f.sold) return f.bts ? "It’s just been sold. Put it back to carry on." : "She’s just been sold. Put her back to carry on.";
     if (item.quantity > f.stock) return `We only have ${f.stock}.`;
-    if (f.price !== item.price) return f.bts ? "The price has changed. Put it back and add it again." : "Her price has changed. Put her back and add her again.";
+    if (f.price !== item.price) return `${f.bts ? "Its" : "Her"} price is now ${money(parsePrice(f.price))}.`;
     return null;
   };
   const blocked = cart.some(problem);
@@ -251,6 +251,7 @@ export function CheckoutClient({
                       <span className="price" style={{ fontSize: 29, lineHeight: 1, whiteSpace: "nowrap" }}>{showCents(lineCents(item), currency)}</span>
                     </div>
                     {f && <p style={{ fontSize: 16 }}>{f.series}{f.version && `, ${f.version}`}</p>}
+                    {f?.tag?.was && f.price === item.price && <p style={{ fontSize: 16 }}>{f.tag.words}, usually {money(parsePrice(f.tag.was))}{item.quantity > 1 && " each"}</p>}
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 16px" }}>
                       <button type="button" className="text-link" style={{ minHeight: 44, cursor: "pointer", fontSize: 16 }} aria-label={`Put ${f?.name ?? item.name} back`} onClick={() => putBack(item)}>Put {f?.bts ? "it" : "her"} back</button>
                       {f && (f.stock > 1 || item.quantity > 1) && (
@@ -262,6 +263,7 @@ export function CheckoutClient({
                       )}
                     </div>
                     {warning && <p role="alert" style={{ fontWeight: 700 }}>{warning}</p>}
+                    {f && !f.sold && item.quantity <= f.stock && f.price !== item.price && <button type="button" className="btn-line" style={{ marginTop: 8 }} onClick={() => { updatePrice(item.id, f.price); setError(null); }}>Use the new price</button>}
                   </li>
                 );
               })}

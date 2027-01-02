@@ -87,6 +87,7 @@ export default function TermsPage() {
               <TextLink href="/payment-policy">payment page</TextLink> explains how you can pay.
             </p>
             <p>Prices can change, but not for an order you have already paid for.</p>
+            <p>A special price ends when the last day on its tag is over, Malaysian time. You pay the price shown when you order.</p>
           </Section>
 
           <Section title="6. In-stock items and delays">

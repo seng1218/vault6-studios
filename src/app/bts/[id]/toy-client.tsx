@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { AskAbout } from "@/components/ask-about";
-import { useCurrency } from "@/components/currency-provider";
+import { Price } from "@/components/price-tag";
 import { PhotoStage, useTake, WatchButton } from "@/app/collection/[id]/artifact-client";
 import { BTS_KINDS, EVERYONE } from "@/lib/bts";
 import { askLink, type Figure } from "@/lib/figures";
@@ -22,7 +22,6 @@ function stockText({ sold, preorder, stock }: Figure) {
 }
 
 export function ToyClient({ toy: t, watching }: { toy: Figure; watching: boolean | null }) {
-  const { formatPrice } = useCurrency();
   const { inCart, leaving, take } = useTake(t);
   const kind = BTS_KINDS[t.bts!].one;
   const rows = [
@@ -54,7 +53,7 @@ export function ToyClient({ toy: t, watching }: { toy: Figure; watching: boolean
             </>
           ) : (
             <>
-              <p className="price" style={{ fontSize: 60, lineHeight: 1, marginRight: 8 }}>{formatPrice(t.price)}</p>
+              <Price figure={t} size={60} className="page-price" />
               <button type="button" className="btn btn-big" onClick={take}>{inCart && !leaving ? "Go to your cart" : "Take it home"}</button>
               <WatchButton figure={t} her="it" watching={watching} />
             </>

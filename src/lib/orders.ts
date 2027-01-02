@@ -4,9 +4,10 @@ import { getPrisma } from "@/lib/prisma";
 import { getMemberId } from "@/lib/member-session";
 import { orderEmail, type PaidOrder } from "@/lib/order-email";
 import { findCountry, readChange } from "@/lib/dhl";
-import { cents, findRegion, parsePrice, PICKUP, pricesOn, readPrices, readRates, shippingFor, sizeOfListing, type Rates, type Region } from "@/lib/pricing";
+import { cents, findRegion, PICKUP, pricesOn, readPrices, readRates, shippingFor, sizeOfListing, type Rates, type Region } from "@/lib/pricing";
 import { readSetting } from "@/lib/settings";
 import { btsKind } from "@/lib/bts";
+import { priceNow, readTags, withTags } from "@/lib/tags";
 
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
 export const PAYMENT_WINDOW_MINUTES = 31;
@@ -83,7 +84,8 @@ export async function createPendingOrder(
   }
 
   const db = await getPrisma();
-  const [artifacts, savedPrices, savedChange, savedRates] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery"), country && readSetting("dhl"), readSetting("rates")]);
+  const [listings, savedPrices, savedChange, savedRates, savedTags] = await Promise.all([db.artifact.findMany({ where: { deploymentId: { in: [...wanted.keys()] } } }), readSetting("delivery"), country && readSetting("dhl"), readSetting("rates"), readSetting("tags")]);
+  const artifacts = withTags(listings, readTags(savedTags), new Date());
 
   const items = [...wanted].map(([id, quantity]) => {
     const artifact = artifacts.find((a) => a.deploymentId === id);
@@ -94,7 +96,7 @@ export async function createPendingOrder(
     if (quantity > Math.min(stock, MAX_QUANTITY)) {
       throw new CheckoutError(stock > 0 ? `Only ${Math.min(stock, MAX_QUANTITY)} of ${artifact.name} available.` : `${artifact.name} is sold out.`, 409);
     }
-    const price = parsePrice(artifact.price);
+    const price = priceNow(artifact);
     if (!(price > 0)) throw new CheckoutError(`${artifact.name} cannot be bought online right now. Please contact us.`, 409);
     return { artifactId: id, artifactName: artifact.name, price, quantity };
   });

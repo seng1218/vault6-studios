@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { LIFT, calm, useCart } from "@/components/cart-provider";
-import { useCurrency } from "@/components/currency-provider";
+import { Price } from "@/components/price-tag";
 import { toggleWishlist } from "@/app/actions/member-actions";
 import { AskAbout } from "@/components/ask-about";
 import { Cell } from "@/app/collection/collection-client";
@@ -51,7 +51,6 @@ export function useTake(f: Figure) {
 }
 
 export default function ArtifactClient({ figure: f, watching, similar = [] }: Props) {
-  const { formatPrice } = useCurrency();
   const { inCart, leaving, take } = useTake(f);
   const her = f.version === "set of two" ? "them" : "her";
   const sealed = f.condition === "MISB", opened = f.condition === "BIB";
@@ -86,7 +85,7 @@ export default function ArtifactClient({ figure: f, watching, similar = [] }: Pr
             </>
           ) : (
             <>
-              <p className="price" style={{ fontSize: 60, lineHeight: 1, marginRight: 8 }}>{formatPrice(f.price)}</p>
+              <Price figure={f} size={60} className="page-price" />
               <button type="button" className="btn btn-big" onClick={take}>{inCart && !leaving ? "Go to your cart" : `Take ${her} home`}</button>
               <WatchButton figure={f} her={her} watching={watching} />
             </>

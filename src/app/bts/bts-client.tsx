@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { shelfScale, ToySpot } from "@/components/bts-shelf";
-import { useCurrency } from "@/components/currency-provider";
+import { Price } from "@/components/price-tag";
 import { BTS_KINDS, isOf, MEMBERS, type BtsKind } from "@/lib/bts";
 import { askLink, pageOf, type Figure } from "@/lib/figures";
 import { REGIONS, type DeliveryPrices, type Parcel } from "@/lib/pricing";
@@ -88,7 +88,7 @@ export function BtsClient({ toys, prices }: { toys: Figure[]; prices: DeliveryPr
                 <ToySpot toy={t} href={pageOf(t)} />
                 <div className="shelf-edge" />
                 <div className="cell-info">
-                  <Price toy={t} className="cell-price" />
+                  <Price figure={t} className="cell-price" />
                   <h3 className="display" style={{ fontSize: 31, lineHeight: 1 }}><Link prefetch={false} href={pageOf(t)}>{t.name}</Link></h3>
                   <p style={{ marginTop: 6, fontWeight: 700 }}>{t.series}</p>
                   <p style={{ fontSize: 15, lineHeight: 1.4 }}>{about(t)}</p>
@@ -147,11 +147,6 @@ export function Disclaimer() {
   return <p style={{ marginTop: 22, maxWidth: "46em", fontSize: 15 }}>We only sell official merchandise. Vault 6 Studios is an independent shop and isn’t connected with BTS or their company.</p>;
 }
 
-function Price({ toy, className = "" }: { toy: Figure; className?: string }) {
-  const { formatPrice } = useCurrency();
-  return <p className={`${toy.sold ? "display sold" : "price"} ${className}`}>{toy.sold ? "Sold" : formatPrice(toy.price)}</p>;
-}
-
 function Ask({ toy }: { toy: Figure }) {
   return <a className="text-link" href={askLink(wanted(toy))} target="_blank" rel="noopener noreferrer" aria-label={`Ask us to find another ${toy.name}`}>Ask us to find one</a>;
 }
@@ -159,7 +154,7 @@ function Ask({ toy }: { toy: Figure }) {
 function Small({ toy: t }: { toy: Figure }) {
   return (
     <div className="toy-text">
-      <Price toy={t} />
+      <Price figure={t} />
       <h3 className="display"><Link prefetch={false} href={pageOf(t)}>{t.name}</Link></h3>
       <p style={{ fontWeight: 700 }}>{t.series}</p>
       <p>{[t.cm && `${t.cm} cm`, t.condition, t.preorder && !t.sold && "Pre-order"].filter(Boolean).join(". ")}</p>
