@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { deleteOrder, updateDelivery, type fetchOrders } from "@/app/actions/order-actions";
 import { isPickup, PAID_STATUSES, readyMessage, statusText } from "@/lib/shop-admin";
+import { takenOff } from "@/lib/vouchers";
 import type { Loaded, Run } from "./page";
 
 type Order = Loaded<typeof fetchOrders>[number];
@@ -71,6 +72,7 @@ function OrderCard({ order: o, run, busy }: { order: Order; run: Run; busy: bool
           <p className="admin-label">Payment</p>
           <p>Items {money(o.subtotal)}</p>
           <p>{pickup ? "Pickup, free" : `Delivery ${money(o.shipping)}`}</p>
+          {takenOff(o) > 0 && <p>Voucher −{money(takenOff(o))}</p>}
           <p style={{ fontWeight: 700 }}>Total {money(o.total)}</p>
           <p>Transaction ID: {o.transactionId || "none"}</p>
           <p>Ordered {new Date(o.createdAt).toLocaleString("en-MY", { timeZone: "Asia/Kuala_Lumpur", dateStyle: "medium", timeStyle: "short" })}</p>

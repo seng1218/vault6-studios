@@ -8,6 +8,8 @@ import { cents, findRegion, PICKUP, pricesOn, readPrices, readRates, shippingFor
 import { readSetting } from "@/lib/settings";
 import { btsKind } from "@/lib/bts";
 import { priceNow, readTags, withTags } from "@/lib/tags";
+import { claimVoucher, freeVoucher, giveForLevel, voucherFor } from "@/lib/voucher-records";
+import { voucherUse } from "@/lib/vouchers";
 
 /** How long a payment page stays open. Stripe requires at least 30 minutes. */
 export const PAYMENT_WINDOW_MINUTES = 31;
@@ -35,6 +37,8 @@ export interface PendingOrder {
   /** The exchange rates the shopper agreed to */
   rates: Rates;
   items: { artifactId: string; artifactName: string; price: number; quantity: number }[];
+  /** The total already has a voucher taken off */
+  withVoucher: boolean;
 }
 
 function text(value: unknown, max: number): string {
@@ -104,7 +108,18 @@ export async function createPendingOrder(
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const sizes = artifacts.map((a) => ({ ...sizeOfListing(a), quantity: wanted.get(a.deploymentId) ?? 0 }));
   const shipping = shippingFor(region, subtotal, sizes, pricesOn(readPrices(savedPrices), new Date()), country && { country, change: readChange(savedChange) });
-  const total = subtotal + shipping;
+
+  // A signed-in shopper sees the order in their account, and can use the vouchers there
+  const memberId = await getMemberId();
+  const member = memberId ? await db.user.findUnique({ where: { id: memberId }, select: { id: true } }) : null;
+  const voucherId = text(body.voucherId, 100);
+  if (voucherId && region.country !== "MALAYSIA") throw new CheckoutError("Vouchers only work on orders in Malaysia for now.");
+  const voucher = voucherId ? await voucherFor(db, voucherId, member?.id, phone) : null;
+  if (typeof voucher === "string") throw new CheckoutError(voucher, 409);
+  const use = voucher && voucherUse(voucher, artifacts.map((a) => ({ price: priceNow(a), quantity: wanted.get(a.deploymentId) ?? 0, special: a.tag?.price != null })), shipping);
+  if (use && "problem" in use) throw new CheckoutError(`Your voucher can’t be used on this order. ${use.problem}`, 409);
+
+  const total = Math.round((subtotal + shipping - (use?.off ?? 0)) * 100) / 100;
   // The cart and the payment page must also agree in the shopper's own currency
   const rates = readRates(savedRates), { currency } = region;
   const charge = items.reduce((sum, i) => sum + cents(i.price, currency, rates) * i.quantity, cents(shipping, currency, rates));
@@ -112,9 +127,8 @@ export async function createPendingOrder(
     throw new CheckoutError("A price has changed since you opened your cart. Please refresh the page and try again.", 409);
   }
 
-  // A signed-in shopper sees the order in their account
-  const memberId = await getMemberId();
-  const member = memberId ? await db.user.findUnique({ where: { id: memberId }, select: { id: true } }) : null;
+  const wait = voucher && (await freeVoucher(db, voucher));
+  if (wait) throw new CheckoutError(wait, 409);
 
   const orderNumber = `V6-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
   const order = await db.order.create({
@@ -128,6 +142,11 @@ export async function createPendingOrder(
       items: { create: items },
     },
   });
+
+  if (voucher && !(await claimVoucher(db, voucher, orderNumber, phone))) {
+    await failOrder(orderNumber);
+    throw new CheckoutError("Your voucher is being used for another order. Please refresh the page.", 409);
+  }
 
   // Checked after saving, so two shoppers racing for the last figure always see each other
   const held = await db.orderItem.findMany({
@@ -150,7 +169,7 @@ export async function createPendingOrder(
     }
   }
 
-  return { orderNumber, customerName, customerEmail, phone, region, shipping, total, rates, items };
+  return { orderNumber, customerName, customerEmail, phone, region, shipping, total, rates, items, withVoucher: voucher !== null };
 }
 
 /** Releases the stock held by an order whose payment page never opened. */
@@ -186,12 +205,15 @@ export async function markOrderPaid(orderNumber: string, transactionId: string |
            AND EXISTS (SELECT 1 FROM "Order" WHERE ${unpaid})`
       ).bind(item.quantity, item.quantity, now, item.artifactId, orderNumber)
     ),
-    // Last: the stock updates above only apply while the order is still unpaid
+    // Its voucher, if there is one, is now used
+    d1.prepare(`UPDATE "Voucher" SET "usedAt" = ? WHERE "orderNumber" = ? AND "usedAt" IS NULL AND EXISTS (SELECT 1 FROM "Order" WHERE ${unpaid})`)
+      .bind(now, orderNumber, orderNumber),
+    // Last: the updates above only apply while the order is still unpaid
     d1.prepare(`UPDATE "Order" SET "status" = 'PAID', "transactionId" = ?, "updatedAt" = ? WHERE ${unpaid}`)
       .bind(transactionId, now, orderNumber),
   ]);
   // Only the call that turned the order PAID tells the shop. It finishes after the gateway has its answer.
-  if (results.at(-1).meta.changes > 0) ctx.waitUntil(tellShop(order));
+  if (results.at(-1).meta.changes > 0) ctx.waitUntil(Promise.all([tellShop(order), order.userId && giveForLevel(order.userId, orderNumber)]));
   return true;
 }
 

@@ -3,6 +3,7 @@
 
 import { PICKUP } from "./pricing.ts";
 import { KEEP_DAYS } from "./store.ts";
+import { takenOff } from "./vouchers.ts";
 
 const ADMIN = "https://www.vault6studios.com/admin";
 /** The delivery policy: posted within this many days of payment */
@@ -51,10 +52,12 @@ export function orderEmail(order: PaidOrder, paidAt: Date) {
     dhl ? `Send it by DHL Express Easy to ${place}. The buyer paid ${rm(order.shipping)} for that.${count > 1 ? " Ask DHL to price it as one box and as separate boxes. The buyer paid the cheaper one." : ""}` : "",
   ].filter(Boolean);
 
+  const off = takenOff({ ...order, subtotal: items.reduce((sum, i) => sum + i.price * i.quantity, 0) });
   const goingTo = pickup ? "Collecting from your shop" : `Going to: ${place}`;
   const rows = [
     ...items.map((i) => [`${i.artifactName}${i.quantity > 1 ? ` × ${i.quantity}` : ""}${i.preorder ? " (pre-order)" : ""}`, rm(i.price * i.quantity)]),
     [pickup ? "Pickup" : "Delivery", order.shipping > 0 ? rm(order.shipping) : "Free"],
+    ...(off > 0 ? [["Voucher", `−${rm(off)}`]] : []),
     ["Total", rm(order.total)],
   ];
   const first = items[0]?.artifactName ?? "Order";

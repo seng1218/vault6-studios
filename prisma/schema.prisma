@@ -54,6 +54,34 @@ model User {
   createdAt    DateTime   @default(now())
   orders       Order[]
   wishlist     Wishlist[]
+  vouchers     Voucher[]
+}
+
+// Set up by prisma/vouchers.sql
+model Voucher {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // SHOP when the shop gave it, WELCOME, or the level it came with
+  kind        String
+  // Ringgit off, or null for free delivery
+  amount      Float?
+  minimum     Float     @default(0)
+  // The last Malaysian day, as 2027-02-01
+  until       String
+  note        String    @default("")
+  onSpecial   Boolean   @default(false)
+  // Stops an automatic voucher from being given twice
+  grant       String?   @unique
+  // The last order it was put towards, and that order's Curlec payment page
+  orderNumber String?
+  linkId      String?
+  phone       String    @default("")
+  // When it was used: with that order, or at the counter when there is none
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model Wishlist {

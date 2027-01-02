@@ -5,6 +5,9 @@ import { Footer } from "@/components/footer";
 import { amIHidden, getMemberSession, getMemberOrders, getMemberWishlist } from "@/app/actions/member-actions";
 import { HIDDEN } from "@/lib/seo";
 import { toFigure } from "@/lib/figures";
+import { autoVouchers } from "@/lib/settings";
+import { findVouchers } from "@/lib/voucher-records";
+import { offerText } from "@/lib/vouchers";
 import { MemberDashboard } from "@/components/member-dashboard";
 
 export const metadata = { title: "My Vault | Vault 6 Studios", robots: HIDDEN };
@@ -17,10 +20,12 @@ export default async function MemberPage({ searchParams }: Props) {
   const user = await getMemberSession();
   if (!user) redirect("/login?next=/member");
 
-  const [ordersRes, wishlistRes, hidden] = await Promise.all([
+  const [ordersRes, wishlistRes, hidden, vouchers, auto] = await Promise.all([
     getMemberOrders(),
     getMemberWishlist(),
     amIHidden(),
+    findVouchers(user.id).catch(() => []),
+    autoVouchers(),
   ]);
 
   const orders = (ordersRes.success ? ordersRes.data ?? [] : []).map(o => ({
@@ -66,6 +71,8 @@ export default async function MemberPage({ searchParams }: Props) {
         <div className="max-w-5xl mx-auto">
           <MemberDashboard
             hidden={hidden}
+            vouchers={vouchers.filter((v) => v.state === "ready" || v.state === "paying").map(({ id, amount, minimum, onSpecial, note, until, state }) => ({ id, amount, minimum, onSpecial, note, until, paying: state === "paying" }))}
+            gifts={Object.fromEntries(Object.entries(auto).filter(([, v]) => v.on).map(([level, v]) => [level, offerText(v)]))}
             user={{
               id: user.id,
               name: user.name,

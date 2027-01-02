@@ -12,12 +12,12 @@ export default function TermsPage() {
   return (
     <InfoPageTemplate
       title="Terms and conditions"
-      subtitle="Updated 29 December 2026"
+      subtitle="Updated 2 January 2027"
       content={
         <>
           <p className="mb-6">
             On 28 December 2026 we added our BTS items to this page. On 29 December 2026 we added free pickup from our
-            shop. The rules for figures did not change.
+            shop. On 2 January 2027 we added special prices and vouchers. The rules for figures did not change.
           </p>
           <ChangeNotice />
 
@@ -88,6 +88,12 @@ export default function TermsPage() {
             </p>
             <p>Prices can change, but not for an order you have already paid for.</p>
             <p>A special price ends when the last day on its tag is over, Malaysian time. You pay the price shown when you order.</p>
+            <p>
+              A voucher in your account works once, until its last day, on the orders it names. You can use one on each
+              order in Malaysia. It isn’t cash, and it can’t be passed to someone else or used after it ends. A welcome
+              voucher is for one person, once. If we cancel an order you used a voucher on, we give you a new one of the
+              same value.
+            </p>
           </Section>
 
           <Section title="6. In-stock items and delays">

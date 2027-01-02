@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
   return (
     <InfoPageTemplate
       title="Privacy"
-      subtitle="Updated 29 December 2026"
+      subtitle="Updated 2 January 2027"
       content={
         <>
           <Section title="1. Who looks after your data">
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong>When you join:</strong> your name, email and password. We store the password only in a scrambled
-                form that we can’t read. You can add a phone number and address if you like. We also keep your wishlist,
+                form that we can’t read. You can add a phone number and address if you like. We also keep your wishlist and vouchers,
                 and link the orders you place while signed in.
               </li>
               <li><strong>When you message us:</strong> what you send us on WhatsApp or by email, including photos.</li>

@@ -11,6 +11,7 @@ import { checkContact, profileChange, publicMember, type ProfileChange } from "@
 import { checkPassword, hashPassword } from "@/lib/password";
 import { PAID_STATUSES } from "@/lib/shop-admin";
 import { TOO_MANY_TRIES, tooManyTries } from "@/lib/try-limit";
+import { giveAutomatic } from "@/lib/voucher-records";
 
 function setCookies(cookieStore: Awaited<ReturnType<typeof cookies>>, token: string, name: string) {
   const opts = {
@@ -43,6 +44,7 @@ export async function registerMember(data: { name: string; email: string; passwo
 
     const passwordHash = await hashPassword(data.password);
     const user = await db.user.create({ data: { email, name, passwordHash } });
+    await giveAutomatic(user.id, "WELCOME");
 
     const cookieStore = await cookies();
     setCookies(cookieStore, await makeToken("login", memberSecret(), user.id, user.passwordHash), user.name);

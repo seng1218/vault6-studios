@@ -6,10 +6,11 @@ import type { fetchOrders } from "@/app/actions/order-actions";
 import { computeTier, TIER_NAMES } from "@/lib/member-profile";
 import { isPickup, PAID_STATUSES, statusText, whatsapp } from "@/lib/shop-admin";
 import type { Loaded, Run } from "./page";
+import { GiveVoucher, VoucherLine, type Voucher } from "./vouchers";
 
 type Member = Loaded<typeof fetchMembersForAdmin>[number];
 type Order = Loaded<typeof fetchOrders>[number];
-interface Shared { orders: Order[]; run: Run; busy: boolean }
+interface Shared { orders: Order[]; vouchers: Voucher[]; run: Run; busy: boolean }
 
 const date = (day: Date | string) => new Date(day).toLocaleDateString("en-MY", { timeZone: "Asia/Kuala_Lumpur", dateStyle: "medium" });
 
@@ -23,14 +24,16 @@ export function Members({ members, ...shared }: Shared & { members: Member[] }) 
   );
 }
 
-const PANELS = { password: "Password help", contact: "Correct details", order: "Add an order" };
+const PANELS = { voucher: "Give a voucher", password: "Password help", contact: "Correct details", order: "Add an order" };
 type Panel = keyof typeof PANELS;
 
-function MemberCard({ member: m, orders, run, busy }: Shared & { member: Member }) {
+function MemberCard({ member: m, orders, vouchers, run, busy }: Shared & { member: Member }) {
   const [open, setOpen] = useState<Panel | null>(null);
   const theirs = orders.filter((o) => o.userId === m.id), paid = theirs.filter((o) => PAID_STATUSES.includes(o.status));
+  const gifts = vouchers.filter((v) => v.userId === m.id);
   const chat = whatsapp(m.phone, `Hi ${m.name}, this is Vault 6 Studios. `);
-  const close = (done: boolean) => { if (done) setOpen(null); };
+  // Only its own panel: another may have been opened while this one was saving
+  const close = (panel: Panel) => (done: boolean) => { if (done) setOpen((now) => (now === panel ? null : now)); };
 
   const remove = () => {
     const waiting = theirs.filter((o) => o.status === "PAID" || o.status === "SHIPPED").length;
@@ -79,6 +82,12 @@ function MemberCard({ member: m, orders, run, busy }: Shared & { member: Member 
           </ul>
         </div>
       )}
+      {gifts.length > 0 && (
+        <div>
+          <p className="admin-label">Vouchers</p>
+          <ul>{gifts.map((v) => <VoucherLine key={v.id} voucher={v} member={m} run={run} busy={busy} />)}</ul>
+        </div>
+      )}
       <div className="admin-row">
         {chat && <a className="btn" href={chat} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
         {(Object.keys(PANELS) as Panel[]).map((p) => <button key={p} type="button" className="btn-line" aria-expanded={open === p} onClick={() => setOpen(open === p ? null : p)}>{PANELS[p]}</button>)}
@@ -89,14 +98,15 @@ function MemberCard({ member: m, orders, run, busy }: Shared & { member: Member 
         )}
         <button type="button" className="btn-line" disabled={busy} onClick={remove}>Delete account</button>
       </div>
+      {open === "voucher" && <GiveVoucher member={m} run={run} busy={busy} done={close("voucher")} />}
       {open === "password" && <PasswordHelp member={m} run={run} busy={busy} />}
-      {open === "contact" && <ContactForm member={m} run={run} busy={busy} done={close} />}
-      {open === "order" && <AddOrder member={m} orders={orders} run={run} busy={busy} done={close} />}
+      {open === "contact" && <ContactForm member={m} run={run} busy={busy} done={close("contact")} />}
+      {open === "order" && <AddOrder member={m} orders={orders} run={run} busy={busy} done={close("order")} />}
     </article>
   );
 }
 
-function PasswordHelp({ member: m, run, busy }: Omit<Shared, "orders"> & { member: Member }) {
+function PasswordHelp({ member: m, run, busy }: Omit<Shared, "orders" | "vouchers"> & { member: Member }) {
   const [made, setMade] = useState<{ link: string; until: number } | null>(null);
   const make = () => run(async () => {
     const res = await makePasswordLink(m.id);
@@ -127,7 +137,7 @@ function PasswordHelp({ member: m, run, busy }: Omit<Shared, "orders"> & { membe
   );
 }
 
-function ContactForm({ member: m, run, busy, done }: Omit<Shared, "orders"> & { member: Member; done: (ok: boolean) => void }) {
+function ContactForm({ member: m, run, busy, done }: Omit<Shared, "orders" | "vouchers"> & { member: Member; done: (ok: boolean) => void }) {
   const [form, setForm] = useState({ name: m.name, email: m.email, phone: m.phone });
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,7 +154,7 @@ function ContactForm({ member: m, run, busy, done }: Omit<Shared, "orders"> & { 
   );
 }
 
-function AddOrder({ member: m, orders, run, busy, done }: Shared & { member: Member; done: (ok: boolean) => void }) {
+function AddOrder({ member: m, orders, run, busy, done }: Omit<Shared, "vouchers"> & { member: Member; done: (ok: boolean) => void }) {
   const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState("");
   const free = orders.filter((o) => !o.userId && PAID_STATUSES.includes(o.status));

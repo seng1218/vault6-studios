@@ -9,6 +9,8 @@ import { useCurrency } from "@/components/currency-provider";
 import { useCart, type CartItem } from "@/components/cart-provider";
 import { COUNTRIES, findCountry } from "@/lib/dhl";
 import { cents, findRegion, parcelFor, PARCELS, parsePrice, PICKUP, REGIONS, shippingFor, showCents, type DeliveryPrices } from "@/lib/pricing";
+import { VoucherTicket } from "@/components/voucher-ticket";
+import { voucherUse, type NewVoucher } from "@/lib/vouchers";
 import { pageOf, type Figure } from "@/lib/figures";
 import { ADDRESS_LINE, KEEP_DAYS, MAPS } from "@/lib/store";
 
@@ -48,6 +50,8 @@ export function CheckoutClient({
   from,
   overseas,
   initialMember = null,
+  vouchers,
+  gift,
 }: {
   figures: Figure[];
   prices: DeliveryPrices;
@@ -59,6 +63,9 @@ export function CheckoutClient({
   from: string;
   overseas: boolean;
   initialMember?: InitialMember | null;
+  vouchers: (NewVoucher & { id: string })[];
+  /** What a new member gets, for someone without an account. Or "" */
+  gift: string;
 }) {
   const { rates } = useCurrency();
   const { cart, loaded, removeFromCart, updateQuantity, updatePrice, totalItems, totalPrice } = useCart();
@@ -78,6 +85,7 @@ export function CheckoutClient({
     return findCountry(from)?.code ?? REGIONS.find((r) => r.country === "SINGAPORE" && from === "SG")?.label ?? REGIONS[0].label;
   });
   const [pickup, setPickup] = useState(false);
+  const [voucherId, setVoucherId] = useState("");
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Where a figure stood when she was put back, so her light can stay on
@@ -88,13 +96,18 @@ export function CheckoutClient({
   const listing = (item: CartItem) => figures.find((f) => f.id === item.id);
   const sizes = cart.map((item) => ({ bts: listing(item)?.bts ?? null, cm: listing(item)?.cm ?? null, quantity: item.quantity }));
   const delivery = shippingFor(region, totalPrice, sizes, prices, country && { country, change: dhl });
-  const total = totalPrice + delivery;
+  // Vouchers only work on payments in ringgit for now
+  const inMalaysia = region.country === "MALAYSIA";
+  const lines = cart.map((item) => ({ price: parsePrice(item.price), quantity: item.quantity, special: Boolean(listing(item)?.tag?.was) }));
+  const tickets = inMalaysia ? vouchers.map((v) => ({ ...v, use: voucherUse(v, lines, delivery) })) : [];
+  const chosen = tickets.find((v) => v.id === voucherId), off = chosen && "off" in chosen.use ? chosen.use.off : 0;
+  const total = Math.round((totalPrice + delivery - off) * 100) / 100;
   const { currency } = region;
   const money = (n: number) => showCents(cents(n, currency, rates), currency);
   // Added up from the same rounded prices as the payment page
   const lineCents = (item: CartItem) => cents(parsePrice(item.price), currency, rates) * item.quantity;
   const itemsCents = cart.reduce((sum, item) => sum + lineCents(item), 0);
-  const charge = itemsCents + cents(delivery, currency, rates);
+  const charge = itemsCents + cents(delivery, currency, rates) - cents(off, currency, rates);
   const toPay = showCents(charge, currency);
   const left = region.freeFrom - totalPrice;
   const freeProgress = Number.isFinite(region.freeFrom) ? Math.min(100, Math.round((totalPrice / region.freeFrom) * 100)) : 0;
@@ -129,7 +142,7 @@ export function CheckoutClient({
     setPaying(true);
     setError(null);
     try {
-      const res = await fetch(region.country === "MALAYSIA" ? "/api/checkout/my" : "/api/checkout/stripe", {
+      const res = await fetch(inMalaysia ? "/api/checkout/my" : "/api/checkout/stripe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -141,6 +154,7 @@ export function CheckoutClient({
           // The server works out the price itself; this only lets it spot an outdated cart
           total,
           charge,
+          ...(off > 0 && { voucherId }),
           items: cart.map((i) => ({ artifactId: i.deploymentId, quantity: i.quantity })),
         }),
       });
@@ -223,7 +237,7 @@ export function CheckoutClient({
           )}
           <h2 className="display" style={{ fontSize: 36, lineHeight: 1, margin: "44px 0 18px" }}>How you’ll pay</h2>
           <p style={{ maxWidth: "34em" }}>
-            {region.country === "MALAYSIA"
+            {inMalaysia
               ? "FPX, e-wallet or card. You choose on the next page, which is run by Razorpay Curlec."
               : "By card, on the next page, which is run by Stripe."}{" "}
             We never see your card or bank details.
@@ -268,9 +282,24 @@ export function CheckoutClient({
                 );
               })}
             </ul>
+            {tickets.length > 0 && (
+              <section aria-label="Your vouchers" style={{ display: "grid", gap: 12, margin: "20px 0" }}>
+                {tickets.map((v) => {
+                  const on = off > 0 && v.id === voucherId;
+                  return (
+                    <VoucherTicket key={v.id} voucher={v} chosen={on}>
+                      {"problem" in v.use ? <p><b>{v.use.problem}</b></p> : <button type="button" aria-pressed={on} onClick={() => { setVoucherId(on ? "" : v.id); setError(null); }}>{on ? "Using it" : "Use it"}</button>}
+                    </VoucherTicket>
+                  );
+                })}
+                {tickets.length > 1 && <p style={{ fontSize: 16 }}>One voucher works on each order.</p>}
+              </section>
+            )}
+            {gift && inMalaysia && <p style={{ margin: "20px 0" }}><Link href="/join?next=/checkout" className="text-link">Make an account</Link> and get {gift}. Your cart stays as it is.</p>}
             <dl style={{ margin: "20px 0", display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 16px", alignItems: "baseline" }}>
               <dt>{toys ? "Items" : "Figures"}</dt><dd style={{ textAlign: "right" }}>{showCents(itemsCents, currency)}</dd>
               <dt>{pickup ? "Pickup" : "Delivery"}{country ? " by DHL Express" : region.zone && delivery > 0 && `, ${PARCELS[parcelFor(sizes)].name.toLowerCase()}`}</dt><dd style={{ textAlign: "right" }}>{delivery ? money(delivery) : "Free"}</dd>
+              {off > 0 && <><dt>Voucher</dt><dd style={{ textAlign: "right" }}>−{money(off)}</dd></>}
               <dt className="display" style={{ fontSize: 36, lineHeight: 1, marginTop: 10 }}>Total</dt>
               <dd className="price" style={{ fontSize: 46, lineHeight: 1, marginTop: 10 }}>{toPay}</dd>
             </dl>

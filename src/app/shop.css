@@ -206,6 +206,14 @@
   .price-tag[data-big="true"] .display { font-size: 56px; gap: 0 14px; }
   .price-tag[data-big="true"] s { font-size: 34px; }
   .page-price { margin-right: 8px; }
+  /* A paper voucher: a tear-off end, with a bite out of each side where it tears */
+  .ticket { --tear: 124px; display: grid; grid-template-columns: var(--tear) 1fr; align-items: center; width: 100%; color: #2a0710; background: linear-gradient(100deg, #e9d5bd, #fbf1e3 30%, #f5e6d3); border-radius: 4px; mask: radial-gradient(circle 9px at var(--tear) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--tear) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
+  .ticket > .display { padding: 14px 12px; font-size: 34px; line-height: 1; text-align: center; }
+  .ticket > div { align-self: stretch; display: grid; align-content: center; gap: 2px; padding: 16px 18px; border-left: 2px dashed #c9a27c; font-size: 16px; line-height: 1.35; }
+  .ticket .note { font-size: 18px; line-height: 1.25; }
+  .ticket button { justify-self: start; margin-top: 8px; min-height: 44px; padding: 0 18px; border-radius: 4px; border: 1px solid #2a0710; font-weight: 700; cursor: pointer; }
+  .ticket button[aria-pressed="true"], .ticket button:hover { background: #2a0710; color: #fbf1e3; }
+  .tickets { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
   .sold-plaque { position: relative; z-index: 2; margin-bottom: 24px; padding: 4px 12px; border: 1px solid rgba(247, 235, 223, .28); border-radius: 4px; background: color-mix(in srgb, var(--v6-ink) 55%, transparent); font-family: var(--font-note); font-size: 14px; color: rgba(247, 235, 223, .78); letter-spacing: .04em; }
   .standing { position: relative; left: -12px; display: block; transform-style: preserve-3d; transform: rotateY(-24deg); transition: transform .35s ease-out; }
   .standing::after { content: ""; position: absolute; left: -8%; right: -16%; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 0, 4, .75), transparent); pointer-events: none; transform: translateZ(-2px); }

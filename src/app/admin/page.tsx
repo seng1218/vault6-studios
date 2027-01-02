@@ -10,6 +10,7 @@ import { fetchThemeForAdmin } from "@/app/actions/theme-actions";
 import { fetchArtifacts, fetchTagsForAdmin } from "@/app/actions/artifact-actions";
 import { fetchOrders } from "@/app/actions/order-actions";
 import { fetchMembersForAdmin } from "@/app/actions/member-admin-actions";
+import { fetchVouchersForAdmin } from "@/app/actions/voucher-actions";
 import { verifyOmniKey, checkAdminAuth, logoutAdmin, isTOTPConfigured } from "@/app/actions/auth-actions";
 import { ADMIN_DENIED } from "@/lib/admin-denied";
 import { SHELF_CODES, toFigure } from "@/lib/figures";
@@ -23,6 +24,7 @@ import { Members } from "./members";
 import { Orders } from "./orders";
 import { Security } from "./security";
 import { ThemeTab } from "./theme";
+import { VouchersTab } from "./vouchers";
 
 /** The list an admin action sends back when it works */
 export type Loaded<T extends () => Promise<{ data?: unknown[] } | object>> = Extract<Awaited<ReturnType<T>>, { data: unknown[] }>["data"];
@@ -31,7 +33,7 @@ type Result = { success: boolean; error?: string; /** Shown instead of the usual
 /** Runs an admin action, says how it went, and reloads the lists. True when it worked. */
 export type Run = (action: () => Promise<Result>, done: string, reload?: boolean) => Promise<boolean>;
 
-const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", theme: "Festive theme", delivery: "Delivery", hours: "Opening hours", members: "Members", security: "Login security" };
+const TABS = { orders: "Orders", figures: "Figures", bts: "BTS merch", announcement: "Announcement", theme: "Festive theme", delivery: "Delivery", hours: "Opening hours", members: "Members", vouchers: "Vouchers", security: "Login security" };
 type Tab = keyof typeof TABS;
 
 interface Data {
@@ -46,6 +48,7 @@ interface Data {
   theme: NonNullable<Awaited<ReturnType<typeof fetchThemeForAdmin>>>;
   hours: NonNullable<Awaited<ReturnType<typeof fetchHoursForAdmin>>>;
   tags: NonNullable<Awaited<ReturnType<typeof fetchTagsForAdmin>>>;
+  vouchers: NonNullable<Awaited<ReturnType<typeof fetchVouchersForAdmin>>>;
   twoStep: boolean;
 }
 
@@ -66,11 +69,11 @@ export default function AdminPage() {
 
   const load = async () => {
     if (!(await checkAdminAuth())) return signOut("You have been logged out. Please log in again.");
-    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates, hours, tags] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin(), fetchHoursForAdmin(), fetchTagsForAdmin()]);
-    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates && hours && tags)) {
+    const [figures, orders, members, twoStep, announcement, lines, prices, theme, dhl, rates, hours, tags, vouchers] = await Promise.all([fetchArtifacts(), fetchOrders(), fetchMembersForAdmin(), isTOTPConfigured(), fetchAnnouncementForAdmin(), fetchLinesForAdmin(), fetchPricesForAdmin(), fetchThemeForAdmin(), fetchDhlForAdmin(), fetchRatesForAdmin(), fetchHoursForAdmin(), fetchTagsForAdmin(), fetchVouchersForAdmin()]);
+    if (!("data" in figures && figures.data && "data" in orders && orders.data && "data" in members && members.data && announcement && lines && prices && theme && dhl && rates && hours && tags && vouchers)) {
       return setMessage("Some of the shop’s records could not be loaded. Please press Refresh.");
     }
-    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates, hours, tags });
+    setData({ figures: figures.data, orders: orders.data, members: members.data, twoStep, announcement, lines, prices, theme, dhl, rates, hours, tags, vouchers });
   };
 
   const run: Run = async (action, done, reload = true) => {
@@ -147,7 +150,8 @@ export default function AdminPage() {
             {tab === "theme" && <ThemeTab saved={data.theme} run={run} busy={busy} />}
             {tab === "delivery" && <DeliveryTab key={JSON.stringify([data.prices, data.dhl, data.rates])} saved={data.prices} dhl={data.dhl} rates={data.rates} figures={data.figures} run={run} busy={busy} />}
             {tab === "hours" && <HoursTab key={JSON.stringify(data.hours)} saved={data.hours} run={run} busy={busy} />}
-            {tab === "members" && <Members members={data.members} orders={data.orders} run={run} busy={busy} />}
+            {tab === "members" && <Members members={data.members} orders={data.orders} vouchers={data.vouchers.vouchers} run={run} busy={busy} />}
+            {tab === "vouchers" && <VouchersTab key={JSON.stringify(data.vouchers.auto)} {...data.vouchers} members={data.members} run={run} busy={busy} />}
             {tab === "security" && <Security on={data.twoStep} run={run} busy={busy} />}
           </>
         )}

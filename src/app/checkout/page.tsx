@@ -5,7 +5,9 @@ import { fetchArtifacts } from "@/app/actions/artifact-actions";
 import { getMemberSession } from "@/app/actions/member-actions";
 import { Announcement } from "@/components/announcement";
 import { toFigure } from "@/lib/figures";
-import { deliveryPricesNow, dhlChange, openingHours } from "@/lib/settings";
+import { autoVouchers, deliveryPricesNow, dhlChange, openingHours } from "@/lib/settings";
+import { findVouchers } from "@/lib/voucher-records";
+import { offerText } from "@/lib/vouchers";
 import { awayText, spanText } from "@/lib/store";
 import { CheckoutClient } from "./checkout-client";
 
@@ -14,6 +16,8 @@ export const metadata: Metadata = { title: "Your cart | Vault 6 Studios", robots
 
 export default async function CheckoutPage() {
   const [res, member, prices, change, hours, visit] = await Promise.all([fetchArtifacts(), getMemberSession(), deliveryPricesNow(), dhlChange(), openingHours(), headers()]);
+  // Without them the cart still opens, and only the vouchers are missing
+  const [vouchers, { WELCOME }] = await Promise.all([member ? findVouchers(member.id).catch(() => []) : [], autoVouchers()]);
   const initialMember = member
     ? {
         name: member.name ?? "",
@@ -36,6 +40,8 @@ export default async function CheckoutPage() {
         figures={(res.data ?? []).map(toFigure)}
         overseas={process.env.STRIPE_PAUSED !== "true"}
         initialMember={initialMember}
+        vouchers={vouchers.filter((v) => v.state === "ready" || v.state === "paying").map(({ id, amount, minimum, onSpecial, note, until }) => ({ id, amount, minimum, onSpecial, note, until }))}
+        gift={!member && WELCOME.on ? offerText(WELCOME) : ""}
       />
     </>
   );

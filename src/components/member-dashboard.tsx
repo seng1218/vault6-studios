@@ -12,6 +12,8 @@ import { computeTier, TIER_NAMES } from "@/lib/member-profile";
 import { PAID_STATUSES, statusText } from "@/lib/shop-admin";
 import { logoutMember, toggleWishlist, updateMemberProfile } from "@/app/actions/member-actions";
 import { useCart } from "@/components/cart-provider";
+import { VoucherTicket } from "@/components/voucher-ticket";
+import { takenOff, type NewVoucher } from "@/lib/vouchers";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -75,6 +77,10 @@ interface WishlistItemData {
 interface Props {
   /** The shop keeps them off the public page */
   hidden: boolean;
+  /** The ones that can still be used */
+  vouchers: (NewVoucher & { id: string; /** An order with it is waiting for its payment */ paying: boolean })[];
+  /** What reaching each level gives, if anything */
+  gifts: Record<string, string>;
   user: UserData;
   orders: OrderData[];
   wishlist: WishlistItemData[];
@@ -100,7 +106,7 @@ function fmt(amount: number): string {
 
 type Tab = "profile" | "orders" | "watchlist";
 
-export function MemberDashboard({ hidden, user, orders, wishlist: initialWishlist, firstTab }: Props) {
+export function MemberDashboard({ hidden, vouchers, gifts, user, orders, wishlist: initialWishlist, firstTab }: Props) {
   const router = useRouter();
   const { cart, takeHome } = useCart();
   const [tab, setTab] = useState<Tab>(firstTab);
@@ -224,6 +230,7 @@ export function MemberDashboard({ hidden, user, orders, wishlist: initialWishlis
                   />
                </div>
                <p className="text-sm font-bold opacity-85">{tier === "RECRUIT" ? "Place your first order to get there" : nextTierData.requirement}</p>
+               {gifts[nextTierData.label] && <p className="text-sm">{TIER_NAMES[nextTierData.label]} members get {gifts[nextTierData.label]}, once.</p>}
             </div>
           </div>
           <button
@@ -236,6 +243,16 @@ export function MemberDashboard({ hidden, user, orders, wishlist: initialWishlis
           </button>
         </div>
       </div>
+
+      {vouchers.length > 0 && (
+        <section aria-labelledby="vouchers">
+          <h2 id="vouchers" className="display" style={{ fontSize: 36, lineHeight: 1 }}>{vouchers.length === 1 ? "Your voucher" : "Your vouchers"}</h2>
+          <p style={{ margin: "8px 0 18px" }}>Press “Use it” in your cart{vouchers.some((v) => v.amount !== null) && <>, or show {vouchers.length === 1 ? "it" : "one with money off"} at our <Link href="/visit" className="text-link">shop in Cheras</Link></>}.</p>
+          <div className="tickets">
+            {vouchers.map((v) => <VoucherTicket key={v.id} voucher={v}>{v.paying && <p><b>Waiting for your payment</b></p>}</VoucherTicket>)}
+          </div>
+        </section>
+      )}
 
       {/* ── Tab bar ── */}
       <div className="flex gap-4 md:gap-8 border-b border-foreground/5 pb-0 overflow-x-auto scrollbar-hide">
@@ -501,6 +518,7 @@ export function MemberDashboard({ hidden, user, orders, wishlist: initialWishlis
                                     <span className="font-bold text-base">{fmt(item.price * item.quantity)}</span>
                                   </div>
                                 ))}
+                                {takenOff(order) > 0 && <div className="flex justify-between"><span>Voucher</span><span className="font-bold">−{fmt(takenOff(order))}</span></div>}
                               </div>
                               
                               <div className="flex flex-col sm:flex-row sm:justify-between items-center gap-4 pt-4 border-t border-foreground/5">
